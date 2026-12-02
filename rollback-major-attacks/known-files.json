@@ -1,0 +1,57 @@
+{
+  "public/images/maoist-attacks/jambhulkheda-2019.svg": [
+    "9db25d4727fbedb195039e082376a55452ef21110151c9495a3e83154ee74232"
+  ],
+  "public/images/maoist-attacks/nayagarh-2008.svg": [
+    "5d1f907571f3615e6877dc6a9f51a76ffc0d87beb835b6e23f4bcbe44cc6fba5"
+  ],
+  "public/images/maoist-attacks/minpa-2020.svg": [
+    "f00da49ad42528d35e520c4bc4632ace7deebea520bd911b62de8dcfa45770eb"
+  ],
+  "public/images/maoist-attacks/burkapal-2017.svg": [
+    "26830f7d0c269200528d1de6acd0a7855ab6194b18c42b347c5ba24bb72e3864"
+  ],
+  "public/images/maoist-attacks/tekulgudem-2021.svg": [
+    "ddbcee87520689b4fad9eabf02f2b19018558e54b708ba691f45d8f67b1a26a7"
+  ],
+  "public/images/maoist-attacks/narayanpur-2010.svg": [
+    "4948b3325b097d082316530164332a215e3d7dd11aede6ad85ec8cd9885a4b80"
+  ],
+  "public/images/maoist-attacks/darbha-2013.svg": [
+    "140515746696e570e912801bd9ddfb9e11dbf7b2d3d62a3cb5b683035e3499ab"
+  ],
+  "public/images/maoist-attacks/rani-bodli-2007.svg": [
+    "9be7572f6db172394bf32160da2911fcb439135d173ba08eb4b8ac34f683b83b"
+  ],
+  "public/images/maoist-attacks/jehanabad-2005.svg": [
+    "ffd6eb1716f9340bf31d1ae158cc402e4e1472a80a930b9cd05c1b3e93bfe52d"
+  ],
+  "public/images/maoist-attacks/laheri-2009.svg": [
+    "1d4c761de3708537e723fdae9a5e385a99d3c4f9d9ed14a1340722376218e091"
+  ],
+  "public/images/maoist-attacks/koraput-2004.svg": [
+    "d94548a1cfc6d7d44670b344ab434c91b1f47c4655e724240df57d2395944d21"
+  ],
+  "public/images/maoist-attacks/aranpur-2023.svg": [
+    "2c234741d8a7d47500f67065ae14d85a35a8cba70cf2f27ebbd36041a856e41d"
+  ],
+  "public/images/maoist-attacks/dantewada-bus-2010.svg": [
+    "9e811a1ddc67a432f1f8ac3e65c981cab7200d2283349d9271fc7c20df0876f8"
+  ],
+  "public/images/maoist-attacks/bhejji-2017.svg": [
+    "8d9a6c5529a592ee8e033781f2886909d95d28f07a37a33cf9a374e56d367ff5"
+  ],
+  "public/images/maoist-attacks/chintalnar-2010.svg": [
+    "c4563c70d4bdbe699f3bbae770d76b7a7f73d418b24b4f6c5de3eb8535d1a5be"
+  ],
+  "src/data/majorMaoistAttacks.ts": [
+    "04cb78eaef070c77d590d401524eceb61d37654843288d33c1356aa0e65328b9"
+  ],
+  "src/components/MajorMaoistAttacks.astro": [
+    "6b677794474484dfb673e6d6db528b8712fe5cf9fc4a6d3b9e4512fdcf708745",
+    "6d77ff412501e00b6c3643c36c3faa4f2fc7aada6c993abcb42f1098a228483f"
+  ],
+  "src/pages/data-visuals/maoist-attacks.astro": [
+    "a6b6c26403dd49c0eb68d8df59089ee41a679e38771a6ca176ecd0bb789efa3b"
+  ]
+}

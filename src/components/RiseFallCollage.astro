@@ -142,7 +142,7 @@ const asset = (filename: string) => `${BASE}/images/rise-and-fall/${filename}`;
     </div>
   </section>
 
-  <p class="note">Photographs are supplied by the page owner. Confirm each image's licence and add photographer or source credit to its caption before publishing. The 2010–2026 entries draw on reporting by PTI, The Print, Deccan Herald, The Tribune, India TV, IANS, AFP, ETV Bharat and The Wire, and the 2026 claims are official statements. Dates and events are otherwise summarised from standard histories; check them against your own sources before publishing.</p>
+  
 
   </div>
 </section>
@@ -159,11 +159,16 @@ const asset = (filename: string) => `${BASE}/images/rise-and-fall/${filename}`;
 
 .rf-story{background:var(--paper);color:var(--ink);font:17px/1.6 var(--serif);
   background-image:radial-gradient(var(--paper2) 1px,transparent 1.2px);background-size:7px 7px;}
-.wrap{max-width:1100px;margin:0 auto;padding:42px clamp(16px,3vw,34px) 48px}
+.wrap{max-width:1100px;margin:0 auto;padding:42px clamp(16px,3vw,34px) 12px}
 .story-title{font:400 clamp(2.4rem,6vw,4.6rem)/1 var(--display);margin:0 0 .3em;letter-spacing:-.01em;max-width:14ch}
 .lede{max-width:56ch;color:var(--mute);margin:0 0 56px}
 
 .stage{position:relative;display:grid;grid-template-columns:repeat(12,1fr);gap:18px 14px;margin-bottom:66px;align-items:start}
+/* Remove extra spacing after the final timeline */
+.stage.s7 {
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
 .year{grid-column:1/-1;font:700 2.6rem/1 var(--hand);color:var(--madder);transform:rotate(-1.5deg);margin:0}
 .year small{font:400 1rem var(--serif);color:var(--mute);margin-left:.6em}
 .text{grid-column:span 5;padding-top:6px}

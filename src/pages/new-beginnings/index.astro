@@ -2,28 +2,33 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
+import { articleImage } from '../../utils/articleImages';
 
 // This page is self-contained. Update these records to add more coverage later.
 // The seven IDs and the five report links below are retained from the supplied page.
 const videos = {
   rehabilitation: [
-    { id: 's8zKJ2IODYk', title: 'From Rifles to Sewing Machines: A New Life in Konagud', summary: 'A video report about former Maoist cadres working at a factory in Konagud and building new livelihoods through tailoring.', context: 'Livelihoods / Konagud' },
-    { id: 'fyR4jplJGRY', title: 'A Chance at Parenthood: Vasectomy Reversal in Bastar', summary: 'A report on sterilisation-reversal procedures for surrendered Maoist cadres seeking to start or expand their families.', context: 'Family and rehabilitation / Bastar' },
-    { id: '1kMIIOAQSLE', title: 'Fagni\u2019s Journey: From the Underground to Pandum Caf\u00e9', summary: 'The supplied video headline follows Fagni, described as a former Maoist medical worker who is now associated with Pandum Caf\u00e9.', context: 'New livelihoods / Personal account' },
+    { id: '8pD5NsmbF1M', title: 'New Beginnings: Video Report', summary: 'This video was supplied for the collection. Its specific subject and uploader have not yet been verified.', context: 'Rehabilitation / Video report', courtesy: 'Original YouTube uploader' },
+    { id: 'yhBBmaLc2yE', title: 'New Beginnings: Short Video I', summary: 'This short video was supplied for the collection. Its specific subject and uploader have not yet been verified.', context: 'Rehabilitation / Short video', courtesy: 'Original YouTube uploader' },
+    { id: '9P8QEL6Ephw', title: 'New Beginnings: Short Video II', summary: 'This short video was supplied for the collection. Its specific subject and uploader have not yet been verified.', context: 'Rehabilitation / Short video', courtesy: 'Original YouTube uploader' },
+    { id: 's8zKJ2IODYk', title: 'From Rifles to Sewing Machines: A New Life in Konagud', summary: 'Former Maoist cadres in Konagud are working in a tailoring factory, building new sources of income after leaving the insurgency.', context: 'Livelihoods / Konagud', courtesy: 'IBC24 Bastar' },
+    { id: 'fyR4jplJGRY', title: 'A Chance at Parenthood: Vasectomy Reversal in Bastar', summary: 'Surrendered Maoist cadres in Bastar are seeking vasectomy-reversal procedures as they rebuild their family lives.', context: 'Family and rehabilitation / Bastar', courtesy: 'IBC24 Bastar' },
+    { id: '1kMIIOAQSLE', title: 'Fagni\u2019s Journey: From the Underground to Pandum Caf\u00e9', summary: 'The supplied video headline follows Fagni, described as a former Maoist medical worker who is now associated with Pandum Caf\u00e9.', context: 'New livelihoods / Personal account', courtesy: 'IBC24 Bastar' },
   ],
   outreach: [
-    { id: 'ZPs3vZy_n_0', title: 'From Vehicle Burnings to Administrative Camps', summary: 'A field report describing the arrival of administrative outreach camps in an area previously affected by Maoist violence.', context: 'Governance / Service delivery' },
-    { id: '_aeRRpVZB8I', title: 'A Village After Two Decades of Conflict', summary: 'The report describes a district collector walking approximately four kilometres to hear residents\u2019 concerns in a conflict-affected village.', context: 'Local administration / Community access' },
+    { id: 'ZPs3vZy_n_0', title: 'From Vehicle Burnings to Administrative Camps', summary: 'Administrative outreach camps are bringing public services into communities where Maoist violence previously disrupted access.', context: 'Governance / Service delivery', courtesy: 'IBC24 Bastar' },
+    { id: '_aeRRpVZB8I', title: 'A Village After Two Decades of Conflict', summary: 'The report describes a district collector walking approximately four kilometres to hear residents\u2019 concerns in a conflict-affected village.', context: 'Local administration / Community access', courtesy: 'IBC24 Bastar' },
   ],
   democracy: [
-    { id: 'xIIu44nAJAQ', title: 'Panchayat Elections in Abujhmad, 2025', summary: 'A report on changes in local electoral participation and the panchayat election process in Abujhmad.', context: 'Local elections / Abujhmad' },
-    { id: 'vatiFZ1jc_E', title: 'Polling Teams Reach Highly Sensitive Areas', summary: 'A report on plans to conduct voting in highly sensitive areas and the use of helicopters to deploy polling personnel.', context: 'Voting access / Remote regions' },
+    { id: 'xIIu44nAJAQ', title: 'Panchayat Elections in Abujhmad, 2025', summary: 'Panchayat elections in Abujhmad in 2025 marked renewed opportunities for residents to participate in local governance.', context: 'Local elections / Abujhmad', courtesy: 'IBC24 Bastar' },
+    { id: 'vatiFZ1jc_E', title: 'Polling Teams Reach Highly Sensitive Areas', summary: 'Polling teams planned to use helicopters to reach remote and highly sensitive areas, helping residents access voting facilities.', context: 'Voting access / Remote regions', courtesy: 'IBC24 Bastar' },
   ],
 };
 
 const reports = {
   rehabilitation: [
-    { publisher: 'Deccan Herald', title: 'Red Corridor to Factory Floor: The Story of Gadchiroli\u2019s Former Maoists', url: 'https://www.deccanherald.com/india/maharashtra/red-corridor-to-factory-floor-the-story-of-gadchirolis-former-maoists-3849907' },
+    { publisher: 'The Indian Express', title: 'Seven Former Maoists Clear SSC Examination; Three Secure First Class', url: 'https://indianexpress.com/article/india/former-maoists-clear-ssc-exams-chhattisgarh-10899820/', summary: 'Seven former Maoists in Chhattisgarh cleared their SSC examinations after giving up arms. Three passed with first-class marks.' },
+    { publisher: 'Deccan Herald', title: 'Red Corridor to Factory Floor: The Story of Gadchiroli\u2019s Former Maoists', url: 'https://www.deccanherald.com/india/maharashtra/red-corridor-to-factory-floor-the-story-of-gadchirolis-former-maoists-3849907', summary: 'Former Maoist cadres in Gadchiroli have taken up factory employment and are rebuilding their livelihoods after leaving the movement.' },
   ],
   outreach: [
     { publisher: 'Deccan Chronicle', title: 'Another Remote Forested Village in Bastar Sees Light After Dusk for First Time', url: 'https://www.deccanchronicle.com/nation/chhattisgarh-another-remote-forested-village-in-bastar-sees-light-after-dusk-for-first-time-1955274' },
@@ -35,7 +40,19 @@ const reports = {
   ],
 };
 
-const youtubeWatchUrl = (id: string) => `https://www.youtube.com/watch?v=${id}`;
+// Resolve and cache article photographs once during the Astro build.
+// A missing publisher image simply produces a text-only card.
+const resolvedReports = Object.fromEntries(
+  await Promise.all(Object.entries(reports).map(async ([category, items]) => [
+    category,
+    await Promise.all(items.map(async (item) => ({ ...item, image: await articleImage(item.url) }))),
+  ]))
+) as Record<keyof typeof reports, Array<(typeof reports)[keyof typeof reports][number] & { image?: string }>>;
+const hostelUrl = 'https://indianexpress.com/article/india/chhattisgarh-bastar-security-camp-student-hostel-10906706/';
+const hostelImage = await articleImage(hostelUrl);
+const imageSrc = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`;
+
+const youtubeWatchUrl = (id: string) => ['yhBBmaLc2yE', '9P8QEL6Ephw'].includes(id) ? `https://www.youtube.com/shorts/${id}` : `https://www.youtube.com/watch?v=${id}`;
 const youtubeThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 ---
 
@@ -73,19 +90,54 @@ const youtubeThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault
                 <p class="nb-context">{video.context}</p>
                 <h3>{video.title}</h3>
                 <p class="nb-summary">{video.summary}</p>
-                <a class="nb-source-link" href={youtubeWatchUrl(video.id)} target="_blank" rel="noopener noreferrer">Watch Original <span aria-hidden="true">&nearr;</span></a>
+                <div class="nb-card-footer">
+                  <span class="nb-footer-courtesy">Courtesy: {video.courtesy}</span>
+                  <a class="nb-footer-action" href={youtubeWatchUrl(video.id)} target="_blank" rel="noopener noreferrer">Watch Original <span aria-hidden="true">&nearr;</span></a>
+                </div>
               </div>
             </article>
           ))}
+        </div>
+        <div class="nb-reports" aria-label="Indian Express report on education in Bastar">
+          <h3>From Security Camp to Student Hostel</h3>
+          <div class="nb-reports-grid">
+            <article class="nb-video-card nb-article-card nb-text-article">
+              {hostelImage && (
+                <a class="nb-article-cover" href={hostelUrl} target="_blank" rel="noopener noreferrer" aria-label="Read Indian Express report">
+                  <img src={imageSrc(hostelImage)} alt="Featured image from the Indian Express article on a Bastar student hostel" loading="lazy" decoding="async" data-nb-article-image />
+                </a>
+              )}
+              <div class="nb-video-body">
+                <p class="nb-context">EDUCATION / THE INDIAN EXPRESS</p>
+                <h3>Former Security Camp in Bastar Now Houses Tribal Students</h3>
+                <p class="nb-summary">A former security camp at Bhatpal in Bastar now accommodates tribal students from remote villages. The Indian Express reports that two hostels provide accommodation for boys in Classes 6–12, improving access to education.</p>
+                <div class="nb-card-footer">
+                  <span class="nb-footer-courtesy">Courtesy: The Indian Express</span>
+                  <a class="nb-footer-action" href={hostelUrl} target="_blank" rel="noopener noreferrer">Read Original <span aria-hidden="true">&nearr;</span></a>
+                </div>
+              </div>
+            </article>
+          </div>
         </div>
         <div class="nb-reports" aria-label="Related articles about rehabilitation">
           <h3>Further Reading</h3>
           <div class="nb-reports-grid">
-            {reports.rehabilitation.map((report) => (
-              <article class="nb-report-card">
-                <span class="nb-publisher">{report.publisher}</span>
-                <h4>{report.title}</h4>
-                <a class="nb-source-link" href={report.url} target="_blank" rel="noopener noreferrer">Read Original <span aria-hidden="true">&nearr;</span></a>
+            {resolvedReports.rehabilitation.map((report) => (
+              <article class="nb-video-card nb-article-card nb-text-article">
+                {report.image && (
+                  <a class="nb-article-cover" href={report.url} target="_blank" rel="noopener noreferrer" aria-label={`Read ${report.title}`}>
+                    <img src={imageSrc(report.image)} alt={`Image accompanying ${report.title}`} loading="lazy" decoding="async" data-nb-article-image />
+                  </a>
+                )}
+                <div class="nb-video-body">
+                  <p class="nb-context">ARTICLE / {report.publisher}</p>
+                  <h3>{report.title}</h3>
+                  <p class="nb-summary">{report.summary}</p>
+                  <div class="nb-card-footer">
+                    <span class="nb-footer-courtesy">Courtesy: {report.publisher}</span>
+                    <a class="nb-footer-action" href={report.url} target="_blank" rel="noopener noreferrer">Read Original <span aria-hidden="true">&nearr;</span></a>
+                  </div>
+                </div>
               </article>
             ))}
           </div>
@@ -93,17 +145,18 @@ const youtubeThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault
       </div>
     </section>
 
-    <section class="nb-section nb-section-soft" id="administrative-outreach" aria-labelledby="outreach-title">
+    <section class="nb-section nb-section-soft" id="status-of-governance" aria-labelledby="governance-title">
       <div class="nb-shell">
         <header class="nb-section-heading">
           <div>
-            <span class="nb-eyebrow">ADMINISTRATIVE OUTREACH</span>
-            <h2 id="outreach-title">Reaching the Last Mile</h2>
+            <span class="nb-eyebrow">GROUND REALITIES</span>
+            <h2 id="governance-title">Status of Governance</h2>
           </div>
-          <p>Reporting on village visits, electricity and the extension of public services into previously hard-to-reach areas.</p>
+          <p>Administrative outreach, essential services and civic participation in erstwhile LWE-affected areas.</p>
         </header>
-        <div class="nb-videos">
-          {videos.outreach.map((video) => (
+        <h3 class="nb-media-label">Video Reports</h3>
+        <div class="nb-videos nb-governance-videos">
+          {[...videos.outreach, ...videos.democracy].map((video) => (
             <article class="nb-video-card">
               <a class="nb-thumbnail" href={youtubeWatchUrl(video.id)} target="_blank" rel="noopener noreferrer" aria-label={`Watch ${video.title} on YouTube`}>
                 <span class="nb-thumbnail-fallback" aria-hidden="true">VIDEO STORY</span>
@@ -114,60 +167,38 @@ const youtubeThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault
                 <p class="nb-context">{video.context}</p>
                 <h3>{video.title}</h3>
                 <p class="nb-summary">{video.summary}</p>
-                <a class="nb-source-link" href={youtubeWatchUrl(video.id)} target="_blank" rel="noopener noreferrer">Watch Original <span aria-hidden="true">&nearr;</span></a>
+                <div class="nb-card-footer">
+                  <span class="nb-footer-courtesy">Courtesy: {video.courtesy}</span>
+                  <a class="nb-footer-action" href={youtubeWatchUrl(video.id)} target="_blank" rel="noopener noreferrer">Watch Original <span aria-hidden="true">&nearr;</span></a>
+                </div>
               </div>
             </article>
           ))}
         </div>
-        <div class="nb-reports" aria-label="Related articles about administrative outreach">
-          <h3>Further Reading</h3>
-          <div class="nb-reports-grid">
-            {reports.outreach.map((report) => (
-              <article class="nb-report-card">
-                <span class="nb-publisher">{report.publisher}</span>
-                <h4>{report.title}</h4>
-                <a class="nb-source-link" href={report.url} target="_blank" rel="noopener noreferrer">Read Original <span aria-hidden="true">&nearr;</span></a>
-              </article>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="nb-section" id="changing-democracy" aria-labelledby="democracy-title">
-      <div class="nb-shell">
-        <header class="nb-section-heading">
-          <div>
-            <span class="nb-eyebrow">CHANGING STATE OF DEMOCRACY</span>
-            <h2 id="democracy-title">Voting &amp; Civic Participation</h2>
-          </div>
-          <p>Coverage of local elections, access to polling stations and changes in public participation.</p>
-        </header>
-        <div class="nb-videos">
-          {videos.democracy.map((video) => (
-            <article class="nb-video-card">
-              <a class="nb-thumbnail" href={youtubeWatchUrl(video.id)} target="_blank" rel="noopener noreferrer" aria-label={`Watch ${video.title} on YouTube`}>
-                <span class="nb-thumbnail-fallback" aria-hidden="true">VIDEO STORY</span>
-                <img src={youtubeThumbnail(video.id)} alt={`Thumbnail for ${video.title}`} loading="lazy" decoding="async" data-nb-thumbnail />
-                <span class="nb-play" aria-hidden="true">&#9654;</span>
-              </a>
-              <div class="nb-video-body">
-                <p class="nb-context">{video.context}</p>
-                <h3>{video.title}</h3>
-                <p class="nb-summary">{video.summary}</p>
-                <a class="nb-source-link" href={youtubeWatchUrl(video.id)} target="_blank" rel="noopener noreferrer">Watch Original <span aria-hidden="true">&nearr;</span></a>
-              </div>
-            </article>
-          ))}
-        </div>
-        <div class="nb-reports" aria-label="Related articles about civic life">
-          <h3>Further Reading</h3>
-          <div class="nb-reports-grid">
-            {reports.democracy.map((report) => (
-              <article class="nb-report-card">
-                <span class="nb-publisher">{report.publisher}</span>
-                <h4>{report.title}</h4>
-                <a class="nb-source-link" href={report.url} target="_blank" rel="noopener noreferrer">Read Original <span aria-hidden="true">&nearr;</span></a>
+        <div class="nb-reports" aria-label="Articles on governance and civic participation">
+          <h3>Related Articles</h3>
+          <div class="nb-reports-grid nb-governance-reports">
+            {[
+              { ...resolvedReports.outreach[0], gist: 'A remote forest village in Bastar receives electricity after years without dependable power, extending basic services to a hard-to-reach community.', cover: 'deccan-chronicle' },
+              { ...resolvedReports.outreach[1], gist: 'Irpanar village in Abujhmad receives electricity for the first time, marking a change in access to essential infrastructure.', cover: 'web-bulletin' },
+              { ...resolvedReports.democracy[0], gist: 'Villages in Bastar prepare to hoist the national flag for the first time since Independence, reflecting changes in local security and civic life.', cover: 'morning-voice' },
+              { ...resolvedReports.democracy[1], gist: 'The report describes a peaceful Shaheedi Week in Bastar and interprets it as a sign of declining Maoist influence.', cover: 'organiser' },
+            ].map((report) => (
+              <article class="nb-video-card nb-article-card nb-text-article">
+                {report.image && (
+                  <a class="nb-article-cover" href={report.url} target="_blank" rel="noopener noreferrer" aria-label={`Read ${report.title}`}>
+                    <img src={imageSrc(report.image)} alt={`Image accompanying ${report.title}`} loading="lazy" decoding="async" data-nb-article-image />
+                  </a>
+                )}
+                <div class="nb-video-body">
+                  <p class="nb-context">ARTICLE / {report.publisher}</p>
+                  <h3>{report.title}</h3>
+                  <p class="nb-summary">{report.gist}</p>
+                  <div class="nb-card-footer">
+                    <span class="nb-footer-courtesy">Courtesy: {report.publisher}</span>
+                    <a class="nb-footer-action" href={report.url} target="_blank" rel="noopener noreferrer">Read Original <span aria-hidden="true">&nearr;</span></a>
+                  </div>
+                </div>
               </article>
             ))}
           </div>
@@ -182,6 +213,10 @@ const youtubeThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault
   document.querySelectorAll<HTMLImageElement>('[data-nb-thumbnail]').forEach((img) => {
     if (img.complete && img.naturalWidth === 0) img.remove();
     else img.addEventListener('error', () => img.remove(), { once: true });
+  });
+  document.querySelectorAll<HTMLImageElement>('[data-nb-article-image]').forEach((img) => {
+    if (img.complete && img.naturalWidth === 0) img.closest('.nb-article-cover')?.remove();
+    else img.addEventListener('error', () => img.closest('.nb-article-cover')?.remove(), { once: true });
   });
 </script>
 
@@ -224,14 +259,34 @@ const youtubeThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault
 
   .nb-reports { margin-top:23px; }
   .nb-reports>h3 { margin:0 0 11px; color:#6f6258; font:800 10px/1.5 Arial,sans-serif; text-transform:uppercase; letter-spacing:.14em; }
-  .nb-reports-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; }
+  .nb-reports-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
   .nb-report-card { display:flex; flex-direction:column; padding:17px 19px; border:1px solid var(--line); background:rgba(255,253,248,.85); min-height:151px; transition:transform .2s ease,box-shadow .2s ease; }
   .nb-publisher { color:var(--accent); font:800 10px/1.3 Arial,sans-serif; letter-spacing:.07em; text-transform:uppercase; }
   .nb-report-card h4 { color:var(--ink); font:700 19px/1.24 Georgia,serif; letter-spacing:-.017em; margin:13px 0 16px; }
 
 
+  .nb-media-label { font:800 10px/1.5 Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:13px 0 12px; }
+  .nb-courtesy { color:var(--accent);font:700 11px/1.5 Arial,sans-serif;margin:0 0 12px; }
+  .nb-card-footer { display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:auto;padding-top:13px;border-top:1px solid var(--line); }
+  .nb-footer-courtesy { color:var(--muted);font:400 11px/1.5 Georgia,serif; }
+  .nb-footer-action { display:inline-flex;align-items:center;gap:5px;color:var(--accent);font:800 11px/1.4 Arial,sans-serif;text-decoration:none;white-space:nowrap; }
+  .nb-footer-action span { font-size:16px; }
+  .nb-footer-action:hover { text-decoration:underline; }
+  .nb-governance-report-card { padding:0;overflow:hidden; }
+  .nb-article-cover { display:block;position:relative;aspect-ratio:16/9;background:#e9e0d2;overflow:hidden; }
+  .nb-article-cover img { display:block;position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover; }
+  .nb-article-cover:hover img { filter:brightness(.94); }
+  .nb-article-card { padding:0; min-height:0; }
+  .nb-text-article .nb-video-body { min-height:235px; padding:24px 26px 22px; }
+  .nb-text-article .nb-video-body h3 { font-size:clamp(20px,1.8vw,24px); max-width:32ch; }
+  .nb-text-article .nb-summary { max-width:62ch; }
+  .nb-article-card .nb-video-body { padding:19px 20px 18px; }
+  .nb-video-card .nb-summary { flex-grow:1; }
+  .nb-report-content { display:flex;flex:1;flex-direction:column;padding:17px 18px 18px; }
+  .nb-report-content h4 { margin:10px 0 12px; }
+  .nb-report-content .nb-summary { margin-bottom:14px; }
   .nb-page a:focus-visible { outline:3px solid #b86b3f; outline-offset:3px; }
   @media(max-width:960px) { .nb-section-heading { flex-direction:column; align-items:flex-start; gap:9px; } .nb-videos,.nb-reports-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-  @media(max-width:650px) { .nb-shell { width:calc(100% - 34px); } .nb-hero { padding:31px 0 22px; } .nb-hero h1 { font-size:clamp(40px,10vw,54px); } .nb-section { padding:38px 0 48px; } .nb-hero + .nb-section { padding-top:24px; } .nb-section-heading h2 { font-size:32px; } .nb-videos,.nb-reports-grid { grid-template-columns:1fr; gap:13px; } }
+  @media(max-width:650px) { .nb-governance-group { display:block;width:100%; } .nb-shell { width:calc(100% - 34px); } .nb-hero { padding:31px 0 22px; } .nb-hero h1 { font-size:clamp(40px,10vw,54px); } .nb-section { padding:38px 0 48px; } .nb-hero + .nb-section { padding-top:24px; } .nb-section-heading h2 { font-size:32px; } .nb-videos,.nb-reports-grid { grid-template-columns:1fr; gap:13px; } }
   @media(prefers-reduced-motion:reduce) { .nb-video-card,.nb-report-card { transition:none; } }
 </style>

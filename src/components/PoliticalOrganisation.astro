@@ -133,13 +133,20 @@ const sections = [
   <header class="po-museum-head">
     <h2 id="po-title">Political Organisation &amp; Leadership</h2>
   </header>
-  <details class="po-diagram-expand">
-    <summary>View organisational hierarchy diagram</summary>
-    <figure class="po-diagram">
-      <img src={`${BASE}/images/history/cpi-maoist-hierarchy.png`} alt="Editor-provided diagram illustrating the organisational hierarchy of CPI (Maoist)" loading="lazy" decoding="async" />
-      <figcaption>Illustrative diagram provided by the site editor. Verify each organisational relationship against the cited constitutional source.</figcaption>
-    </figure>
-  </details>
+  
+<figure class="po-diagram">
+  <img
+    src={`${BASE}/images/history/cpi-maoist-hierarchy.png`}
+    alt="Diagram illustrating the organisational hierarchy of CPI (Maoist)"
+    loading="lazy"
+    decoding="async"
+  />
+  <figcaption>
+    Illustrative diagram provided by the site editor.
+    Verify each organisational relationship against the cited constitutional source.
+  </figcaption>
+</figure>
+
   
   <div class="po-reading">
     {sections.map((section,i)=>(
@@ -213,6 +220,24 @@ html.po-organisation-view .po-general-history-heading {
   margin: 0 !important;
   padding: 0 !important;
 }
+
+.po-museum .po-diagram {
+  margin: 20px auto 28px;
+  max-width: 980px;
+}
+
+.po-museum .po-diagram img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.po-museum .po-diagram figcaption {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 </style>
 <script is:inline>
 // PILOTLWE_ORGANISATION_HEADING_IMAGE_V3: hide the exact redundant heading only for organisation hashes.

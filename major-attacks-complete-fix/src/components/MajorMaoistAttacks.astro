@@ -1,0 +1,138 @@
+---
+import { majorMaoistAttacks } from '../data/majorMaoistAttacks';
+
+const BASE = import.meta.env.BASE_URL.replace(/\/+$/, '');
+const imageUrl = (path: string) => `${BASE}/${path.replace(/^\/+/, '')}`;
+const incidents = [...majorMaoistAttacks].sort((a, b) => a.date.localeCompare(b.date));
+const categoryLabel: Record<string, string> = {
+  police: 'Police facilities',
+  security: 'Security forces',
+  civilian: 'Civilian transport',
+  political: 'Political convoy',
+};
+---
+
+<section class="mma-section" id="selected-maoist-attacks" aria-labelledby="mma-heading" data-major-maoist-attacks>
+  <div class="mma-shell">
+    <p class="mma-topline">Selected incident profiles</p>
+    <div class="mma-heading-row">
+      <div>
+        <h2 id="mma-heading">Major Maoist <em>Attacks</em></h2>
+        <p class="mma-intro">A visual record of selected attacks attributed to Maoist groups, showing when and where they occurred and their reported human toll.</p>
+      </div>
+    </div>
+
+    <div class="mma-controls" aria-label="Search and filter incident cards">
+      <div class="mma-filter-set">
+        <label class="mma-search-wrap">
+          <span class="mma-sr-only">Search incidents or locations</span>
+          <svg class="mma-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg>
+          <input class="mma-search" type="search" placeholder="Search incident or location" data-mma-search autocomplete="off" />
+        </label>
+        <label>
+          <span class="mma-sr-only">Filter by type</span>
+          <select class="mma-select" data-mma-category>
+            <option value="all">All incident types</option>
+            <option value="security">Security forces</option>
+            <option value="police">Police facilities</option>
+            <option value="civilian">Civilian transport</option>
+            <option value="political">Political convoy</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="mma-grid" id="mma-incident-grid" data-mma-grid>
+      {incidents.map((item) => (
+        <article class="mma-card" data-attack-card data-date={item.date} data-category={item.category} data-search={`${item.title} ${item.place} ${categoryLabel[item.category]}`}>
+          <div class="mma-image-wrap">
+            <img class="mma-image" src={imageUrl(item.image)} alt={`Editorial illustration for ${item.title}; not a photograph of the incident`} width="1200" height="675" loading="lazy" decoding="async" />
+            <span class="mma-image-note">Illustration</span>
+          </div>
+          <div class="mma-card-body">
+            <div class="mma-card-kicker"><span>{categoryLabel[item.category]}</span><span>{item.date.slice(0,4)}</span></div>
+            <h3>{item.title}</h3>
+            <p class="mma-card-brief">{item.brief}</p>
+            <div class="mma-facts">
+              <div class="mma-fact"><span class="mma-fact-label">Date</span><time class="mma-fact-value" datetime={item.date}>{item.dateLabel}</time></div>
+              <div class="mma-fact"><span class="mma-fact-label">Location</span><span class="mma-fact-value">{item.place}</span></div>
+            </div>
+          </div>
+          <div class="mma-fatality"><span>Reported fatalities</span><strong>{item.fatalities}</strong></div>
+        </article>
+      ))}
+    </div>
+    <p class="mma-empty" data-mma-empty hidden>No matching incidents. Try another search or category.</p>
+    <p class="mma-footnote">Casualty figures are reported estimates and may differ across sources. The illustrations are editorial graphics, not photographs of the incidents. This is a selected chronology, not an exhaustive database.</p>
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector('[data-major-maoist-attacks]');
+    if (!root) return;
+    const search = root.querySelector('[data-mma-search]');
+    const category = root.querySelector('[data-mma-category]');
+    const empty = root.querySelector('[data-mma-empty]');
+    const cards = Array.from(root.querySelectorAll('[data-attack-card]'));
+    const update = () => {
+      const query = (search.value || '').trim().toLocaleLowerCase();
+      const type = category.value;
+      let visible = 0;
+      for (const card of cards) {
+        const matches = (type === 'all' || card.dataset.category === type) && (!query || (card.dataset.search || '').toLocaleLowerCase().includes(query));
+        card.hidden = !matches;
+        if (matches) visible++;
+      }
+      empty.hidden = visible !== 0;
+    };
+    search.addEventListener('input', update);
+    category.addEventListener('change', update);
+  })();
+</script>
+
+<style>
+
+.mma-section { --mma-ink:#17362d; --mma-rust:#a65b3c; --mma-paper:#f6f1e8; --mma-border:#ded3c2; background:var(--mma-paper); color:var(--mma-ink); padding:64px 24px 74px; border-top:1px solid var(--mma-border); }
+.mma-shell { max-width:1216px; margin:0 auto; }
+.mma-topline { display:flex; align-items:center; gap:14px; margin:0 0 16px; color:var(--mma-rust); font-family:Arial,Helvetica,sans-serif; font-weight:800; font-size:11px; letter-spacing:2.1px; text-transform:uppercase; }
+.mma-topline::before { content:''; display:block; width:26px; height:2px; background:var(--mma-rust); }
+.mma-heading-row { display:flex; justify-content:space-between; align-items:flex-end; gap:30px; margin-bottom:27px; }
+.mma-heading-row h2 { margin:0 0 11px; font-family:Georgia,'Times New Roman',serif; font-size:clamp(32px,3.7vw,51px); line-height:1.07; letter-spacing:-1.7px; color:var(--mma-ink); font-weight:700; }
+.mma-heading-row h2 em { color:var(--mma-rust); font-weight:400; }
+.mma-intro { max-width:720px; margin:0; color:#4d5b51; font-family:Georgia,'Times New Roman',serif; font-size:17px; line-height:1.55; }
+.mma-controls { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; padding:14px 0; margin-bottom:21px; border-top:1px solid var(--mma-border); border-bottom:1px solid var(--mma-border); }
+.mma-filter-set { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.mma-search-wrap { position:relative; display:flex; align-items:center; }
+.mma-search-icon { position:absolute; left:13px; color:#877767; width:16px; height:16px; pointer-events:none; }
+.mma-search { background:#fffcf7; border:1px solid #d8cdbd; border-radius:4px; min-height:39px; width:min(280px,100%); padding:8px 12px 8px 39px; color:var(--mma-ink); font-size:13px; font-family:Arial,Helvetica,sans-serif; }
+.mma-select { background:#fffcf7; border:1px solid #d8cdbd; border-radius:4px; min-height:39px; padding:8px 30px 8px 12px; color:var(--mma-ink); font-size:13px; font-family:Arial,Helvetica,sans-serif; }
+.mma-search:focus-visible,.mma-select:focus-visible { outline:2px solid var(--mma-rust); outline-offset:2px; }
+.mma-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:21px; }
+.mma-card { display:flex; flex-direction:column; min-width:0; overflow:hidden; background:#fffcf7; border:1px solid #dcd1c1; border-radius:7px; box-shadow:0 3px 9px rgba(28,43,34,.025); transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease; }
+.mma-card:hover { transform:translateY(-4px); box-shadow:0 12px 24px rgba(28,43,34,.1); border-color:#c2ab92; }
+.mma-card[hidden] { display:none !important; }
+.mma-image-wrap { aspect-ratio:16/9; width:100%; overflow:hidden; position:relative; background:#1c3d32; }
+.mma-image { width:100%; height:100%; display:block; object-fit:cover; transition:transform .45s ease; }
+.mma-card:hover .mma-image { transform:scale(1.035); }
+.mma-image-note { position:absolute; right:11px; top:11px; color:#f5ead9; background:rgba(11,36,29,.77); border:1px solid rgba(255,255,255,.25); padding:5px 8px; border-radius:2px; font-family:Arial,Helvetica,sans-serif; font-size:9px; font-weight:700; letter-spacing:1px; text-transform:uppercase; }
+.mma-card-body { padding:19px 20px 14px; display:flex; flex-direction:column; flex:1; }
+.mma-card-kicker { display:flex; align-items:center; justify-content:space-between; gap:10px; color:var(--mma-rust); font-family:Arial,Helvetica,sans-serif; font-size:10px; font-weight:800; letter-spacing:1.1px; text-transform:uppercase; margin-bottom:9px; }
+.mma-card h3 { font-family:Georgia,'Times New Roman',serif; font-size:21px; font-weight:700; letter-spacing:-.35px; line-height:1.22; margin:0 0 11px; color:var(--mma-ink); }
+.mma-card-brief { font-family:Georgia,'Times New Roman',serif; color:#48564b; font-size:14px; line-height:1.53; margin:0 0 17px; }
+.mma-facts { display:grid; grid-template-columns:1fr; gap:9px; border-top:1px solid #e8dfd4; padding-top:13px; margin-top:auto; }
+.mma-fact { display:flex; align-items:flex-start; justify-content:space-between; gap:13px; }
+.mma-fact-label { color:#84776b; font-family:Arial,Helvetica,sans-serif; font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; flex:none; padding-top:2px; }
+.mma-fact-value { color:#293e33; font-family:Arial,Helvetica,sans-serif; font-size:12px; font-weight:600; text-align:right; line-height:1.35; }
+.mma-fatality { padding:12px 20px 14px; border-top:1px solid #e8dfd4; background:#f7f1e8; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.mma-fatality span { color:#877767; font-family:Arial,Helvetica,sans-serif; font-size:10px; font-weight:800; letter-spacing:.7px; text-transform:uppercase; }
+.mma-fatality strong { color:#9b4f34; font-family:Arial,Helvetica,sans-serif; font-size:13px; font-weight:800; text-align:right; }
+.mma-empty { text-align:center; padding:35px 20px; background:#fffcf7; border:1px dashed #d5c6b6; color:#5a645b; font-size:14px; }
+.mma-empty[hidden] { display:none !important; }
+.mma-footnote { margin:21px 0 0; color:#716e66; font-size:12px; line-height:1.6; max-width:1000px; font-family:Arial,Helvetica,sans-serif; }
+.mma-sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
+@media (max-width:1020px) { .mma-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:17px; } .mma-heading-row h2 { font-size:42px; } }
+@media (max-width:700px) { .mma-section { padding:38px 17px 46px; } .mma-heading-row { display:block; margin-bottom:20px; } .mma-heading-row h2 { font-size:35px; letter-spacing:-1.1px; } .mma-intro { font-size:15px; } .mma-controls { align-items:stretch; gap:11px; } .mma-filter-set { width:100%; display:grid; grid-template-columns:1fr; } .mma-search-wrap { grid-column:1 / -1; } .mma-search { width:100%; } .mma-select { width:100%; } .mma-grid { grid-template-columns:1fr; gap:15px; } .mma-card-body { padding:16px 17px 13px; } .mma-card h3 { font-size:20px; } .mma-fatality { padding:12px 17px; } }
+@media (prefers-reduced-motion:reduce) { .mma-card,.mma-image { transition:none; } .mma-card:hover { transform:none; } .mma-card:hover .mma-image { transform:none; } }
+
+</style>

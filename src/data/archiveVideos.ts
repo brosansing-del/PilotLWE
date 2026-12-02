@@ -17,6 +17,15 @@ export type ArchiveVideo = {
 };
 
 export const archiveVideos: ArchiveVideo[] = [
+  {
+    slug: 'victims-ied-impact-video-vlenacb',
+    kind: 'victim',
+    title: 'Victims’ Corner: Video Report on the Human Cost of Conflict',
+    context: 'Victims’ Corner / Video report',
+    description: 'Video provided for the Victims’ Corner collection. View the original upload for details of the incident and individuals featured.',
+    youtubeId: 'VLEnACb-JTE',
+    reviewed: false,
+  },
   
   { 
     slug: "bastar-odisha-former-ied-expert",
