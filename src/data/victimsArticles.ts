@@ -15,6 +15,30 @@ export type VictimsArticle = {
 
 export const victimsArticles: VictimsArticle[] = [
   {
+    publisher: 'India Today NE',
+    title: 'BSF Constable and Two Polling Team Members Injured in Kanker IED Blast',
+    url: 'https://www.indiatodayne.in/national/story/chhattisgarh-ied-blast-in-kanker-district-injures-bsf-constable-and-2-polling-team-members-706672-2023-11-06',
+    description: 'A BSF constable and two polling team members were injured in an IED explosion in Kanker district, Chhattisgarh, on 6 November 2023. The incident exposed the risks faced by personnel carrying out election duties in conflict-affected areas.',
+    location: 'Kanker, Chhattisgarh',
+    date: '2023-11-06',
+  },
+  {
+    publisher: 'The Hindu',
+    title: 'Two BSF Personnel Injured in IED Blast in Chhattisgarh',
+    url: 'https://www.thehindu.com/news/national/other-states/two-bsf-personnel-hurt-in-ied-blast-in-chhattisgarh/article66670500.ece/amp/',
+    description: 'Two Border Security Force personnel were injured in an IED explosion in Chhattisgarh in March 2023. The blast illustrates the dangers faced by security personnel during operations in areas affected by Maoist violence.',
+    location: 'Chhattisgarh',
+    date: '2023-03',
+  },
+  {
+    publisher: 'The Telegraph',
+    title: 'Families of Maoist Violence Victims Question Kundan Pahan’s Surrender',
+    url: 'https://www.telegraphindia.com/india/outrage-over-rebel-surrender/cid/1500044',
+    description: 'After Maoist commander Kundan Pahan surrendered in Ranchi in May 2017, relatives of people killed in attacks attributed to him questioned the rehabilitation benefits offered and demanded accountability. The report includes the concerns of families of slain police officers and political leaders.',
+    location: 'Ranchi, Jharkhand',
+    date: '2017-05-15',
+  },
+  {
     publisher: 'The Hindu',
     title: 'Woman Injured in IED Explosion in Chhattisgarh',
     url: 'https://www.thehindu.com/news/national/chhattisgarh/woman-injured-as-ied-planted-by-naxalites-explodes-in-chhattisgarh/article68306829.ece',

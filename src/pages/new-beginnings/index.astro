@@ -8,9 +8,8 @@ import { articleImage } from '../../utils/articleImages';
 // The seven IDs and the five report links below are retained from the supplied page.
 const videos = {
   rehabilitation: [
-    { id: '8pD5NsmbF1M', title: 'New Beginnings: Video Report', summary: 'This video was supplied for the collection. Its specific subject and uploader have not yet been verified.', context: 'Rehabilitation / Video report', courtesy: 'Original YouTube uploader' },
-    { id: 'yhBBmaLc2yE', title: 'New Beginnings: Short Video I', summary: 'This short video was supplied for the collection. Its specific subject and uploader have not yet been verified.', context: 'Rehabilitation / Short video', courtesy: 'Original YouTube uploader' },
-    { id: '9P8QEL6Ephw', title: 'New Beginnings: Short Video II', summary: 'This short video was supplied for the collection. Its specific subject and uploader have not yet been verified.', context: 'Rehabilitation / Short video', courtesy: 'Original YouTube uploader' },
+    { id: '8pD5NsmbF1M', title: 'Over 100 Former Naxals from Gadchiroli Attend Rehabilitation Programme in Bengaluru', summary: 'More than 100 rehabilitated former Naxals from Gadchiroli attended the Happiness Program at the Art of Living International Center in Bengaluru. The visit was organised through initiatives involving Lloyds Metals and Energy, Lloyds Infinite Foundation and Gadchiroli District Police.', context: 'Rehabilitation / Gadchiroli', courtesy: 'Original YouTube uploader' },
+    { id: '9P8QEL6Ephw', title: 'Manvati’s Appeal Brings Her Family Back to the Mainstream', summary: 'After topping her Class 10 examinations in 2023, Manvati urged her parents to return home so she could continue her education and obtain an Aadhaar card. Her mother recounts how Manvati accompanied them to the SP as the family returned to mainstream life.', context: 'Education / Family rehabilitation', courtesy: 'Original YouTube uploader' },
     { id: 's8zKJ2IODYk', title: 'From Rifles to Sewing Machines: A New Life in Konagud', summary: 'Former Maoist cadres in Konagud are working in a tailoring factory, building new sources of income after leaving the insurgency.', context: 'Livelihoods / Konagud', courtesy: 'IBC24 Bastar' },
     { id: 'fyR4jplJGRY', title: 'A Chance at Parenthood: Vasectomy Reversal in Bastar', summary: 'Surrendered Maoist cadres in Bastar are seeking vasectomy-reversal procedures as they rebuild their family lives.', context: 'Family and rehabilitation / Bastar', courtesy: 'IBC24 Bastar' },
     { id: '1kMIIOAQSLE', title: 'Fagni\u2019s Journey: From the Underground to Pandum Caf\u00e9', summary: 'The supplied video headline follows Fagni, described as a former Maoist medical worker who is now associated with Pandum Caf\u00e9.', context: 'New livelihoods / Personal account', courtesy: 'IBC24 Bastar' },
@@ -27,6 +26,11 @@ const videos = {
 
 const reports = {
   rehabilitation: [
+    { publisher: 'ETV Bharat', title: 'Jharkhand Maoist Leaders Surrender at Kolkata Police Headquarters', url: 'https://www.etvbharat.com/en/bharat/maoist-leaders-from-jharkhand-surrender-at-lalbazar-with-large-quantities-of-firearms-and-ammunition-enn26102303069', summary: 'Maoist leaders linked to Jharkhand surrendered at Lalbazar in Kolkata and handed over firearms and ammunition, according to ETV Bharat.' },
+    { publisher: 'ETV Bharat', title: 'Former Women Naxalites Recall Life in Jharkhand Forests', url: 'https://www.etvbharat.com/en/offbeat/women-naxalites-who-surrendered-before-the-police-in-jharkhand-recollect-their-life-in-the-jungles-enn26052302446', summary: 'Women who surrendered before police in Jharkhand recount their experiences of living in forest-based Maoist groups and their decision to leave the movement.' },
+    { publisher: 'Ommcom News', title: 'Woman Maoist Surrenders in Jharkhand; Two Others Arrested', url: 'https://ommcomnews.com/india-news/absconding-woman-maoist-in-jharkhand-surrenders-two-more-ultras-arrested/', summary: 'A woman Maoist reported as absconding surrendered in Jharkhand, while two other alleged extremists were arrested in separate police action.' },
+    { publisher: 'The New Indian Express', title: 'Nai Disha: Former Maoists Rebuild Their Lives in Jharkhand', url: 'https://www.newindianexpress.com/good-news/2021/Feb/28/giving-naidisha-to-maoists-in-jharkhand-who-shun-violence-2269906.html', summary: 'Former Maoist Rampado Lohra began tailoring police uniforms in Ranchi, while Reshmi Mahli opened a canteen under Jharkhand’s Nai Disha rehabilitation programme.' },
+    { publisher: 'The Indian Express', title: 'Top Maoist Kundan Pahan Surrenders in Jharkhand', url: 'https://indianexpress.com/article/india/big-gain-in-jharkhand-top-maoist-surrenders-4656072/', summary: 'Maoist commander Kundan Pahan surrendered before Jharkhand Police in May 2017, marking a significant development in the state’s efforts to bring armed cadres into the mainstream.' },
     { publisher: 'The Indian Express', title: 'Seven Former Maoists Clear SSC Examination; Three Secure First Class', url: 'https://indianexpress.com/article/india/former-maoists-clear-ssc-exams-chhattisgarh-10899820/', summary: 'Seven former Maoists in Chhattisgarh cleared their SSC examinations after giving up arms. Three passed with first-class marks.' },
     { publisher: 'Deccan Herald', title: 'Red Corridor to Factory Floor: The Story of Gadchiroli\u2019s Former Maoists', url: 'https://www.deccanherald.com/india/maharashtra/red-corridor-to-factory-floor-the-story-of-gadchirolis-former-maoists-3849907', summary: 'Former Maoist cadres in Gadchiroli have taken up factory employment and are rebuilding their livelihoods after leaving the movement.' },
   ],
@@ -98,8 +102,8 @@ const youtubeThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault
             </article>
           ))}
         </div>
-        <div class="nb-reports" aria-label="Indian Express report on education in Bastar">
-          <h3>From Security Camp to Student Hostel</h3>
+        <div class="nb-reports" aria-label="Related articles about rehabilitation and education">
+          <h3>Related Articles</h3>
           <div class="nb-reports-grid">
             <article class="nb-video-card nb-article-card nb-text-article">
               {hostelImage && (
@@ -117,11 +121,6 @@ const youtubeThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault
                 </div>
               </div>
             </article>
-          </div>
-        </div>
-        <div class="nb-reports" aria-label="Related articles about rehabilitation">
-          <h3>Further Reading</h3>
-          <div class="nb-reports-grid">
             {resolvedReports.rehabilitation.map((report) => (
               <article class="nb-video-card nb-article-card nb-text-article">
                 {report.image && (
