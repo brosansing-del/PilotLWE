@@ -134,18 +134,19 @@ const sections = [
     <h2 id="po-title">Political Organisation &amp; Leadership</h2>
   </header>
   
-<figure class="po-diagram">
-  <img
-    src={`${BASE}/images/history/cpi-maoist-hierarchy.png`}
-    alt="Diagram illustrating the organisational hierarchy of CPI (Maoist)"
+<!-- Interactive hierarchy replaces the former static organisational chart. -->
+<div class="po-hierarchy-embed" aria-label="Interactive CPI (Maoist) organisational hierarchy">
+  <iframe
+    class="po-hierarchy-frame"
+    id="po-hierarchy-frame"
+    src={`${BASE}/history/interactive-hierarchy.html`}
+    title="Interactive CPI (Maoist) organisational structure — select any level to highlight it"
     loading="lazy"
-    decoding="async"
-  />
-  <figcaption>
-    Illustrative diagram provided by the site editor.
-    Verify each organisational relationship against the cited constitutional source.
-  </figcaption>
-</figure>
+    allow="fullscreen"
+    allowfullscreen
+    scrolling="no"
+  ></iframe>
+</div>
 
   
   <div class="po-reading">
@@ -273,3 +274,42 @@ html.po-organisation-view .po-general-history-heading {
 })();
 </script>
 
+<!-- The interactive HTML is isolated in an iframe to keep its dark styling from overriding History. -->
+<style>
+  .po-hierarchy-embed {
+    width: 100%;
+    margin: 20px auto 32px;
+    overflow: hidden;
+    border: 1px solid #c9c3b8;
+    border-radius: 14px;
+    background: #152229;
+    box-shadow: 0 12px 35px rgba(18, 32, 29, .12);
+  }
+  .po-hierarchy-frame {
+    width: 100%;
+    height: 890px;
+    min-height: 420px;
+    display: block;
+    overflow: hidden;
+    border: 0;
+    background: #152229;
+  }
+  @media(max-width: 650px) {
+    .po-hierarchy-embed { border-radius: 8px; margin: 14px auto 24px; }
+    .po-hierarchy-frame { height: 520px; }
+  }
+</style>
+<script>
+  // The chart reports its content height, so its controls and image remain visible
+  // on phones and desktop without an extra scroll bar inside the embedded frame.
+  const hierarchyFrame = document.querySelector<HTMLIFrameElement>('#po-hierarchy-frame');
+  if (hierarchyFrame) {
+    window.addEventListener('message', (event: MessageEvent) => {
+      if (event.origin !== window.location.origin || event.source !== hierarchyFrame.contentWindow) return;
+      if (event.data?.type !== 'naxal-archive:hierarchy-height') return;
+      const requested = Number(event.data.height);
+      if (!Number.isFinite(requested)) return;
+      hierarchyFrame.style.height = `${Math.max(320, Math.min(2600, Math.ceil(requested) + 2))}px`;
+    });
+  }
+</script>
