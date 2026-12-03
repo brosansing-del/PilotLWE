@@ -1,0 +1,792 @@
+{
+  "newLists": {
+    "2024": {
+      "Andhra Pradesh": [
+        "Alluri Sitaramraju"
+      ],
+      "Chhattisgarh": [
+        "Bastar",
+        "Bijapur",
+        "Dantewada",
+        "Dhamtari",
+        "Gariyaband",
+        "Kanker",
+        "Kondagaon",
+        "Mahasamund",
+        "Narayanpur",
+        "Rajnandgaon",
+        "Mohalla-Manpur-Ambagarh Chowki",
+        "Khairagarh-Chhuikhadan-Gandai",
+        "Sukma",
+        "Kabirdham",
+        "Mungeli"
+      ],
+      "Jharkhand": [
+        "Giridih",
+        "Gumla",
+        "Latehar",
+        "Lohardaga",
+        "West Singhbhum"
+      ],
+      "Kerala": [
+        "Wayanad",
+        "Kannur"
+      ],
+      "Madhya Pradesh": [
+        "Balaghat",
+        "Mandla",
+        "Dindori"
+      ],
+      "Maharashtra": [
+        "Gadchiroli",
+        "Gondia"
+      ],
+      "Odisha": [
+        "Kalahandi",
+        "Kandhamal",
+        "Bolangir",
+        "Malkangiri",
+        "Nabrangpur",
+        "Nuapada",
+        "Rayagada"
+      ],
+      "Telangana": [
+        "Bhadradri-Kothagudem",
+        "Mulugu"
+      ],
+      "West Bengal": [
+        "Jhargram"
+      ]
+    },
+    "2025": {
+      "Chhattisgarh": [
+        "Bijapur",
+        "Dantewada",
+        "Gariyaband",
+        "Kanker",
+        "Narayanpur",
+        "Sukma"
+      ],
+      "Jharkhand": [
+        "West Singhbhum"
+      ],
+      "Odisha": [
+        "Kandhamal"
+      ]
+    },
+    "2026": {},
+    "pre": {
+      "Andhra Pradesh": [
+        "East Godavari",
+        "Guntur",
+        "Srikakulam",
+        "Visakhapatnam",
+        "Vizianagaram",
+        "Prakasam",
+        "Kurnool",
+        "Anantapur"
+      ],
+      "Bihar": [
+        "Arwal",
+        "Aurangabad",
+        "Banka",
+        "East Champaran",
+        "Gaya",
+        "Jamui",
+        "Jehanabad",
+        "Kaimur",
+        "Lakhisarai",
+        "Munger",
+        "Muzaffarpur",
+        "Nalanda",
+        "Nawada",
+        "Rohtas",
+        "Vaishali",
+        "West Champaran",
+        "Patna",
+        "Bhojpur",
+        "Sheohar",
+        "Sitamarhi",
+        "Begusarai",
+        "Khagaria"
+      ],
+      "Chhattisgarh": [
+        "Balod",
+        "Balrampur",
+        "Bastar",
+        "Bijapur",
+        "Dantewada",
+        "Dhamtari",
+        "Gariyaband",
+        "Kanker",
+        "Kondagaon",
+        "Mahasamund",
+        "Narayanpur",
+        "Rajnandgaon",
+        "Sukma",
+        "Sarguja",
+        "Korea",
+        "Jashpur"
+      ],
+      "Jharkhand": [
+        "Bokaro",
+        "Chatra",
+        "Dhanbad",
+        "Dumka",
+        "East Singhbhum",
+        "Garhwa",
+        "Giridih",
+        "Gumla",
+        "Hazaribagh",
+        "Khunti",
+        "Koderma",
+        "Latehar",
+        "Lohardaga",
+        "Palamu",
+        "Ramgarh",
+        "Ranchi",
+        "Simdega",
+        "Saraikela-Kharaswan",
+        "West Singhbhum",
+        "Deoghar",
+        "Pakur"
+      ],
+      "Madhya Pradesh": [
+        "Balaghat"
+      ],
+      "Maharashtra": [
+        "Chandrapur",
+        "Gadchiroli",
+        "Gondia",
+        "Aheri"
+      ],
+      "Odisha": [
+        "Bargarh",
+        "Bolangir",
+        "Deogarh",
+        "Kalahandi",
+        "Kandhamal",
+        "Koraput",
+        "Malkangiri",
+        "Nabrangpur",
+        "Nayagarh",
+        "Nuapada",
+        "Rayagada",
+        "Sambalpur",
+        "Sundargarh",
+        "Mayurbhanj",
+        "Ganjam",
+        "Gajapati",
+        "Dhenkanal",
+        "Jajpur",
+        "Keonjhar"
+      ],
+      "Telangana": [
+        "Adilabad",
+        "Bhadradri-Kothagudem",
+        "Jayashankar-Bhupalpally",
+        "Khammam",
+        "Komaram-Bheem",
+        "Mancherial",
+        "Peddapalle",
+        "Warangal Rural",
+        "Karimnagar",
+        "Nizamabad",
+        "Medak",
+        "Mahboobnagar",
+        "Nalgonda",
+        "Jagtiyal",
+        "Nagarkurnool",
+        "Rajanna-Sircilla",
+        "Jogulamba-Gadwal",
+        "Wanaparthy",
+        "Nirmal",
+        "Suryapet",
+        "Mahbubabad",
+        "Sangareddy",
+        "Warangal Urban",
+        "Janagaon",
+        "Siddipet",
+        "Yadadri-Bhongir",
+        "Kamareddy"
+      ],
+      "Uttar Pradesh": [
+        "Chandauli",
+        "Mirzapur",
+        "Sonebhadra"
+      ],
+      "West Bengal": [
+        "Jhargram",
+        "Bankura",
+        "Purulia",
+        "Birbhum",
+        "West Medinipur"
+      ]
+    }
+  },
+  "newCoords": {
+    "East Godavari": [
+      82.0,
+      17.0
+    ],
+    "Guntur": [
+      80.4,
+      16.3
+    ],
+    "Srikakulam": [
+      84.0,
+      18.5
+    ],
+    "Visakhapatnam": [
+      83.0,
+      18.0
+    ],
+    "Vizianagaram": [
+      83.4,
+      18.2
+    ],
+    "Prakasam": [
+      79.8,
+      15.5
+    ],
+    "Kurnool": [
+      78.0,
+      15.8
+    ],
+    "Anantapur": [
+      77.6,
+      14.7
+    ],
+    "Arwal": [
+      84.7,
+      25.2
+    ],
+    "Aurangabad": [
+      84.4,
+      24.8
+    ],
+    "Banka": [
+      86.9,
+      24.9
+    ],
+    "East Champaran": [
+      84.9,
+      26.6
+    ],
+    "Gaya": [
+      85.0,
+      24.8
+    ],
+    "Jamui": [
+      86.2,
+      24.9
+    ],
+    "Jehanabad": [
+      85.0,
+      25.2
+    ],
+    "Kaimur": [
+      83.6,
+      25.0
+    ],
+    "Lakhisarai": [
+      86.1,
+      25.2
+    ],
+    "Munger": [
+      86.5,
+      25.3
+    ],
+    "Muzaffarpur": [
+      85.4,
+      26.1
+    ],
+    "Nalanda": [
+      85.5,
+      25.2
+    ],
+    "Nawada": [
+      85.6,
+      24.9
+    ],
+    "Rohtas": [
+      84.0,
+      24.9
+    ],
+    "Vaishali": [
+      85.3,
+      25.7
+    ],
+    "West Champaran": [
+      84.5,
+      27.0
+    ],
+    "Patna": [
+      85.1,
+      25.6
+    ],
+    "Bhojpur": [
+      84.5,
+      25.5
+    ],
+    "Sheohar": [
+      85.3,
+      26.5
+    ],
+    "Sitamarhi": [
+      85.5,
+      26.7
+    ],
+    "Begusarai": [
+      86.1,
+      25.5
+    ],
+    "Khagaria": [
+      86.5,
+      25.5
+    ],
+    "Balod": [
+      81.2,
+      20.7
+    ],
+    "Balrampur": [
+      83.6,
+      23.6
+    ],
+    "Bastar": [
+      81.9,
+      19.1
+    ],
+    "Bijapur": [
+      80.8,
+      18.8
+    ],
+    "Dantewada": [
+      81.4,
+      18.9
+    ],
+    "Dhamtari": [
+      81.6,
+      20.7
+    ],
+    "Gariyaband": [
+      82.1,
+      20.6
+    ],
+    "Kanker": [
+      81.5,
+      20.3
+    ],
+    "Kondagaon": [
+      81.7,
+      19.6
+    ],
+    "Mahasamund": [
+      82.5,
+      21.1
+    ],
+    "Narayanpur": [
+      81.2,
+      19.7
+    ],
+    "Rajnandgaon": [
+      81.0,
+      21.1
+    ],
+    "Sukma": [
+      81.7,
+      18.4
+    ],
+    "Sarguja": [
+      83.2,
+      23.1
+    ],
+    "Korea": [
+      82.5,
+      23.4
+    ],
+    "Jashpur": [
+      84.1,
+      22.9
+    ],
+    "Bokaro": [
+      86.1,
+      23.7
+    ],
+    "Chatra": [
+      84.9,
+      24.2
+    ],
+    "Dhanbad": [
+      86.5,
+      23.8
+    ],
+    "Dumka": [
+      87.3,
+      24.3
+    ],
+    "East Singhbhum": [
+      86.4,
+      22.6
+    ],
+    "Garhwa": [
+      83.8,
+      24.1
+    ],
+    "Giridih": [
+      86.2,
+      24.2
+    ],
+    "Gumla": [
+      84.5,
+      23.0
+    ],
+    "Hazaribagh": [
+      85.4,
+      24.0
+    ],
+    "Khunti": [
+      85.3,
+      23.1
+    ],
+    "Koderma": [
+      85.6,
+      24.5
+    ],
+    "Latehar": [
+      84.5,
+      23.7
+    ],
+    "Lohardaga": [
+      84.7,
+      23.4
+    ],
+    "Palamu": [
+      84.1,
+      24.1
+    ],
+    "Ramgarh": [
+      85.5,
+      23.6
+    ],
+    "Ranchi": [
+      85.3,
+      23.4
+    ],
+    "Simdega": [
+      84.5,
+      22.6
+    ],
+    "Saraikela-Kharaswan": [
+      85.9,
+      22.7
+    ],
+    "West Singhbhum": [
+      85.5,
+      22.4
+    ],
+    "Deoghar": [
+      86.7,
+      24.5
+    ],
+    "Pakur": [
+      87.8,
+      24.6
+    ],
+    "Balaghat": [
+      80.2,
+      21.8
+    ],
+    "Chandrapur": [
+      79.3,
+      19.9
+    ],
+    "Gadchiroli": [
+      80.0,
+      20.1
+    ],
+    "Gondia": [
+      80.2,
+      21.4
+    ],
+    "Aheri": [
+      80.0,
+      19.4
+    ],
+    "Bargarh": [
+      83.6,
+      21.3
+    ],
+    "Bolangir": [
+      83.5,
+      20.7
+    ],
+    "Deogarh": [
+      84.7,
+      21.5
+    ],
+    "Kalahandi": [
+      83.1,
+      19.9
+    ],
+    "Kandhamal": [
+      84.1,
+      20.2
+    ],
+    "Koraput": [
+      82.7,
+      18.8
+    ],
+    "Malkangiri": [
+      81.9,
+      18.3
+    ],
+    "Nabrangpur": [
+      82.5,
+      19.4
+    ],
+    "Nayagarh": [
+      85.1,
+      20.1
+    ],
+    "Nuapada": [
+      82.5,
+      20.8
+    ],
+    "Rayagada": [
+      83.4,
+      19.2
+    ],
+    "Sambalpur": [
+      84.0,
+      21.5
+    ],
+    "Sundargarh": [
+      84.5,
+      22.1
+    ],
+    "Mayurbhanj": [
+      86.7,
+      22.0
+    ],
+    "Ganjam": [
+      84.9,
+      19.5
+    ],
+    "Gajapati": [
+      84.2,
+      19.0
+    ],
+    "Dhenkanal": [
+      85.6,
+      20.7
+    ],
+    "Jajpur": [
+      86.1,
+      20.9
+    ],
+    "Keonjhar": [
+      85.6,
+      21.6
+    ],
+    "Adilabad": [
+      78.5,
+      19.6
+    ],
+    "Bhadradri-Kothagudem": [
+      80.6,
+      17.7
+    ],
+    "Jayashankar-Bhupalpally": [
+      79.9,
+      18.4
+    ],
+    "Khammam": [
+      80.2,
+      17.2
+    ],
+    "Komaram-Bheem": [
+      79.3,
+      19.3
+    ],
+    "Mancherial": [
+      79.5,
+      18.9
+    ],
+    "Peddapalle": [
+      79.4,
+      18.6
+    ],
+    "Warangal Rural": [
+      79.7,
+      18.0
+    ],
+    "Karimnagar": [
+      79.1,
+      18.4
+    ],
+    "Nizamabad": [
+      78.1,
+      18.7
+    ],
+    "Medak": [
+      78.2,
+      18.0
+    ],
+    "Mahboobnagar": [
+      78.0,
+      16.7
+    ],
+    "Nalgonda": [
+      79.3,
+      17.0
+    ],
+    "Jagtiyal": [
+      78.9,
+      18.8
+    ],
+    "Nagarkurnool": [
+      78.3,
+      16.5
+    ],
+    "Rajanna-Sircilla": [
+      78.8,
+      18.4
+    ],
+    "Jogulamba-Gadwal": [
+      77.8,
+      16.2
+    ],
+    "Wanaparthy": [
+      78.1,
+      16.3
+    ],
+    "Nirmal": [
+      78.3,
+      19.1
+    ],
+    "Suryapet": [
+      79.6,
+      17.1
+    ],
+    "Mahbubabad": [
+      80.0,
+      17.6
+    ],
+    "Sangareddy": [
+      78.0,
+      17.6
+    ],
+    "Warangal Urban": [
+      79.5,
+      18.0
+    ],
+    "Janagaon": [
+      79.2,
+      17.7
+    ],
+    "Siddipet": [
+      78.8,
+      18.1
+    ],
+    "Yadadri-Bhongir": [
+      79.0,
+      17.5
+    ],
+    "Kamareddy": [
+      78.3,
+      18.3
+    ],
+    "Chandauli": [
+      83.2,
+      25.2
+    ],
+    "Mirzapur": [
+      82.6,
+      25.1
+    ],
+    "Sonebhadra": [
+      83.0,
+      24.4
+    ],
+    "Jhargram": [
+      87.0,
+      22.5
+    ],
+    "Bankura": [
+      87.1,
+      23.2
+    ],
+    "Purulia": [
+      86.4,
+      23.3
+    ],
+    "Birbhum": [
+      87.6,
+      24.0
+    ],
+    "West Medinipur": [
+      87.4,
+      22.5
+    ],
+    "Alluri Sitaramraju": [
+      82.5,
+      18.0
+    ],
+    "Mohalla-Manpur-Ambagarh Chowki": [
+      80.7,
+      20.6
+    ],
+    "Khairagarh-Chhuikhadan-Gandai": [
+      80.9,
+      21.5
+    ],
+    "Kabirdham": [
+      81.2,
+      22.0
+    ],
+    "Mungeli": [
+      81.7,
+      22.1
+    ],
+    "Wayanad": [
+      76.1,
+      11.7
+    ],
+    "Kannur": [
+      75.5,
+      12.0
+    ],
+    "Mandla": [
+      80.4,
+      22.6
+    ],
+    "Dindori": [
+      81.1,
+      22.9
+    ],
+    "Mulugu": [
+      80.0,
+      18.2
+    ]
+  },
+  "projection": [
+    [
+      -2558.4143891804542,
+      1557.3718388708098
+    ],
+    [
+      37.89127762167387,
+      0.14547075620208538
+    ],
+    [
+      2.1617596043904084,
+      -39.86791562288099
+    ]
+  ],
+  "sourceLinks": {
+    "pre": "https://sansad.in/getFile/annex/249/Au756.pdf?source=pqars#page=4",
+    "2024": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2082749",
+    "2026": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2291043&lang=1&reg=1"
+  }
+}

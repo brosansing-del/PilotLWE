@@ -3,7 +3,9 @@ import type { CollectionEntry } from 'astro:content';
 
 interface Props { articles: CollectionEntry<'articles'>[]; }
 const { articles } = Astro.props;
-const items = articles.slice(0, 6);
+// The parent Homepage orders all published articles newest-first.
+// Show a rolling window of only the latest five; never manual feature lists.
+const items = articles.slice(0, 5);
 const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
 const url = (s: string) => `${base}/${s.replace(/^\/+/, '')}`;
 const asset = (s: string) => {
@@ -74,7 +76,7 @@ const date = (item: CollectionEntry<'articles'>) => {
             ))}
           </div>
           <div class="na-feature-controls">
-            <span class="na-count" data-na-count aria-live="polite">01 <small>/ {String(items.length).padStart(2,'0')}</small></span>
+            <span class="na-count" data-na-count aria-live="off">01 <small>/ {String(items.length).padStart(2,'0')}</small></span>
             <button class="na-control" type="button" aria-label="Previous article" data-na-prev>←</button>
             <button class="na-control" type="button" aria-label="Next article" data-na-next>→</button>
           </div>
@@ -109,9 +111,44 @@ const date = (item: CollectionEntry<'articles'>) => {
       });
       if (count) count.innerHTML = `${String(active + 1).padStart(2,'0')} <small>/ ${String(slides.length).padStart(2,'0')}</small>`;
     }
-    section.querySelector('[data-na-prev]')?.addEventListener('click', () => show(active - 1));
-    section.querySelector('[data-na-next]')?.addEventListener('click', () => show(active + 1));
-    selectors.forEach((btn,i) => btn.addEventListener('click', () => show(i)));
+    // Auto-play the five newest articles every five seconds. Pause for reading,
+    // keyboard focus, hidden tabs, and reduced-motion accessibility settings.
+    const rotateDelay = 5000;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let rotateTimer: number | undefined;
+    let mouseInside = false;
+    let touching = false;
+    const canRotate = () => slides.length > 1 && !reducedMotion.matches &&
+      !document.hidden && !mouseInside && !touching && !section.contains(document.activeElement);
+    function stopRotate() {
+      if (rotateTimer !== undefined) window.clearInterval(rotateTimer);
+      rotateTimer = undefined;
+    }
+    function startRotate() {
+      stopRotate();
+      if (canRotate()) {
+        rotateTimer = window.setInterval(() => {
+          if (canRotate()) show(active + 1);
+          else stopRotate();
+        }, rotateDelay);
+      }
+    }
+    function manualShow(index: number) { show(index); startRotate(); }
+    section.querySelector('[data-na-prev]')?.addEventListener('click', () => manualShow(active - 1));
+    section.querySelector('[data-na-next]')?.addEventListener('click', () => manualShow(active + 1));
+    selectors.forEach((btn,i) => btn.addEventListener('click', () => manualShow(i)));
+    section.addEventListener('mouseenter', () => { mouseInside = true; stopRotate(); });
+    section.addEventListener('mouseleave', () => { mouseInside = false; startRotate(); });
+    section.addEventListener('focusin', stopRotate);
+    section.addEventListener('focusout', () => {
+      // Defer until focus has actually left the carousel.
+      window.setTimeout(startRotate, 0);
+    });
+    section.addEventListener('touchstart', () => { touching = true; stopRotate(); }, { passive: true });
+    section.addEventListener('touchend', () => { touching = false; startRotate(); }, { passive: true });
+    document.addEventListener('visibilitychange', startRotate);
+    reducedMotion.addEventListener('change', startRotate);
+    startRotate();
     const stage = section.querySelector<HTMLElement>('.na-gallery-stage');
     stage?.addEventListener('pointerdown', e => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -122,13 +159,13 @@ const date = (item: CollectionEntry<'articles'>) => {
       const dx = e.clientX - startX;
       const dy = e.clientY - startY;
       startX = null; startY = null;
-      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)) show(active + (dx < 0 ? 1 : -1));
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)) manualShow(active + (dx < 0 ? 1 : -1));
     });
     stage?.addEventListener('pointercancel', () => { startX = null; startY = null; });
     section.addEventListener('keydown', e => {
       if (e.target instanceof HTMLInputElement) return;
-      if (e.key === 'ArrowRight') { e.preventDefault(); show(active + 1); }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); show(active - 1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); manualShow(active + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); manualShow(active - 1); }
     });
   });
 </script>

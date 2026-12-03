@@ -1,888 +1,123 @@
 ---
-import ArchiveVideoCollection from '../components/ArchiveVideoCollection.astro';
-import ArticleShowcase from '../components/ArticleShowcase.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import ArticleShowcase from '../components/ArticleShowcase.astro';
+import ConflictDecline from '../components/ConflictDecline.astro';
+import ConstrictingMapComparison from '../components/ConstrictingMapComparison.astro';
 import { getCollection } from 'astro:content';
 
-const articles = (await getCollection('articles')).sort(
-  (a, b) => b.data.published.valueOf() - a.data.published.valueOf()
-);
-
-const featuredArticle =
-  articles.find((a) => a.data.featured) ?? articles[0];
-
-const latestArticles = articles
-  .filter((a) => a.id !== featuredArticle?.id)
-  .slice(0, 4);
-
-const BASE = import.meta.env.BASE_URL.replace(/\/+$/, '');
-
-const articleUrl = (id: string) =>
-  `${BASE}/articles/${id}/`;
-
-const pageUrl = (path: string) =>
-  `${BASE}/${path.replace(/^\/+/, '')}`;
-
-const assetUrl = (path: string) =>
-  /^(https?:)?\/\//.test(path) || path.startsWith('data:')
-    ? path
-    : `${BASE}/${path.replace(/^\/+/, '')}`;
+// Latest first: date sorting is independent of the 'featured' flag.
+const articles=(await getCollection('articles')).sort((a,b)=>{
+  const getDate=(x:typeof a)=>{
+    const v=x.data.published;
+    const t=v instanceof Date ? v.valueOf() : Date.parse(String(v));
+    return Number.isFinite(t) ? t : 0;
+  };
+  return getDate(b)-getDate(a) || a.data.title.localeCompare(b.data.title);
+});
+const BASE=import.meta.env.BASE_URL.replace(/\/+$/,'');
+const url=(s='')=>`${BASE}/${s.replace(/^\/+/, '')}`;
+const collage=[1,2,3,4,5,6].map(i=>url(`images/home/home-collage-${i}.webp`));
 ---
-
-<BaseLayout>
-  <Header />
-
-  <main>
-
-    <!-- ======================================================
-         HISTORY / BACKGROUND NAVIGATOR
-         ====================================================== -->
-
-    <section class="history-hero" id="background">
-      <div class="shell">
-
-        <div class="history-heading">
-
-          <span class="eyebrow">
-            Background · History
-          </span>
-
-          <h1>
-            Five decades of the Naxalite movement, in phases.
-          </h1>
-
-          <p>
-            Each phase marks a shift in leadership, geography or method —
-            not a clean break. Select a phase to continue into the
-            historical record.
-          </p>
-
+<BaseLayout title="The Naxal Archive — From Insurgency to Transformation" description="Research, data and documentation on the rise and decline of the Naxalite movement, its human impact and the transformation of affected communities.">
+ <Header />
+ <main id="main-content" class="archive-home">
+  <section class="home-hero" aria-labelledby="hero-title">
+    <div class="home-hero-photos" aria-hidden="true">
+      {collage.map((image,i)=><img src={image} alt="" loading={i<3?'eager':'lazy'} decoding="async" />)}
+    </div>
+    <div class="home-hero-overlay"></div>
+    <div class="home-hero-content">
+      <div class="home-hero-eyebrow">HISTORY · HUMAN IMPACT · DEVELOPMENT</div>
+      <h1 id="hero-title">From Insurgency to<br class="hero-break" /> Transformation</h1>
+      <p>Tracing the evolution and decline of CPI (Maoist), its human consequences and the changing realities of erstwhile Left-Wing Extremism-affected regions.</p>
+      <a class="home-hero-button" href={url('history/#naxalbari')}>Explore the journey <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="home-hero-signoff">FIELD NOTES / RESEARCH / ARCHIVE</div>
+  </section>
+  <div class="home-content-layout">
+    <div class="home-main-column">
+      <!-- Articles: latest published first. -->
+      <ArticleShowcase articles={articles} />
+      <ConflictDecline />
+      <ConstrictingMapComparison />
+    </div>
+    <aside class="home-leadership-column" aria-label="CPI Maoist leadership attrition timeline">
+      <div class="home-leadership-panel">
+        <iframe
+          src={url('visuals/cpi-maoist-leadership-attrition-home.html')}
+          title="CPI (Maoist) Leadership Attrition timeline: portraits, outcomes, and reports"
+          loading="lazy"
+          scrolling="yes"
+        ></iframe>
+        <div class="home-leadership-footer">
+          <span>INTERACTIVE ARCHIVE · 2019–2026</span>
+          <a href={url('data-visuals/leadership-attrition-timeline/')}>Explore the complete timeline <span aria-hidden="true">↗</span></a>
         </div>
-
-
-        <div class="phase-grid">
-
-          <!-- 01 -->
-
-          <a
-            class="phase-card"
-           href={pageUrl('history/#naxalbari')}
-          >
-            <span class="phase-number">
-              01
-            </span>
-
-            <span class="phase-year">
-              1967
-            </span>
-
-            <h2>
-              Naxalbari
-            </h2>
-
-            <p>
-              A peasant uprising in West Bengal's Darjeeling district
-              gives the movement its enduring name and becomes the
-              symbolic starting point of the Naxalite movement.
-            </p>
-
-            <span class="phase-link">
-              Explore phase →
-            </span>
-          </a>
-
-
-          <!-- 02 -->
-
-          <a
-            class="phase-card"
-            href={pageUrl('history/#formation-of-cpi-ml')}          >
-            <span class="phase-number">
-              02
-            </span>
-
-            <span class="phase-year">
-              1969–72
-            </span>
-
-            <h2>
-              CPI(ML) and fragmentation
-            </h2>
-
-            <p>
-              The Communist Party of India (Marxist-Leninist) emerges
-              around an armed revolutionary strategy. State action,
-              leadership losses and internal divisions fragment the
-              organisation within a few years.
-            </p>
-
-            <span class="phase-link">
-              Explore phase →
-            </span>
-          </a>
-
-
-          <!-- 03 -->
-
-          <a
-            class="phase-card"
-            href={pageUrl('history/#pwg-mcc')}
-          >
-            <span class="phase-number">
-              03
-            </span>
-
-            <span class="phase-year">
-              1980s
-            </span>
-
-            <h2>
-              PWG and MCC consolidation
-            </h2>
-
-            <p>
-              The People's War Group develops a strong base in Andhra
-              Pradesh, while the Maoist Communist Centre expands
-              separately in Bihar and the adjoining eastern belt.
-            </p>
-
-            <span class="phase-link">
-              Explore phase →
-            </span>
-          </a>
-
-
-          <!-- 04 -->
-
-          <a
-            class="phase-card"
-            href={pageUrl('history/#convergence')}
-          >
-            <span class="phase-number">
-              04
-            </span>
-
-            <span class="phase-year">
-              1990s–2004
-            </span>
-
-            <h2>
-              Expansion and convergence
-            </h2>
-
-            <p>
-              Insurgent networks expand through forested and tribal
-              regions of central and eastern India as major Maoist
-              formations move gradually toward organisational convergence.
-            </p>
-
-            <span class="phase-link">
-              Explore phase →
-            </span>
-          </a>
-
-
-          <!-- 05 -->
-
-          <a
-            class="phase-card"
-            href={pageUrl('history/#cpi-maoist')}
-          >
-            <span class="phase-number">
-              05
-            </span>
-
-            <span class="phase-year">
-              2004–2010
-            </span>
-
-            <h2>
-              CPI (Maoist) and wider expansion
-            </h2>
-
-            <p>
-              The merger of the People's War Group and Maoist Communist
-              Centre creates CPI (Maoist), consolidating armed structures
-              across a wider geographical belt.
-            </p>
-
-            <span class="phase-link">
-              Explore phase →
-            </span>
-          </a>
-
-
-          <!-- 06 -->
-
-          <a
-            class="phase-card"
-            href={pageUrl('history/#naxalbari')}
-          >
-            <span class="phase-number">
-              06
-            </span>
-
-            <span class="phase-year">
-              2011–Present
-            </span>
-
-            <h2>
-              Contraction and transformation
-            </h2>
-
-            <p>
-              Security pressure, leadership losses, surrenders,
-              infrastructure expansion and greater administrative access
-              reshape the movement's geography and operating space.
-            </p>
-
-            <span class="phase-link">
-              Explore phase →
-            </span>
-          </a>
-
-        </div>
-
-
-        <div class="history-footer">
-
-          <span>
-            History · Ideology · Organisation · Geography
-          </span>
-
-          <a href={pageUrl('history/')}>
-            Explore full history →
-          </a>
-
-        </div>
-
       </div>
-    </section>
-
-
-
-    <!-- ======================================================
-         KEY INDICATORS
-         ====================================================== -->
-
-    
-
-
-
-    <!-- ======================================================
-         ARTICLES
-         ====================================================== -->
-
-    <ArticleShowcase articles={articles} />
-
-
-
-    <!-- ======================================================
-         DATA & VISUALS
-         ====================================================== -->
-
-    <section
-      class="section shell"
-      id="data-visuals"
-    >
-
-      <div class="section-head">
-
-        <div>
-
-          <span class="eyebrow">
-            Data & Visuals
-          </span>
-
-          <h2>
-            Geography, people and infrastructure
-          </h2>
-
-        </div>
-
-        <p>
-          Interactive datasets covering leadership, surrenders,
-          infrastructure, security expansion and geographic change.
-        </p>
-
-      </div>
-
-
-      <div class="visual-placeholder">
-
-        <div>
-
-          <strong>
-            Explore the data archive
-          </strong>
-
-          <p>
-            Searchable records, trends and state-wise datasets built
-            from structured source material.
-          </p>
-
-        </div>
-
-
-        <div class="visual-actions">
-
-          <a href={pageUrl('data-visuals/')}>
-            Open Data & Visuals →
-          </a>
-
-        </div>
-
-      </div>
-
-    </section>
-
-
-
-    <!-- ======================================================
-         TRACKING DEVELOPMENT
-         ====================================================== -->
-
-    <!-- ======================================================
-         METHODOLOGY
-         ====================================================== -->
-
-    <section
-      class="section shell"
-      id="methodology"
-    >
-
-      <div class="section-head">
-
-        <div>
-
-          <span class="eyebrow">
-            Methodology
-          </span>
-
-          <h2>
-            Three rules for every published figure
-          </h2>
-
-        </div>
-
-      </div>
-
-
-      <div class="method-grid">
-
-        <div>
-
-          <span>
-            01 / SOURCE
-          </span>
-
-          <h3>
-            Primary before secondary
-          </h3>
-
-          <p>
-            Official records, court documents and first-hand reporting
-            are prioritised wherever available.
-          </p>
-
-        </div>
-
-
-        <div>
-
-          <span>
-            02 / DATE
-          </span>
-
-          <h3>
-            Every figure carries a reporting date
-          </h3>
-
-          <p>
-            Administrative classifications and official totals change
-            over time and are presented with their reporting period.
-          </p>
-
-        </div>
-
-
-        <div>
-
-          <span>
-            03 / VERIFICATION
-          </span>
-
-          <h3>
-            Claims are cross-checked
-          </h3>
-
-          <p>
-            Conflicting figures, data gaps and important uncertainty
-            are made visible rather than silently reconciled.
-          </p>
-
-        </div>
-
-      </div>
-
-    </section>
-
-
-    <script>
-      document.querySelectorAll('[data-article-carousel]').forEach((carousel) => {
-        const track = carousel.querySelector('[data-carousel-track]');
-        const viewport = carousel.querySelector('[data-carousel-viewport]');
-        const slides = Array.from(carousel.querySelectorAll('.article-carousel-slide'));
-        const dots = Array.from(carousel.querySelectorAll('[data-carousel-dot]'));
-        const count = carousel.querySelector('[data-carousel-count]');
-        const prev = carousel.querySelector('[data-carousel-prev]');
-        const next = carousel.querySelector('[data-carousel-next]');
-        if (!track || !viewport || slides.length === 0) return;
-
-        let current = 0;
-        let startX = null;
-        let startY = null;
-
-        const show = (index) => {
-          current = (index + slides.length) % slides.length;
-          track.style.transform = `translateX(-${current * 100}%)`;
-          slides.forEach((slide, i) => slide.setAttribute('aria-hidden', i === current ? 'false' : 'true'));
-          dots.forEach((dot, i) => {
-            dot.classList.toggle('active', i === current);
-            dot.setAttribute('aria-current', i === current ? 'true' : 'false');
-          });
-          if (count) count.textContent = `${String(current + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
-        };
-
-        prev?.addEventListener('click', () => show(current - 1));
-        next?.addEventListener('click', () => show(current + 1));
-        dots.forEach((dot, i) => dot.addEventListener('click', () => show(i)));
-
-        viewport.addEventListener('pointerdown', (event) => {
-          if (event.pointerType === 'mouse' && event.button !== 0) return;
-          startX = event.clientX;
-          startY = event.clientY;
-        });
-        viewport.addEventListener('pointerup', (event) => {
-          if (startX === null || startY === null) return;
-          const dx = event.clientX - startX;
-          const dy = event.clientY - startY;
-          startX = null; startY = null;
-          if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) show(current + (dx < 0 ? 1 : -1));
-        });
-        viewport.addEventListener('pointercancel', () => { startX = null; startY = null; });
-
-        carousel.addEventListener('keydown', (event) => {
-          if (event.key === 'ArrowLeft') show(current - 1);
-          if (event.key === 'ArrowRight') show(current + 1);
-        });
-      });
-    </script>
-
-  
-    <!-- ARCHIVE VOICES: homepage preview -->
-    <ArchiveVideoCollection mode="home" />
-  </main>
-
-  <Footer />
-
+    </aside>
+  </div>
+ </main>
+ <Footer />
 </BaseLayout>
-
-
-
-<style>
-
-  /* ======================================================
-     HISTORY HOMEPAGE
-     ====================================================== */
-
-  .history-hero {
-    background: #f3efe5;
-    color: #111b20;
-
-    padding:
-      70px
-      0
-      62px;
-  }
-
-
-  .history-heading {
-    max-width: 880px;
-
-    margin-bottom: 46px;
-  }
-
-
-  .history-heading h1 {
-    margin:
-      10px
-      0
-      20px;
-
-    max-width: 840px;
-
-    font-family:
-      Georgia,
-      "Times New Roman",
-      serif;
-
-    font-size:
-      clamp(
-        48px,
-        6.2vw,
-        82px
-      );
-
-    font-weight: 700;
-
-    line-height: .96;
-
-    letter-spacing: -.042em;
-  }
-
-
-  .history-heading p {
-    max-width: 720px;
-
-    margin: 0;
-
-    font-family:
-      Georgia,
-      "Times New Roman",
-      serif;
-
-    font-size: 19px;
-
-    line-height: 1.55;
-
-    color: #62635f;
-  }
-
-
-  /* PHASE GRID */
-
-  .phase-grid {
-    display: grid;
-
-    grid-template-columns:
-      repeat(
-        3,
-        minmax(0, 1fr)
-      );
-
-    border-top:
-      1px solid #cec6b8;
-
-    border-left:
-      1px solid #cec6b8;
-  }
-
-
-  .phase-card {
-    position: relative;
-
-    min-width: 0;
-
-    min-height: 350px;
-
-    display: flex;
-
-    flex-direction: column;
-
-    padding: 28px;
-
-    border-right:
-      1px solid #cec6b8;
-
-    border-bottom:
-      1px solid #cec6b8;
-
-    background: #fffdf8;
-
-    color: #111b20;
-
-    text-decoration: none;
-
-    transition:
-      background .2s ease,
-      color .2s ease;
-  }
-
-
-  .phase-number {
-    position: absolute;
-
-    top: 27px;
-    right: 27px;
-
-    font-family:
-      system-ui,
-      sans-serif;
-
-    font-size: 10px;
-
-    font-weight: 800;
-
-    color: #aaa397;
-
-    letter-spacing: .08em;
-  }
-
-
-  .phase-year {
-    margin-bottom: 40px;
-
-    font-family:
-      system-ui,
-      sans-serif;
-
-    font-size: 11px;
-
-    font-weight: 800;
-
-    text-transform: uppercase;
-
-    letter-spacing: .12em;
-
-    color: #a34f32;
-  }
-
-
-  .phase-card h2 {
-    margin:
-      0
-      0
-      16px;
-
-    max-width: 280px;
-
-    font-family:
-      Georgia,
-      "Times New Roman",
-      serif;
-
-    font-size: 30px;
-
-    line-height: 1.04;
-
-    letter-spacing: -.025em;
-  }
-
-
-  .phase-card p {
-    margin:
-      0
-      0
-      30px;
-
-    font-family:
-      Georgia,
-      "Times New Roman",
-      serif;
-
-    font-size: 15px;
-
-    line-height: 1.56;
-
-    color: #68655f;
-  }
-
-
-  .phase-link {
-    margin-top: auto;
-
-    font-family:
-      system-ui,
-      sans-serif;
-
-    font-size: 11px;
-
-    font-weight: 800;
-
-    color: #111b20;
-
-    letter-spacing: .025em;
-  }
-
-
-  /* DESKTOP HOVER */
-
-  @media
-  (hover: hover)
-  and
-  (pointer: fine) {
-
-    .phase-card:hover {
-      background: #172327;
-      color: #fffdf8;
-    }
-
-
-    .phase-card:hover
-    .phase-year {
-      color: #d69b78;
-    }
-
-
-    .phase-card:hover
-    .phase-number {
-      color: #879294;
-    }
-
-
-    .phase-card:hover
-    p {
-      color: #d1d5d4;
-    }
-
-
-    .phase-card:hover
-    .phase-link {
-      color: #fffdf8;
-    }
-
-  }
-
-
-  /* BOTTOM LINK */
-
-  .history-footer {
-    display: flex;
-
-    justify-content:
-      space-between;
-
-    align-items: center;
-
-    gap: 30px;
-
-    padding-top: 26px;
-  }
-
-
-  .history-footer > span {
-    font-family:
-      system-ui,
-      sans-serif;
-
-    font-size: 10px;
-
-    font-weight: 700;
-
-    text-transform: uppercase;
-
-    letter-spacing: .1em;
-
-    color: #837c71;
-  }
-
-
-  .history-footer a {
-    color: #111b20;
-
-    text-decoration: none;
-
-    font-family:
-      Georgia,
-      "Times New Roman",
-      serif;
-
-    font-size: 18px;
-
-    font-weight: 700;
-  }
-
-
-  /* ======================================================
-     TABLET
-     ====================================================== */
-
-  @media (max-width: 900px) {
-
-    .phase-grid {
-      grid-template-columns:
-        repeat(
-          2,
-          minmax(0, 1fr)
-        );
-    }
-
-  }
-
-
-  /* ======================================================
-     IPHONE / MOBILE
-     ====================================================== */
-
-  @media (max-width: 600px) {
-
-    .history-hero {
-      padding:
-        42px
-        0
-        46px;
-    }
-
-
-    .history-heading {
-      margin-bottom: 30px;
-    }
-
-
-    .history-heading h1 {
-      font-size: 45px;
-
-      line-height: .98;
-    }
-
-
-    .history-heading p {
-      font-size: 17px;
-
-      line-height: 1.5;
-    }
-
-
-    .phase-grid {
-      grid-template-columns: 1fr;
-    }
-
-
-    .phase-card {
-      min-height: 275px;
-
-      padding: 25px;
-    }
-
-
-    .phase-number {
-      top: 24px;
-
-      right: 24px;
-    }
-
-
-    .phase-year {
-      margin-bottom: 26px;
-    }
-
-
-    .phase-card h2 {
-      font-size: 29px;
-    }
-
-
-    .history-footer {
-      align-items: flex-start;
-
-      flex-direction: column;
-
-      gap: 14px;
-    }
-
-  }
-
+<style is:global>
+ .archive-home{overflow:clip}
+ .archive-home .home-hero{position:relative;isolation:isolate;min-height:394px;margin:14px auto 0;width:min(1380px,calc(100% - 24px));border-radius:5px;overflow:hidden;display:flex;align-items:center;padding:46px clamp(28px,6vw,80px);background:#172a36;color:white}
+ .archive-home .home-hero-photos{position:absolute;inset:0;z-index:-2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:2px}
+ .archive-home .home-hero-photos img{width:100%;height:100%;min-width:0;min-height:0;display:block;object-fit:cover;filter:saturate(.9)}
+ .archive-home .home-hero-overlay{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(9,28,42,.9) 0%,rgba(14,33,49,.81) 47%,rgba(14,33,49,.36) 100%)}
+ .archive-home .home-hero-content{max-width:850px;position:relative;z-index:1}
+ .archive-home .home-hero-eyebrow{font:600 10px/1.3 Arial,system-ui,sans-serif;letter-spacing:.22em;color:#dbc4a9;text-transform:uppercase;margin-bottom:22px}
+ .archive-home .home-hero h1{font:normal clamp(40px,4.75vw,70px)/1.02 Georgia,serif;letter-spacing:-.025em;margin:0 0 20px;color:white;max-width:750px;text-shadow:0 2px 16px #111b2275}
+ .archive-home .home-hero p{font:15px/1.8 Arial,system-ui,sans-serif;max-width:730px;margin:0 0 20px;color:#f3f5f7;text-shadow:0 1px 8px #111b2275}
+ .archive-home .home-hero-button{display:inline-flex;align-items:center;gap:8px;color:#163040;background:white;border:1px solid white;border-radius:4px;padding:12px 16px;font:14px/1.25 Arial,system-ui,sans-serif;transition:transform .2s,background .2s}
+ .archive-home .home-hero-button:hover,.archive-home .home-hero-button:focus-visible{background:#eae8e1;transform:translateY(-2px)}
+ .archive-home .home-hero-signoff{position:absolute;right:21px;bottom:18px;font:9px/1.4 Arial,system-ui,sans-serif;letter-spacing:.14em;color:#dbe2e6b0}
+ /* Make the leadership panel span the full article + graph + maps region. */
+ .archive-home .home-content-layout{width:min(1560px,calc(100% - 28px));margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,375px);gap:20px;align-items:stretch}
+ .archive-home .home-main-column{min-width:0}
+ .archive-home .home-leadership-column{min-width:0;display:flex;align-self:stretch;margin-top:58px}
+ .archive-home .home-leadership-panel{width:100%;height:100%;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden;background:#fffdf7;border:1px solid #d3d4d0;border-radius:14px;box-shadow:0 12px 26px #152f3b12}
+ .archive-home .home-leadership-panel iframe{display:block;width:100%;height:100%;min-height:0;min-width:0;border:0;background:#f3efe5}
+ .archive-home .home-leadership-footer{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:15px 18px 17px;background:#f8f6f1;border-top:1px solid #dedbd5}
+ .archive-home .home-leadership-footer>span{font:700 9px/1.4 Arial,system-ui,sans-serif;letter-spacing:.16em;color:#7b7e7b}
+ .archive-home .home-leadership-footer a{font:700 12px/1.4 Arial,system-ui,sans-serif;color:#1b4e47;text-decoration:underline;text-underline-offset:3px}
+ .archive-home .home-leadership-footer a:hover{color:#975943}
+ .archive-home .home-main-column .na-features{padding:58px 0 50px}
+ .archive-home .home-main-column .na-features-shell{width:calc(100% - 28px)}
+ .archive-home .home-main-column .na-features-heading h2{font-size:clamp(32px,3vw,51px)}
+ .archive-home .home-main-column .na-stage-copy{padding:clamp(24px,2.4vw,40px)}
+ .archive-home .home-main-column .na-stage-card{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .archive-home .home-main-column .na-stage-media{min-height:395px}
+ .archive-home .home-main-column .decline-shell{width:calc(100% - 28px)}
+ .archive-home .home-main-column .map-shell{width:calc(100% - 28px)}
+ .archive-home .home-main-column .map-panel{padding:23px 12px 16px}
+ .archive-home .home-main-column .comparison-grid{gap:8px}
+ .archive-home .home-main-column .map-era{padding:14px 5px 12px}
+ .archive-home .home-main-column .map-era h3{font-size:clamp(17px,1.65vw,24px)}
+ .archive-home .home-main-column .map-visual{min-height:190px}
+ @media(max-width:1260px){
+  .archive-home .home-content-layout{grid-template-columns:minmax(0,1fr) minmax(315px,340px);gap:12px}
+  .archive-home .home-main-column .na-stage-copy{padding:24px}
+  .archive-home .home-main-column .na-stage-meta{flex-wrap:wrap}
+ }
+ @media(max-width:1080px){
+  .archive-home .home-content-layout{display:flex;flex-direction:column;gap:0;width:100%}
+  .archive-home .home-main-column{width:100%}
+  .archive-home .home-leadership-column{display:block;width:min(630px,calc(100% - 30px));margin:16px auto 50px}
+  .archive-home .home-leadership-panel{display:flex;flex-direction:column;height:auto;min-height:0}
+  .archive-home .home-leadership-panel iframe{flex:none;height:720px}
+  .archive-home .home-main-column .na-features-shell,.archive-home .home-main-column .decline-shell,.archive-home .home-main-column .map-shell{width:min(1180px,calc(100% - 48px))}
+  .archive-home .home-main-column .map-panel{padding:28px 18px 18px}
+  .archive-home .home-main-column .map-era{padding:20px 9px 13px}
+  .archive-home .home-main-column .na-stage-copy{padding:clamp(28px,3.8vw,54px)}
+ }
+ @media(max-width:680px){
+  .archive-home .home-main-column .na-features-shell,.archive-home .home-main-column .decline-shell,.archive-home .home-main-column .map-shell{width:calc(100% - 28px)}
+  .archive-home .home-leadership-column{width:calc(100% - 24px)}
+  .archive-home .home-leadership-panel iframe{height:710px}
+ }
+ .archive-home .na-features{margin-top:0}
+ @media(max-width:680px){.archive-home .home-hero{min-height:420px;padding:37px 24px;margin-top:10px;width:calc(100% - 16px)}.archive-home .home-hero-photos{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}.archive-home .home-hero-overlay{background:linear-gradient(90deg,rgba(9,28,42,.92),rgba(14,33,49,.72))}.archive-home .home-hero h1{font-size:clamp(38px,9vw,58px)}.archive-home .home-hero p{font-size:13px;line-height:1.7}.archive-home .home-hero-signoff{font-size:8px}.archive-home .hero-break{display:none}}
 </style>
