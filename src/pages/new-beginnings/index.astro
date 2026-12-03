@@ -44,6 +44,82 @@ const reports = {
   ],
 };
 
+// Stories added from the supplied clipping compilation. Keep the clipping's
+// publication separate from the linked publisher when these are not identical.
+const clippingStories = {
+  rehabilitation: [
+    {
+      publisher: 'Deccan Herald', clippingPublisher: 'The Indian Express',
+      title: 'Mallojula Venugopal (Bhupathi) Takes Up Work with Gondwana University',
+      url: 'https://www.deccanherald.com/india/from-guns-to-reform-ex-maoist-leader-bhupathi-to-work-for-tribal-rights-in-maharashtra-4131005',
+      summary: 'After surrendering, Mallojula Venugopal became associated with Gondwana University’s Ekal initiative, which works with tribal and forest communities. The October 14 Indian Express clipping describes his subsequent university role.',
+      date: '14 Oct 2026 clipping', related: true,
+    },
+    {
+      publisher: 'IBC24', clippingPublisher: 'Dainik Bhaskar',
+      title: 'Nine Surrendered Women from Sukma Prepare to Act in a Hindi Film',
+      url: 'https://www.ibc24.in/chhattisgarh/sukma-surrendered-women-naxalites-film-debut-3777293.html',
+      summary: 'Nine women who surrendered in Sukma were offered an opportunity to audition and train for roles in a Hindi film, opening a possible new path in the performing arts.',
+      date: '1 Oct 2026', related: true,
+    },
+    {
+      publisher: 'ETV Bharat', clippingPublisher: 'Dainik Bhaskar',
+      title: 'Former Maoist Arjun Oyam Passes Class 10 in First Division',
+      url: 'https://www.etvbharat.com/hi/state/willpower-of-rehabilitated-naxalite-arjun-oyam-passed-10th-exam-in-bijapur-cts26092905184',
+      summary: 'Arjun Oyam continued his studies after surrendering and passed his Class 10 examination in first division, scoring 335 marks.',
+      date: '30 Sep 2026 clipping', related: true,
+    },
+  ],
+  livelihoods: [
+    {
+      publisher: 'The New Indian Express',
+      title: 'Women-Run Keralapal Panchayat Café Creates New Livelihoods in Sukma',
+      url: 'https://www.newindianexpress.com/india/2026/Sep/27/women-run-cafe-brings-a-taste-of-change-to-former-maoist-stronghold-in-sukma',
+      summary: 'Women from the Jeevan Sandesh self-help group run a panchayat café in Keralapal, a former Maoist-affected area. The initiative supports local incomes and community activity.',
+      date: '27 Sep 2026', related: false,
+    },
+    {
+      publisher: 'UNI Varta', clippingPublisher: 'Dainik Bhaskar',
+      title: 'Sukma Promotes Millets and Forest Produce for Wider Markets',
+      url: 'https://univarta.com/%E0%A4%AD%E0%A5%8B%E0%A4%AA%E0%A4%BE%E0%A4%B2/%E0%A4%9B%E0%A4%A4%E0%A5%8D%E0%A4%A4%E0%A5%80%E0%A4%B8%E0%A4%97%E0%A4%A2%E0%A4%BC-%E0%A4%B8%E0%A5%81%E0%A4%95%E0%A4%AE%E0%A4%BE-%E0%A4%AA%E0%A4%B9%E0%A4%B2/198434',
+      summary: 'A district export-awareness workshop under the RAMP scheme explored ways to help producers in Sukma access wider markets for millets and forest produce.',
+      date: '2 Oct 2026 clipping', related: true,
+    },
+  ],
+  security: [
+    {
+      publisher: 'Haribhoomi',
+      title: 'Koppaguda CRPF Camp Marks First Anniversary with Temple and Barracks Opening',
+      url: 'https://www.haribhoomi.com/state-local/chhattishgarh/news/koppaguda-crpf-camp-anniversary-celebration-jawans-cultural-program-bijapur-117372',
+      summary: 'At Koppaguda in Bijapur, CRPF personnel marked the camp’s first anniversary with the consecration of an idol in a new temple, the opening of new barracks and a cultural programme.',
+      date: '13 Oct 2026 online report', related: false,
+    },
+  ],
+  education: [
+    {
+      publisher: 'ETV Bharat', clippingPublisher: 'Deshbandhu',
+      title: 'Sukma Police Offer Free Recruitment Coaching to Youth from LWE-Affected Villages',
+      url: 'https://www.etvbharat.com/hi/state/sukma-police-free-training-to-youth-for-bastar-fighter-exam-cts26092301783',
+      summary: 'Sukma Police organised free preparation and training for young people from Maoist-affected villages pursuing Bastar Fighter and other police recruitment opportunities.',
+      date: '22 Sep clipping', related: true,
+    },
+  ],
+  health: [
+    {
+      publisher: 'ANI',
+      title: 'Eight Mayka Centres and Bike Ambulances Improve Maternal Care in Abujhmad',
+      url: 'https://aninews.in/news/national/general-news/chhattisgarh-naxal-hit-abujhmad-sees-maternal-healthcare-turnaround-as-8-mayka-centres-ensure-safer-deliveries20260924050139/',
+      summary: 'Eight Mayka centres, motorcycle ambulances and expanded healthcare outreach are making maternal support more accessible in remote parts of Abujhmad.',
+      date: '29 Sep clipping', related: true,
+    },
+  ],
+};
+const resolvedClippingStories = Object.fromEntries(
+  await Promise.all(Object.entries(clippingStories).map(async ([theme, items]) => [
+    theme, await Promise.all(items.map(async (item) => ({ ...item, image: await articleImage(item.url) }))),
+  ]))
+) as Record<keyof typeof clippingStories, Array<{publisher:string; clippingPublisher?:string; title:string; url:string; summary:string; date:string; related:boolean; image?:string}>>;
+
 // Resolve and cache article photographs once during the Astro build.
 // A missing publisher image simply produces a text-only card.
 const resolvedReports = Object.fromEntries(
@@ -139,6 +215,26 @@ const youtubeThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault
                 </div>
               </article>
             ))}
+            {[...resolvedClippingStories.rehabilitation, ...resolvedClippingStories.livelihoods].map((report) => (
+              <article class="nb-video-card nb-article-card nb-text-article">
+                <a class="nb-article-cover" href={report.url} target="_blank" rel="noopener noreferrer" aria-label={`Read ${report.title}`}>
+                  {report.image ? (
+                    <img src={imageSrc(report.image)} alt={`Image accompanying ${report.title}`} loading="lazy" decoding="async" data-nb-article-image />
+                  ) : (
+                    <span class="nb-cover-fallback" aria-hidden="true"><span>THE NAXAL ARCHIVE</span><strong>{report.publisher}</strong><small>NEWS &amp; REPORTING</small></span>
+                  )}
+                </a>
+                <div class="nb-video-body">
+                  <p class="nb-context">{report.publisher.toUpperCase()} / {report.date}</p>
+                  <h3>{report.title}</h3>
+                  <p class="nb-summary">{report.summary}</p>
+                  <div class="nb-card-footer">
+                    <span class="nb-footer-courtesy">Courtesy: {report.publisher}</span>
+                    <a class="nb-footer-action" href={report.url} target="_blank" rel="noopener noreferrer">{report.related ? 'Read Related Coverage' : 'Read Original'} <span aria-hidden="true">&nearr;</span></a>
+                  </div>
+                </div>
+              </article>
+            ))}
           </div>
         </div>
       </div>
@@ -196,6 +292,26 @@ const youtubeThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault
                   <div class="nb-card-footer">
                     <span class="nb-footer-courtesy">Courtesy: {report.publisher}</span>
                     <a class="nb-footer-action" href={report.url} target="_blank" rel="noopener noreferrer">Read Original <span aria-hidden="true">&nearr;</span></a>
+                  </div>
+                </div>
+              </article>
+            ))}
+            {[...resolvedClippingStories.security, ...resolvedClippingStories.education, ...resolvedClippingStories.health].map((report) => (
+              <article class="nb-video-card nb-article-card nb-text-article">
+                <a class="nb-article-cover" href={report.url} target="_blank" rel="noopener noreferrer" aria-label={`Read ${report.title}`}>
+                  {report.image ? (
+                    <img src={imageSrc(report.image)} alt={`Image accompanying ${report.title}`} loading="lazy" decoding="async" data-nb-article-image />
+                  ) : (
+                    <span class="nb-cover-fallback" aria-hidden="true"><span>THE NAXAL ARCHIVE</span><strong>{report.publisher}</strong><small>NEWS &amp; REPORTING</small></span>
+                  )}
+                </a>
+                <div class="nb-video-body">
+                  <p class="nb-context">{report.publisher.toUpperCase()} / {report.date}</p>
+                  <h3>{report.title}</h3>
+                  <p class="nb-summary">{report.summary}</p>
+                  <div class="nb-card-footer">
+                    <span class="nb-footer-courtesy">Courtesy: {report.publisher}</span>
+                    <a class="nb-footer-action" href={report.url} target="_blank" rel="noopener noreferrer">{report.related ? 'Read Related Coverage' : 'Read Original'} <span aria-hidden="true">&nearr;</span></a>
                   </div>
                 </div>
               </article>
@@ -275,6 +391,10 @@ const youtubeThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault
   .nb-article-cover { display:block;position:relative;aspect-ratio:16/9;background:#e9e0d2;overflow:hidden; }
   .nb-article-cover img { display:block;position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover; }
   .nb-article-cover:hover img { filter:brightness(.94); }
+  .nb-cover-fallback { display:flex; flex-direction:column; justify-content:space-between; height:100%; padding:24px; color:#efe5d5; background:linear-gradient(145deg,#26343a 0%,#4b413a 100%); }
+  .nb-cover-fallback>span { font:800 10px/1.4 Arial,sans-serif; letter-spacing:.14em; }
+  .nb-cover-fallback>strong { font:700 clamp(22px,3vw,33px)/1.12 Georgia,serif; max-width:90%; }
+  .nb-cover-fallback>small { font:800 10px/1.4 Arial,sans-serif; letter-spacing:.12em; opacity:.7; }
   .nb-article-card { padding:0; min-height:0; }
   .nb-text-article .nb-video-body { min-height:235px; padding:24px 26px 22px; }
   .nb-text-article .nb-video-body h3 { font-size:clamp(20px,1.8vw,24px); max-width:32ch; }

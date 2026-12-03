@@ -75,7 +75,35 @@ const pageUrl = (path: string) =>
       </a>
 
 
-      <!-- DATASET 02 -->
+
+      <!-- DATASET 02: COMPLETE COLOUR-CODED LEADERSHIP TIMELINE -->
+      <a class="entry-card" href={pageUrl('data-visuals/leadership-attrition-timeline/')}>
+        <div class="attrition-preview" aria-hidden="true">
+          <div class="attrition-preview-top">LEADERSHIP ATTRITION · 2019–2026</div>
+          <div class="attrition-preview-metrics">
+            <strong>35</strong><span>recorded developments</span>
+          </div>
+          <div class="attrition-preview-chart">
+            <span><i style="height:12.5%"></i><small>19</small></span>
+            <span><i style="height:0%"></i><small>20</small></span>
+            <span><i style="height:37.5%"></i><small>21</small></span>
+            <span><i style="height:18.75%"></i><small>22</small></span>
+            <span><i style="height:18.75%"></i><small>23</small></span>
+            <span><i style="height:6.25%"></i><small>24</small></span>
+            <span><i style="height:100%"></i><small>25</small></span>
+            <span><i style="height:25%"></i><small>26</small></span>
+          </div>
+          <div class="attrition-preview-bottom"><b>7 PBMs</b><span>28 other CCMs</span></div>
+        </div>
+        <div class="entry-copy">
+          <span class="entry-kicker">Leadership · Timeline · 2019–2026</span>
+          <h2>CPI (Maoist) Leadership Attrition Timeline</h2>
+          <p>Explore the colour-coded chronology of 35 leadership developments, with annual PBM and CCM counts, portraits, searchable records and source links.</p>
+          <strong class="explore-link">Explore timeline →</strong>
+        </div>
+      </a>
+
+      <!-- DATASET 03 -->
 
       <a
         class="entry-card"
@@ -129,7 +157,7 @@ const pageUrl = (path: string) =>
       </a>
 
 
-      <!-- DATASET 03 -->
+      <!-- DATASET 04 -->
 
       <a
         class="entry-card"
@@ -165,6 +193,41 @@ const pageUrl = (path: string) =>
           <strong class="explore-link">Explore data →</strong>
         </div>
 
+      </a>
+
+      <!-- DATASET 04: USER-SUPPLIED SECURITY PERSONNEL DEATHS INFOGRAPHIC -->
+      <a class="entry-card" href={pageUrl('data-visuals/security-personnel-deaths/')}>
+        <div class="deaths-picture-preview">
+          <img src={`${BASE}/images/data/security-personnel-deaths-preview.webp`}
+               alt="Security Personnel Deaths in LWE Violence infographic, 2004 to 2026"
+               loading="lazy" />
+        </div>
+        <div class="entry-copy">
+          <span class="entry-kicker">Human cost · Security forces</span>
+          <h2>Security Personnel Deaths (2004–2026)</h2>
+          <p>View the supplied animated infographic showing annual security personnel fatalities linked to LWE violence.</p>
+          <strong class="explore-link">Explore visual →</strong>
+        </div>
+      </a>
+
+      <!-- DATASET 05: SATP-SOURCED CIVILIAN FATALITIES -->
+      <a class="entry-card" href={pageUrl('data-visuals/civilian-deaths/')}>
+        <div class="civilian-preview" aria-hidden="true">
+          <span class="civilian-preview-kicker">Civilian fatalities · Annual trend</span>
+          <div class="civilian-preview-bars">
+            <i style="height:41%"></i><i style="height:27%"></i>
+            <i style="height:54%"></i><i style="height:100%"></i>
+            <i style="height:39%"></i><i style="height:22%"></i>
+            <i style="height:14%"></i><i style="height:9%"></i>
+          </div>
+          <div class="civilian-preview-caption"><strong>2004</strong><span>Lives behind the numbers</span><strong>2026*</strong></div>
+        </div>
+        <div class="entry-copy">
+          <span class="entry-kicker">Human cost · Civilians</span>
+          <h2>Civilian Deaths in LWE Violence (2004–2026)</h2>
+          <p>Explore year-wise civilian fatalities using provisional South Asia Terrorism Portal records, with 2026 marked as partial.</p>
+          <strong class="explore-link">Explore visual →</strong>
+        </div>
       </a>
 
     </section>
@@ -653,4 +716,98 @@ const pageUrl = (path: string) =>
 
   }
 
+
+  /* Human cost previews */
+  .deaths-picture-preview, .civilian-preview {
+    height: 330px;
+    overflow: hidden;
+    border-bottom: 1px solid #d8d0c3;
+  }
+  .deaths-picture-preview { background: #14100e; }
+  .deaths-picture-preview img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .civilian-preview {
+    background: linear-gradient(145deg, #2d1719 0%, #171719 86%);
+    color: #fff7ee;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 28px 28px 22px;
+  }
+  .civilian-preview-kicker { font: 800 11px system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #e0a59c; }
+  .civilian-preview-bars { display: flex; align-items: flex-end; gap: 10px; height: 172px; border-bottom: 1px solid #ab7873; padding: 0 14px; }
+  .civilian-preview-bars i { flex: 1; min-width: 8px; display: block; background: linear-gradient(#ff7968,#9c332f); }
+  .civilian-preview-caption { display: flex; justify-content: space-between; align-items: center; gap: 12px; font: 700 12px system-ui,sans-serif; }
+  .civilian-preview-caption span { font: italic 15px Georgia,serif; color:#e6d4cb; }
+  @media (max-width:600px) {
+    .deaths-picture-preview,.civilian-preview { height:245px; }
+    .civilian-preview { padding:20px; }
+    .civilian-preview-bars { height:112px; }
+    .civilian-preview-caption span { font-size: 12px; }
+  }
+  @media (max-width:390px) { .deaths-picture-preview,.civilian-preview { height:220px; } }
+
+  /* SUPPLIED COLOUR-CODED LEADERSHIP TIMELINE PREVIEW */
+  .attrition-preview {
+    height: 330px;
+    background: #1a2e41;
+    border-bottom: 1px solid #31485c;
+    color: #f5f4ef;
+    display: flex;
+    flex-direction: column;
+    padding: 28px 30px 22px;
+    font-family: system-ui, sans-serif;
+  }
+  .attrition-preview-top {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .12em;
+    color: #d6b37d;
+  }
+  .attrition-preview-metrics {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    margin: 15px 0 8px;
+  }
+  .attrition-preview-metrics strong { font-size: 58px; line-height: 1; font-weight: 750; }
+  .attrition-preview-metrics span { font-size: 12px; color: #d1dbe2; }
+  .attrition-preview-chart {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    gap: 12px;
+    align-items: flex-end;
+    border-bottom: 1px solid #8193a3;
+    padding: 8px 8px 0;
+  }
+  .attrition-preview-chart span {
+    flex: 1;
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    min-width: 0;
+  }
+  .attrition-preview-chart i {
+    display: block;
+    width: min(100%, 36px);
+    background: linear-gradient(#c8a26a,#8e6141);
+    min-height: 0;
+  }
+  .attrition-preview-chart small { font-size: 10px; font-weight: 700; color: #d9d9d2; }
+  .attrition-preview-bottom { display: flex; gap: 14px; font-size: 12px; margin-top: 18px; }
+  .attrition-preview-bottom b { color: #f2cd8a; }
+  .attrition-preview-bottom span { color: #d5e1eb; }
+  @media (max-width: 600px) {
+    .attrition-preview { height: 245px; padding: 20px; }
+    .attrition-preview-metrics strong { font-size: 38px; }
+    .attrition-preview-metrics { margin: 10px 0 6px; }
+    .attrition-preview-bottom { margin-top: 11px; }
+    .attrition-preview-chart { gap: 7px; }
+  }
+  @media (max-width: 390px) {
+    .attrition-preview { height: 220px; }
+  }
 </style>
