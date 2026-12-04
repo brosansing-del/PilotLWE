@@ -1,93 +1,141 @@
-<section class="decline-section" id="geographical-decline" data-decline-component>
+---
+// One scale drives the bars, line, filled area and labels.
+// The reporting periods and district counts are unchanged.
+const periods = [
+  { label: 'Pre-April 2018', month: 'Pre-Apr', year: '2018', value: 126 },
+  { label: 'April 2018', month: 'Apr', year: '2018', value: 90 },
+  { label: 'July 2021', month: 'Jul', year: '2021', value: 70 },
+  { label: 'April 2024', month: 'Apr', year: '2024', value: 38 },
+  { label: 'April 2025', month: 'Apr', year: '2025', value: 18 },
+  { label: 'October 2025', month: 'Oct', year: '2025', value: 11 },
+  { label: 'December 2025', month: 'Dec', year: '2025', value: 8 },
+  { label: 'March 2026', month: 'Mar', year: '2026', value: 0 },
+];
+const baseline = 236;
+const y = (value: number) => baseline - value * 1.52;
+const points = periods.map((period, index) => ({ ...period, x: 68 + index * (824 / 7), y: y(period.value) }));
+const line = points.map((point, index) => `${index ? 'L' : 'M'}${point.x} ${point.y}`).join(' ');
+const area = `${line} L${points[points.length - 1].x} ${baseline} L${points[0].x} ${baseline} Z`;
+---
+
+<section class="decline-section decline-section--compact" id="geographical-decline" data-decline-component aria-labelledby="decline-heading">
   <div class="decline-shell">
-    <div class="decline-kicker">GEOGRAPHY OF CONFLICT</div>
-    <h2>Where the conflict receded</h2>
-    <p class="decline-lede">Changes in the official classification of LWE-affected districts, pre-April 2018 to March 2026.</p>
-    <section class="influence-chart v2" aria-label="LWE affected district classifications over time">
-  <div class="v2-head">
-    <div><div class="v2-kicker">GEOGRAPHICAL DECLINE</div><h2>Mapping the shrinking footprint of Maoist influence</h2><p>Change in the number of districts classified as LWE-affected</p></div>
-    <div class="v2-total"><span>126</span><i>→</i><strong>0</strong><small>districts</small></div>
+    <header class="decline-heading">
+      <h2 id="decline-heading">Where the conflict receded</h2>
+      <p>Official LWE-affected district classifications · 2018–2026</p>
+    </header>
+
+    <div class="decline-chart-panel">
+      <div class="decline-chart-scroll" role="region" aria-label="District classification chart; scroll horizontally on smaller screens" tabindex="0">
+        <svg class="decline-plot" viewBox="0 0 960 300" role="group" aria-labelledby="decline-chart-title decline-chart-desc">
+          <title id="decline-chart-title">LWE-affected districts, pre-April 2018 to March 2026</title>
+          <desc id="decline-chart-desc">The displayed official classification counts are 126, 90, 70, 38, 18, 11, 8 and 0. Select a bar or point for its reporting period.</desc>
+          <defs>
+            <linearGradient id="decline-area-fill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="var(--accent, #a45640)" stop-opacity=".17" />
+              <stop offset="1" stop-color="var(--accent, #a45640)" stop-opacity=".02" />
+            </linearGradient>
+          </defs>
+          <g class="decline-grid" aria-hidden="true">
+            {[0, 25, 50, 75, 100, 125].map(value => (
+              <g>
+                <line x1="48" y1={y(value)} x2="920" y2={y(value)} />
+                <text x="37" y={y(value) + 4}>{value}</text>
+              </g>
+            ))}
+          </g>
+          <path class="decline-area" d={area} aria-hidden="true" />
+          <path class="decline-line" d={line} aria-hidden="true" />
+          {points.map(point => (
+            <g class="decline-period" data-decline-period data-label={point.label} data-value={point.value} tabindex="0" role="button" aria-label={`${point.label}: ${point.value} districts`} aria-pressed="false">
+              <title>{point.label}: {point.value} districts</title>
+              <rect x={point.x - 13} y={point.y} width="26" height={baseline - point.y} rx="4" />
+              <circle cx={point.x} cy={point.y} r="6" />
+              <text class="decline-value" x={point.x} y={point.y - 15}>{point.value}</text>
+            </g>
+          ))}
+          <g class="decline-dates" aria-hidden="true">
+            {points.map(point => (
+              <g>
+                <text x={point.x} y="259">{point.month}</text>
+                <text class="decline-year" x={point.x} y="279">{point.year}</text>
+              </g>
+            ))}
+          </g>
+        </svg>
+      </div>
+      <div class="decline-chart-footer">
+        <p class="decline-readout" data-decline-readout aria-live="polite" aria-atomic="true">Select a point for its reporting period.</p>
+        <a href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2291043&amp;lang=1&amp;reg=1" target="_blank" rel="noopener noreferrer">Source: PIB <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="decline-method">Boundaries and classification criteria vary across periods. Zero refers to the official classification; it does not mean that all incidents ceased.</p>
+    </div>
   </div>
-  <div class="v2-chart-wrap">
-    <svg class="v2-chart" viewBox="0 0 960 360" role="img" aria-labelledby="v2title v2desc">
-      <title id="v2title">LWE-affected districts, pre-April 2018 to March 2026</title><desc id="v2desc">The official classification count falls from 126 before April 2018 to zero in March 2026, with intermediate counts of 90, 70, 38, 18, 11 and 8.</desc>
-      <defs><linearGradient id="v2area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4d83b2" stop-opacity=".25"/><stop offset="1" stop-color="#4d83b2" stop-opacity=".015"/></linearGradient><linearGradient id="v2line" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c16b4b"/><stop offset="1" stop-color="#245b91"/></linearGradient></defs>
-      <g class="v2-grid"><line x1="58" y1="54" x2="916" y2="54"/><line x1="58" y1="104" x2="916" y2="104"/><line x1="58" y1="154" x2="916" y2="154"/><line x1="58" y1="204" x2="916" y2="204"/><line x1="58" y1="254" x2="916" y2="254"/></g>
-      <g class="v2-ylabels"><text x="44" y="58">125</text><text x="44" y="108">100</text><text x="44" y="158">75</text><text x="44" y="208">50</text><text x="44" y="258">0</text></g>
-      <path class="v2-area" d="M78 52 L196 110 L314 150 L432 178 L550 218 L668 232 L786 238 L904 254 L904 254 L78 254 Z"/>
-      <g class="v2-bars"><rect x="63" y="52" width="30" height="202" rx="7"/><rect x="181" y="110" width="30" height="144" rx="7"/><rect x="299" y="142" width="30" height="112" rx="7"/><rect x="417" y="193" width="30" height="61" rx="7"/><rect x="535" y="225" width="30" height="29" rx="7"/><rect x="653" y="236" width="30" height="18" rx="7"/><rect x="771" y="241" width="30" height="13" rx="6"/><rect x="889" y="250" width="30" height="4" rx="2"/></g>
-      <path class="v2-line" d="M78 52 L196 110 L314 142 L432 193 L550 225 L668 236 L786 241 L904 254"/>
-      <g class="v2-points"><circle cx="78" cy="52" r="7"/><circle cx="196" cy="110" r="7"/><circle cx="314" cy="142" r="7"/><circle cx="432" cy="193" r="7"/><circle cx="550" cy="225" r="7"/><circle cx="668" cy="236" r="7"/><circle cx="786" cy="241" r="7"/><circle cx="904" cy="254" r="7"/></g>
-      <g class="v2-values"><text x="78" y="34">126</text><text x="196" y="91">90</text><text x="314" y="123">70</text><text x="432" y="174">38</text><text x="550" y="206">18</text><text x="668" y="217">11</text><text x="786" y="222">8</text><text x="904" y="235">0</text></g>
-      <g class="v2-xlabels"><text x="78" y="282" class="v2-month"><tspan x="78">Pre-Apr</tspan></text><text class="v2-year-label" x="78" y="311">2018</text><text x="196" y="282" class="v2-month"><tspan x="196">Apr</tspan></text><text class="v2-year-label" x="196" y="311">2018</text><text x="314" y="282" class="v2-month"><tspan x="314">Jul</tspan></text><text class="v2-year-label" x="314" y="311">2021</text><text x="432" y="282" class="v2-month"><tspan x="432">Apr</tspan></text><text class="v2-year-label" x="432" y="311">2024</text><text x="550" y="282" class="v2-month"><tspan x="550">Apr</tspan></text><text class="v2-year-label" x="550" y="311">2025</text><text x="668" y="282" class="v2-month"><tspan x="668">Oct</tspan></text><text class="v2-year-label" x="668" y="311">2025</text><text x="786" y="282" class="v2-month"><tspan x="786">Dec</tspan></text><text class="v2-year-label" x="786" y="311">2025</text><text x="904" y="282" class="v2-month"><tspan x="904">Mar</tspan></text><text class="v2-year-label" x="904" y="311">2026</text></g>
-    </svg>
-  </div>
-  <p class="v2-inspect" data-v2-inspect aria-live="polite">Showing all eight reporting periods. Select a point or bar to inspect one.</p><div class="v2-legend"><span><i class="v2-bar-key"></i> LWE-affected districts</span><span><i class="v2-line-key"></i> Classification trend</span><span class="v2-note">Select a point or bar for its reporting period.</span></div>
-  <div class="v2-callouts"><div><b>126</b><span>Pre-April 2018</span></div><div class="v2-arrow">DISTRICT CLASSIFICATION OVER TIME <span>→</span></div><div><b>0</b><span>March 2026</span></div></div>
-  <p class="chart-caption">Figures represent the number of districts in the respective official LWE-affected classifications. Changes in administrative boundaries and classification criteria should be considered when comparing periods. The zero value is an administrative classification, not a claim that every incident ceased. <a href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2291043&amp;lang=1&amp;reg=1" target="_blank" rel="noopener noreferrer">Source: Press Information Bureau</a>.</p>
 </section>
-  </div>
-</section>
+
 <script>
-  const labels=['Pre-April 2018','April 2018','July 2021','April 2024','April 2025','October 2025','December 2025','March 2026'];
-  const values=[126,90,70,38,18,11,8,0];
-  const root=document.querySelector<HTMLElement>('[data-decline-component]');
-  if(root){
-    const readout=root.querySelector<HTMLElement>('[data-v2-inspect]');
-    const bars=Array.from(root.querySelectorAll<SVGRectElement>('.v2-bars rect'));
-    const points=Array.from(root.querySelectorAll<SVGCircleElement>('.v2-points circle'));
-    const activate=(index:number)=>{
-      if(readout)readout.textContent=`${labels[index]}: ${values[index]} districts in the displayed classification.`;
-      bars.forEach((b,j)=>b.classList.toggle('is-active',index===j));
-      points.forEach((p,j)=>p.classList.toggle('is-active',index===j));
+  const root = document.querySelector<HTMLElement>('[data-decline-component]');
+  if (root) {
+    const readout = root.querySelector<HTMLElement>('[data-decline-readout]');
+    const periods = Array.from(root.querySelectorAll<SVGGElement>('[data-decline-period]'));
+    const activate = (selected: SVGGElement) => {
+      if (readout) readout.textContent = `${selected.dataset.label}: ${selected.dataset.value} districts.`;
+      periods.forEach(period => {
+        const active = period === selected;
+        period.classList.toggle('is-active', active);
+        period.setAttribute('aria-pressed', String(active));
+      });
     };
-    [...bars,...points].forEach((node,index)=>{
-      const i=index%values.length;
-      node.setAttribute('tabindex','0');node.setAttribute('role','button');
-      node.setAttribute('aria-label',`${labels[i]}: ${values[i]} districts`);
-      node.addEventListener('click',()=>activate(i));
-      node.addEventListener('keydown',(e)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();activate(i);}});
+    periods.forEach(period => {
+      period.addEventListener('click', () => activate(period));
+      period.addEventListener('focus', () => activate(period));
+      period.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          activate(period);
+        }
+      });
     });
   }
 </script>
+
 <style is:global>
-
-.decline-section {background:#f3f5f7;padding:68px 0 84px;color:#172b43}
-.decline-shell{width:min(1180px,calc(100% - 48px));margin:auto}
-.decline-kicker{font:11px/1.4 system-ui,sans-serif;letter-spacing:.22em;color:#69798b;text-transform:uppercase}
-.decline-shell>h2{font:normal clamp(32px,4vw,42px)/1.18 Georgia,serif;margin:24px 0 14px;color:#172b43}
-.decline-lede{font:15px/1.6 system-ui,sans-serif;color:#586778;margin:0 0 30px}
-.influence-chart.v2{background:#fff;border:1px solid #dce3e8;border-radius:6px;padding:clamp(18px,2.5vw,30px);box-shadow:0 12px 34px #14283f0d;margin:0;overflow:hidden}
-.v2-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;border-bottom:1px solid #e6ebf0;padding-bottom:18px}
-.v2-kicker{font:800 10px system-ui,sans-serif;letter-spacing:1.8px;color:#66809a}
-.v2-head h2{font:normal clamp(26px,3vw,35px) Georgia,serif;margin:8px 0 5px;color:#172b43}
-.v2-head p{margin:0;color:#68798b;font:13px/1.5 system-ui,sans-serif}
-.v2-total{display:flex;align-items:baseline;gap:8px;color:#172b43;white-space:nowrap}
-.v2-total span,.v2-total strong{font:normal 38px Georgia,serif}.v2-total span{color:#b86b50}.v2-total i{font-style:normal;color:#9aa8b5}
-.v2-total small{font:11px system-ui,sans-serif;color:#718096}
-.v2-chart-wrap{width:100%;overflow-x:auto;padding:15px 0 0}
-.v2-chart{display:block;width:100%;min-width:640px;height:auto}
-.v2-grid line{stroke:#e8edf2;stroke-width:1;stroke-dasharray:3 5}
-.v2-ylabels text{font:11px system-ui,sans-serif;fill:#8795a4;text-anchor:end}
-.v2-area{fill:url(#v2area)}
-.v2-bars rect{fill:#d8e4ee;opacity:.88;transition:fill .18s;cursor:pointer}
-.v2-bars rect:hover,.v2-bars rect.is-active{fill:#9fbdd8;opacity:1}
-.v2-line{fill:none;stroke:url(#v2line);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
-.v2-points circle{fill:#fff;stroke:#315f83;stroke-width:3;cursor:pointer;transition:fill .16s,stroke-width .16s}
-.v2-points circle:hover,.v2-points circle.is-active{fill:#d8eaf8;stroke-width:5}
-.v2-values text{font:700 13px system-ui,sans-serif;fill:#263f58;text-anchor:middle}
-.v2-xlabels text{font:11px system-ui,sans-serif;fill:#64758a;text-anchor:middle}
-.v2-xlabels .v2-year-label{font:800 19px system-ui,sans-serif;fill:#b45f45;text-anchor:middle;letter-spacing:.5px}
-.v2-legend{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:13px 0;border-top:1px solid #edf0f3;font:11px system-ui,sans-serif;color:#65778a}
-.v2-legend span{display:flex;align-items:center;gap:7px}
-.v2-bar-key{width:11px;height:11px;background:#cddce9;border-radius:3px}.v2-line-key{width:22px;height:3px;background:linear-gradient(90deg,#c16b4b,#245b91);border-radius:3px}
-.v2-legend .v2-note{margin-left:auto;color:#8794a1}
-.v2-inspect{font:12px/1.5 system-ui,sans-serif;color:#456584;min-height:18px;margin:0 0 12px}
-.v2-callouts{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#f4f7fa;border:1px solid #e3eaf0;padding:13px 16px;border-radius:6px}
-.v2-callouts>div:not(.v2-arrow){display:flex;align-items:baseline;gap:8px}.v2-callouts b{font:normal 27px Georgia,serif;color:#245b91}.v2-callouts>div:first-child b{color:#b86b50}
-.v2-callouts span{font:11px system-ui,sans-serif;color:#697b8e}.v2-arrow{font:9px system-ui,sans-serif;letter-spacing:1.2px;color:#8190a0;text-align:center}.v2-arrow span{font-size:18px;color:#9aa8b5;margin-left:8px}
-.influence-chart.v2 .chart-caption a{color:#245b91;text-decoration:underline}
-.influence-chart.v2 .chart-caption{font:11px/1.5 system-ui,sans-serif;color:#84909c;margin:12px 0 0}
-@media(max-width:620px){.decline-section{padding:52px 0}.decline-shell{width:calc(100% - 28px)}.v2-head{align-items:flex-start}.v2-total span,.v2-total strong{font-size:30px}.v2-callouts{align-items:flex-start}.v2-arrow{max-width:110px;line-height:1.5}.v2-legend .v2-note{margin-left:0}}
-
+  /* Specific enough to replace the older blue homepage section styling. */
+  .decline-section.decline-section--compact,
+  body .archive-home .decline-section.decline-section--compact {
+    padding: 16px 0 26px;
+    background: var(--paper, #f7f4ed);
+    color: var(--ink, #1b2927);
+  }
+  .decline-section--compact .decline-shell { width: min(1180px, calc(100% - 48px)); margin: 0 auto; }
+  .decline-heading { margin: 0 0 12px; }
+  .decline-heading h2 { margin: 0 0 6px; color: var(--ink, #1b2927); font: normal clamp(26px, 2.5vw, 34px)/1.18 Georgia, serif; letter-spacing: -.025em; }
+  .decline-heading p { margin: 0; color: var(--muted, #5e6b68); font: 12px/1.5 Arial, system-ui, sans-serif; }
+  .decline-chart-panel { padding: 12px 16px; border: 1px solid var(--line, #ddd7cd); border-radius: 10px; background: var(--white, #fffefa); }
+  .decline-chart-scroll { width: 100%; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #c9b8a8 transparent; }
+  .decline-chart-scroll:focus-visible { outline: 2px solid var(--accent, #a45640); outline-offset: 2px; }
+  .decline-plot { display: block; width: 100%; min-width: 600px; height: auto; overflow: visible; }
+  .decline-grid line { stroke: var(--line, #ddd7cd); stroke-width: 1; stroke-dasharray: 3 5; }
+  .decline-grid text { fill: var(--muted, #5e6b68); font: 11px Arial, system-ui, sans-serif; text-anchor: end; }
+  .decline-area { fill: url(#decline-area-fill); }
+  .decline-line { fill: none; stroke: var(--accent, #a45640); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .decline-period { cursor: pointer; outline: none; }
+  .decline-period rect { fill: #e5ccbd; fill-opacity: .72; }
+  .decline-period circle { fill: var(--white, #fffefa); stroke: var(--accent, #a45640); stroke-width: 2.5; }
+  .decline-period:hover rect, .decline-period.is-active rect, .decline-period:focus-visible rect { fill: #c28a70; fill-opacity: .85; }
+  .decline-period:hover circle, .decline-period.is-active circle, .decline-period:focus-visible circle { fill: var(--accent, #a45640); stroke: var(--accent, #a45640); stroke-width: 4; }
+  .decline-period:focus-visible circle { stroke: var(--accent-2, #244b46); stroke-width: 5; }
+  .decline-value { fill: var(--ink, #1b2927); font: 700 14px Arial, system-ui, sans-serif; text-anchor: middle; }
+  .decline-dates text { fill: var(--muted, #5e6b68); font: 11px Arial, system-ui, sans-serif; text-anchor: middle; }
+  .decline-dates .decline-year { fill: var(--accent, #a45640); font-size: 14px; font-weight: 700; }
+  .decline-chart-footer { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 5px 14px; border-top: 1px solid var(--line, #ddd7cd); padding-top: 9px; }
+  .decline-readout { margin: 0; color: var(--muted, #5e6b68); font: 11px/1.5 Arial, system-ui, sans-serif; }
+  .decline-chart-footer a { color: var(--accent-2, #244b46); font: 600 11px/1.5 Arial, system-ui, sans-serif; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+  .decline-method { margin: 6px 0 0; color: var(--muted, #5e6b68); font: 10px/1.5 Arial, system-ui, sans-serif; }
+  @media (max-width: 620px) {
+    .decline-section.decline-section--compact,
+    body .archive-home .decline-section.decline-section--compact { padding: 10px 0 22px; }
+    .decline-section--compact .decline-shell { width: calc(100% - 28px); }
+    .decline-chart-panel { padding: 10px 12px; }
+  }
 </style>

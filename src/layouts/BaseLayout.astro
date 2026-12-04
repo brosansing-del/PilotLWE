@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import '../styles/archive-refinement.css';
 const {
   title = 'The Naxal Archive',
   description = 'A data-led archive documenting the history, contraction and transformation of Left Wing Extremism in India.'
@@ -12,9 +13,34 @@ const {
     <meta name="viewport" content="width=device-width" />
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#f7f4ed" />
     <title>{title}</title>
   </head>
   <body>
     <slot />
+    <script is:inline>
+      (() => {
+        const nav = document.querySelector('.site-header .main-nav');
+        if (!nav) return;
+        const path = window.location.pathname.toLowerCase();
+        const area = (value) => {
+          if (/(^|\/)history(\/|$)/.test(value)) return 'history';
+          if (/(^|\/)data-visuals(\/|$)/.test(value)) return 'data';
+          if (/(^|\/)articles(\/|$)/.test(value)) return 'articles';
+          if (/(^|\/)victims-corner(\/|$)/.test(value)) return 'victims';
+          if (/(^|\/)new-beginnings(\/|$)/.test(value)) return 'beginnings';
+          if (/(^|\/)about(\/|$)/.test(value)) return 'about';
+          return 'home';
+        };
+        const activeArea = area(path);
+        nav.querySelectorAll(':scope > a, :scope > .nav-dropdown > .nav-dropdown-trigger').forEach((link) => {
+          if (!(link instanceof HTMLAnchorElement)) return;
+          try {
+            const destination = new URL(link.href, window.location.href);
+            if (area(destination.pathname.toLowerCase()) === activeArea) link.setAttribute('aria-current', 'page');
+          } catch {}
+        });
+      })();
+    </script>
   </body>
 </html>

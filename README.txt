@@ -1,1 +1,11 @@
-Replace src/pages/new-beginnings/index.astro and copy public/images/governance-articles into your PilotLWE project. Article cover images are editorial placeholders, NOT original publisher photographs. Replace these SVGs with licensed original images or screenshots, retaining filenames or updating paths. Four original article URLs and four YouTube URLs are retained. Video courtesy IBC24 Bastar is based on the provided screenshot; confirm channel attribution before publishing.
+Fix GitHub Pages base path for brosansing-del/PilotLWE
+
+1. Back up the existing astro.config.mjs in the project root.
+2. Copy this astro.config.mjs to the PROJECT ROOT (same directory as package.json).
+3. Check locally with: npm.cmd run dev
+4. Run a build if possible: npm.cmd run build
+5. Commit and push the change to the main branch.
+6. Check Actions and https://brosansing-del.github.io/PilotLWE/
+
+This patch changes only the Astro base path from /thenaxalarchive/ to /PilotLWE/.
+Only apply if the intended public URL is /PilotLWE/ rather than a separate deployment under /thenaxalarchive/.

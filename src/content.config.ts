@@ -6,6 +6,11 @@ const articles = defineCollection({
   schema: z.object({
     title: z.string(),
     dek: z.string().optional(),
+    description: z.string().optional(),
+    excerpt: z.string().optional(),
+    image: z.string().optional(),
+    heroImage: z.string().optional(),
+    quote: z.string().optional(),
     section: z.enum(['News Desk', 'Opinions']),
     type: z.string().default('Article'),
     published: z.coerce.date(),

@@ -6,39 +6,41 @@ const sourceItems=[
   {id:'2026',label:'March 2026',count:0,courtesy:'PIB',url:'https://www.pib.gov.in/PressReleasePage.aspx?PRID=2291043&lang=1&reg=1'},
 ];
 ---
-<section class="archive-map-section" id="maoist-footprint" data-map-component data-map-base={`${BASE}/images/home/india-map-baselayer.png`}>
- <div class="map-shell">
-  <div class="map-panel">
-   <h2>Constricting Maoist Influence</h2>
-   <div class="comparison-grid">
-    {sourceItems.map(s=><article class="map-era" data-map-era={s.id}>
-       <h3>{s.label}</h3>
-       <div class="map-number">{s.count}</div>
-       <p class="map-unit">LWE affected districts</p>
-       <div class="map-visual" data-map-visual={s.id} aria-label={`Approximate district locations for ${s.label}`}>
-         <svg viewBox="0 0 1184 1270" role="img" aria-label={`India map for ${s.label}`} data-map-svg={s.id}>
-           <image href={`${BASE}/images/home/india-map-baselayer.png`} width="1184" height="1270"></image>
-         </svg>
-         <div class="map-compass" role="img" aria-label="North-pointing compass" title="North">
-           <svg viewBox="0 0 64 78" aria-hidden="true" focusable="false">
-             <text class="compass-north" x="32" y="13" text-anchor="middle">N</text>
-             <path class="compass-ring" d="M32 19a22 22 0 1 1 0 44a22 22 0 1 1 0-44z"/>
-             <path class="compass-axis" d="M32 22v39M10 41h44"/>
-             <path class="compass-point-n" d="M32 24 39 46 32 41 25 46z"/>
-             <path class="compass-point-s" d="M32 58 25 36 32 41 39 36z"/>
-             <path class="compass-hub" d="M32 37a4 4 0 1 1 0 8a4 4 0 1 1 0-8z"/>
-           </svg>
-         </div>
-       </div>
-       <div class="map-state-tags" data-map-tags={s.id}></div>
-       <div class="map-courtesy"><a href={s.url} target="_blank" rel="noopener noreferrer">Courtesy: {s.courtesy}</a></div>
-     </article>)}
-   </div>
-   <p class="map-guidance">Red dots indicate approximate district locations. Hover over a dot or state name to explore district names.</p>
-   <p class="map-inspector" aria-live="polite" data-map-detail>Select a state or district on the first two maps to see the corresponding locations.</p>
-   <p class="map-disclaimer">District centres are approximate. Counts reflect the categories and reference periods represented in the supplied source material.</p>
+
+<section class="archive-map-section archive-map-section--compact" id="maoist-footprint" data-map-component data-map-base={`${BASE}/images/home/india-map-baselayer.png`} aria-labelledby="map-comparison-heading">
+  <div class="map-shell">
+    <header class="map-comparison-heading">
+      <h2 id="map-comparison-heading">Constricting Maoist Influence</h2>
+      <p>LWE-affected districts</p>
+    </header>
+    <div class="map-comparison-grid">
+      {sourceItems.map(s => <article class="map-period-card" data-map-era={s.id} aria-label={`${s.label}: ${s.count} LWE-affected districts`}>
+        <header class="map-period-heading">
+          <h3>{s.label}</h3>
+          <span class="map-period-count">{s.count}</span>
+        </header>
+        <div class="map-period-visual" data-map-visual={s.id} aria-label={`Approximate district locations for ${s.label}`}>
+          <svg class="map-period-svg" viewBox="0 0 1184 1270" role="group" aria-label={`India map for ${s.label}`} data-map-svg={s.id}>
+            <image href={`${BASE}/images/home/india-map-baselayer.png`} width="1184" height="1270"></image>
+          </svg>
+          <div class="map-compass" role="img" aria-label="North-pointing compass" title="North">
+            <svg viewBox="0 0 64 78" aria-hidden="true" focusable="false">
+              <text class="compass-north" x="32" y="13" text-anchor="middle">N</text>
+              <path class="compass-ring" d="M32 19a22 22 0 1 1 0 44a22 22 0 1 1 0-44z" />
+              <path class="compass-axis" d="M32 22v39M10 41h44" />
+              <path class="compass-point-n" d="M32 24 39 46 32 41 25 46z" />
+              <path class="compass-point-s" d="M32 58 25 36 32 41 39 36z" />
+              <path class="compass-hub" d="M32 37a4 4 0 1 1 0 8a4 4 0 1 1 0-8z" />
+            </svg>
+          </div>
+        </div>
+        <div class="map-state-list" data-map-tags={s.id}></div>
+        <div class="map-period-source"><a href={s.url} target="_blank" rel="noopener noreferrer">Courtesy: {s.courtesy} <span aria-hidden="true">↗</span></a></div>
+      </article>)}
+    </div>
+    <p class="map-comparison-note"><span class="map-dot-key" aria-hidden="true"></span>Dots mark approximate district centres. Select a state or dot for district names.</p>
+    <p class="map-selection" aria-live="polite" aria-atomic="true" data-map-detail></p>
   </div>
- </div>
 </section>
 <script>
  import atlas from '../data/homeMapAtlas.json';
@@ -81,7 +83,7 @@ const sourceItems=[
      const states=Object.keys(data).filter(st=>data[st].length).sort();
      for(const state of states){
        const btn=document.createElement('button');btn.type='button';
-       btn.className='map-tag';btn.textContent=`${state} · ${data[state].length}`;
+       btn.className='map-state-chip';btn.textContent=`${state} · ${data[state].length}`;
        btn.title=(data[state]||[]).join(', ');
        btn.addEventListener('mouseenter',()=>setDetail(state));
        btn.addEventListener('focus',()=>setDetail(state));
@@ -91,36 +93,55 @@ const sourceItems=[
    }
  }
 </script>
-<style is:global>
- .archive-map-section{background:#f3f5f7;padding:0 0 78px;color:#172b43}
- .map-shell{width:min(1180px,calc(100% - 48px));margin:auto}
- .map-panel{background:#fff;border:1px solid #d6dce2;border-radius:5px;padding:28px 18px 18px;box-shadow:0 10px 29px #10243a0a}
- .map-panel>h2{font:700 clamp(34px,4vw,44px)/1.15 Georgia,serif;color:#172b43;text-align:center;margin:0 0 30px;letter-spacing:-.025em}
- .comparison-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
- .map-era{background:#fff;border:1px solid #d6dce1;padding:20px 9px 13px;text-align:center;display:flex;flex-direction:column;min-width:0}
- .map-era h3{font:normal clamp(20px,2.4vw,25px)/1.2 Georgia,serif;color:#1d334b;margin:4px 0 20px}
- .map-number{font:700 32px/1 Georgia,serif;color:#a7563d;margin-bottom:12px}
- .map-unit{font:13px/1.4 Arial,system-ui,sans-serif;color:#23343e;margin:0 0 10px}
- .map-visual{position:relative;width:100%;flex:1;min-height:260px;display:flex;align-items:center;justify-content:center}
- .map-compass{position:absolute;right:6px;top:12px;z-index:1;width:59px;height:72px;background:#ffffffdf;border:1px solid #d4d9da;border-radius:9px;box-shadow:0 2px 10px #172b431c;pointer-events:none;user-select:none}
- .map-compass svg{display:block;width:100%;height:100%;max-height:none;overflow:hidden}
- .map-compass .compass-north{font:bold 13px Georgia,serif;fill:#173c52}
- .map-compass .compass-ring{fill:#fcfaf7;stroke:#9babb7;stroke-width:1.5}
- .map-compass .compass-axis{stroke:#c8d2d7;stroke-width:1.1;stroke-linecap:round}
- .map-compass .compass-point-n{fill:#a7523d;stroke:#813d2c;stroke-width:.6}
- .map-compass .compass-point-s{fill:#dee4e5;stroke:#728898;stroke-width:.9}
- .map-compass .compass-hub{fill:#173c52}
 
- .map-visual svg{width:100%;height:auto;display:block;max-height:420px;overflow:visible}
- .map-visual circle{cursor:pointer;transition:r .16s,fill .16s}.map-visual circle:hover,.map-visual circle:focus-visible{r:10;fill:#e24353;outline:none}
- .map-state-tags{display:flex;justify-content:center;align-content:flex-start;flex-wrap:wrap;gap:4px;min-height:35px;padding:10px 0 8px}
- .map-tag{font:9px/1.3 Arial,system-ui,sans-serif;background:#f7f8f9;color:#43515c;border:1px solid #d2d6d9;border-radius:2px;padding:4px 5px;cursor:pointer}
- .map-tag:hover,.map-tag:focus-visible{color:#a34432;border-color:#a34432;background:#fff}
- .map-courtesy{border-top:1px solid #d8dce0;margin-top:auto;padding-top:10px}
- .map-courtesy a{font:11px/1.5 Arial,system-ui,sans-serif;color:#426277;text-decoration:underline}
- .map-guidance{font:12px/1.6 Arial,system-ui,sans-serif;color:#77818e;margin:15px 0 10px}
- .map-inspector{background:#f2efea;color:#51616d;padding:17px;font:13px/1.5 Arial,system-ui,sans-serif;min-height:56px;margin:0}
- .map-disclaimer{font:11px/1.4 Arial,system-ui,sans-serif;color:#7a8996;margin:9px 0 0}
- @media(max-width:900px){.comparison-grid{grid-template-columns:1fr}.map-era{max-width:550px;width:100%;margin:auto}.map-visual svg{max-height:490px}.map-state-tags{min-height:0}.archive-map-section{padding-bottom:48px}}
- @media(max-width:600px){.map-shell{width:calc(100% - 28px)}.map-panel{padding:22px 10px}.map-panel>h2{font-size:33px}}
+<style is:global>
+  .archive-map-section.archive-map-section--compact,
+  body .archive-home .archive-map-section.archive-map-section--compact {
+    padding: 0 0 28px;
+    background: var(--paper, #f7f4ed);
+    color: var(--ink, #1b2927);
+  }
+  .archive-map-section--compact .map-shell { width: min(1180px, calc(100% - 48px)); margin: 0 auto; }
+  .map-comparison-heading { margin: 0 0 12px; }
+  .map-comparison-heading h2 { margin: 0 0 6px; color: var(--ink, #1b2927); font: normal clamp(26px, 2.5vw, 34px)/1.18 Georgia, serif; letter-spacing: -.025em; }
+  .map-comparison-heading p { margin: 0; color: var(--muted, #5e6b68); font: 12px/1.5 Arial, system-ui, sans-serif; }
+  .map-comparison-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .map-period-card { display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 11px; background: var(--white, #fffefa); border: 1px solid var(--line, #ddd7cd); border-radius: 10px; }
+  .map-period-heading { display: flex; justify-content: space-between; align-items: center; gap: 7px; padding-bottom: 8px; border-bottom: 1px solid var(--line, #ddd7cd); }
+  .map-period-heading h3 { margin: 0; color: var(--ink, #1b2927); font: 600 clamp(12px, 1.1vw, 15px)/1.35 Arial, system-ui, sans-serif; }
+  .map-period-count { color: var(--accent, #a45640); font: normal 31px/1 Georgia, serif; }
+  .map-period-visual { position: relative; width: 100%; max-width: 330px; margin: 8px auto 0; }
+  .map-period-svg { display: block; width: 100%; height: auto; overflow: visible; }
+  /* Theme only the baselayer; red markers and the full map bounds remain intact. */
+  .map-period-svg > image { filter: grayscale(1) sepia(.2); mix-blend-mode: multiply; }
+  .map-period-svg circle { cursor: pointer; }
+  .map-period-svg circle:hover, .map-period-svg circle:focus-visible { r: 10; fill: #8f2633; stroke: var(--ink, #1b2927); stroke-width: 2; outline: none; }
+  .archive-map-section--compact .map-compass { position: absolute; right: 3px; top: 4px; width: 37px; height: 46px; pointer-events: none; user-select: none; }
+  .archive-map-section--compact .map-compass svg { display: block; width: 100%; height: 100%; }
+  .archive-map-section--compact .compass-north { font: bold 13px Georgia, serif; fill: var(--accent-2, #244b46); }
+  .archive-map-section--compact .compass-ring { fill: var(--white, #fffefa); stroke: #b8ac9b; stroke-width: 1.5; }
+  .archive-map-section--compact .compass-axis { stroke: #d0c6b6; stroke-width: 1.1; stroke-linecap: round; }
+  .archive-map-section--compact .compass-point-n { fill: var(--accent, #a45640); stroke: #813d2c; stroke-width: .6; }
+  .archive-map-section--compact .compass-point-s { fill: #e6dfd3; stroke: #7c8071; stroke-width: .9; }
+  .archive-map-section--compact .compass-hub { fill: var(--accent-2, #244b46); }
+  .map-state-list { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
+  .map-state-list:empty { display: none; }
+  .map-state-chip { max-width: 100%; border: 1px solid #e0d8cb; border-radius: 4px; padding: 3px 5px; color: var(--muted, #5e6b68); background: var(--paper, #f7f4ed); font: 10px/1.35 Arial, system-ui, sans-serif; cursor: pointer; }
+  .map-state-chip:hover, .map-state-chip:focus-visible { background: #f0e3d7; border-color: var(--accent, #a45640); color: #7d422f; }
+  .map-state-chip:focus-visible { outline: 2px solid var(--accent, #a45640); outline-offset: 2px; }
+  .map-period-source { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--line, #ddd7cd); text-align: center; }
+  .map-period-source a { color: var(--accent-2, #244b46); font: 11px/1.5 Arial, system-ui, sans-serif; text-decoration: underline; text-underline-offset: 3px; }
+  .map-comparison-note { display: flex; align-items: baseline; gap: 6px; margin: 9px 0 0; color: var(--muted, #5e6b68); font: 11px/1.5 Arial, system-ui, sans-serif; }
+  .map-dot-key { flex: 0 0 6px; height: 6px; border-radius: 50%; background: #ba2638; }
+  .map-selection { margin: 8px 0 0; padding: 8px 10px; border-left: 2px solid var(--accent, #a45640); background: var(--paper-2, #efebe2); color: var(--ink, #1b2927); font: 12px/1.5 Arial, system-ui, sans-serif; }
+  .map-selection:empty { margin: 0; padding: 0; border: 0; }
+  @media (max-width: 620px) {
+    .archive-map-section--compact .map-shell { width: calc(100% - 28px); }
+    .map-comparison-grid { grid-template-columns: 1fr; gap: 10px; }
+    .map-period-card { padding: 10px 12px; }
+    .map-period-heading h3 { font-size: 14px; }
+    .map-period-count { font-size: 29px; }
+    .map-period-visual { max-width: 240px; }
+    .map-state-chip { min-height: 24px; }
+  }
 </style>

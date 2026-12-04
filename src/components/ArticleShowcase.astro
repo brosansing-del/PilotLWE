@@ -25,241 +25,221 @@ const cover = (item: CollectionEntry<'articles'>) => {
   const image = naArticleCover(item.id) || d.image || d.cover || d.heroImage || '';
   return typeof image === 'string' ? asset(image) : image?.src || '';
 };
-const summary = (item: CollectionEntry<'articles'>) => data(item).dek || data(item).description || data(item).excerpt || '';
+// Prefer the published description; if absent, use a short introduction from the article body.
+// This works for future articles as well, without maintaining a manual homepage list.
+const summary = (item: CollectionEntry<'articles'>) => {
+  const d = data(item);
+  const explicit = [d.dek, d.description, d.excerpt].find(v => typeof v === 'string' && v.trim());
+  if (explicit) return explicit.trim();
+  const body = String((item as any).body || '');
+  const paragraph = body.split(/\n\s*\n/).map(p => p.trim()).find(p => p && !/^(?:[>#*\-]|\d+\.)/.test(p));
+  if (!paragraph) return '';
+  const clean = paragraph.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*_`]/g, '').replace(/\s+/g, ' ').trim();
+  return clean.length > 170 ? clean.slice(0, 167).replace(/\s+\S*$/, '') + '…' : clean;
+};
+// Keep an existing quote, when an article provides one, underneath its description.
+const quoteFor = (item: CollectionEntry<'articles'>) => {
+  const d = data(item);
+  const raw = String(d.quote || String((item as any).body || '').match(/^>\s*(.+)$/m)?.[1] || '').trim();
+  if (!raw) return null;
+  const match = raw.match(/^(.*?)\s+[—–]\s+([^—–]+)$/);
+  return { text: match ? match[1].trim() : raw, credit: match ? match[2].trim() : '' };
+};
 const date = (item: CollectionEntry<'articles'>) => {
   const v = data(item).published;
   const dt = v instanceof Date ? v : new Date(v || Date.now());
   return Number.isNaN(dt.valueOf()) ? '' : dt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 };
 ---
-<section class="na-features" id="articles" aria-label="Featured opinions" data-na-features>
+
+<section class="na-features na-newsroom" id="articles" aria-label="Latest Opinions articles" data-na-newsroom>
   <div class="na-features-shell">
     <div class="na-features-heading">
       <div>
-        <span class="na-eyebrow"><span class="na-asterisk">✳</span> THE ARCHIVE / EDITORIAL</span>
+        <span class="na-eyebrow"><span class="na-asterisk" aria-hidden="true">✳</span> THE ARCHIVE / EDITORIAL</span>
         <h2>Stories worth <em>understanding.</em></h2>
         <p>Reporting, perspectives and the human stories behind the history.</p>
       </div>
       <a class="na-browse" href={url('articles/')}>Explore opinions <span aria-hidden="true">↗</span></a>
     </div>
-
-    {items.length > 0 ? (
-      <div class="na-gallery" aria-roledescription="carousel" aria-label="Latest opinions">
-        <div class="na-gallery-stage">
+    {items.length ? (
+      <div class="na-news-grid">
+        <div class="na-lead-window" aria-roledescription="carousel" aria-label="Featured Opinions article">
           {items.map((item, index) => (
-            <article class="na-stage-card" data-na-stage hidden={index !== 0} aria-hidden={index === 0 ? 'false' : 'true'}>
-              <a href={url(`articles/${item.id}/`)} class="na-stage-media" tabindex={index === 0 ? 0 : -1} data-na-stage-link>
+            <article class="na-lead-story" data-na-lead hidden={index !== 0} aria-hidden={index !== 0 ? 'true':'false'}>
+              <a class="na-lead-image" href={url(`articles/${item.id}/`)} data-na-lead-link tabindex={index === 0 ? 0 : -1} aria-label={`Read ${data(item).title}`}>
                 {cover(item) ? (
-                  <img src={cover(item)} alt={`Cover illustration for ${data(item).title}`} loading={index < 2 ? 'eager' : 'lazy'} decoding="async" />
+                  <span class="na-image-frame">
+                    <img class="na-image-backdrop" src={cover(item)} alt="" aria-hidden="true" loading={index === 0 ? 'eager' : 'lazy'} decoding="async" />
+                    <img class="na-image-original" src={cover(item)} alt={`Cover image for ${data(item).title}`} loading={index === 0 ? 'eager' : 'lazy'} decoding="async" />
+                  </span>
                 ) : (
-                  <div class="na-photo-fallback"><span>THE NAXAL<br/>ARCHIVE</span><b>{String(index + 1).padStart(2,'0')}</b></div>
+                  <span class="na-image-fallback"><small>THE NAXAL ARCHIVE</small><strong>{data(item).title}</strong></span>
                 )}
-                <span class="na-image-tag">FROM THE ARCHIVE <span aria-hidden="true">↗</span></span>
               </a>
-              <div class="na-stage-copy">
-                <div class="na-stage-meta"><span>{data(item).section || 'Articles'}</span><span class="na-middot">·</span><span>{data(item).type || 'Article'}</span><span class="na-stretch"></span><time>{date(item)}</time></div>
-                <h3><a href={url(`articles/${item.id}/`)} tabindex={index === 0 ? 0 : -1} data-na-stage-link>{data(item).title}</a></h3>
-                <p class="na-excerpt">{summary(item)}</p>
-                <div class="na-byline"><span>THE NAXAL ARCHIVE</span><span class="na-meta-rule"></span><span>{data(item).readTime || 'Feature story'}</span></div>
-                <a class="na-read-action" href={url(`articles/${item.id}/`)} tabindex={index === 0 ? 0 : -1} data-na-stage-link><span>Read the full article</span><span class="na-round-arrow" aria-hidden="true">↗</span></a>
+              <div class="na-lead-body">
+                <div class="na-lead-meta"><span>{data(item).section || 'Opinions'}</span><span>·</span><span>{data(item).type || 'Article'}</span><time>{date(item)}</time></div>
+                <h3><a href={url(`articles/${item.id}/`)} data-na-lead-link tabindex={index === 0 ? 0 : -1}>{data(item).title}</a></h3>
+                {summary(item) ? <p class="na-lead-excerpt">{summary(item)}</p> : quoteFor(item) && <p class="na-lead-excerpt">{quoteFor(item)?.text}</p>}
+                <div class="na-lead-footer"><span>THE NAXAL ARCHIVE <span aria-hidden="true">·</span> {data(item).readTime || 'Feature story'}</span><a href={url(`articles/${item.id}/`)} data-na-lead-link tabindex={index === 0 ? 0 : -1}>Read article <span aria-hidden="true">↗</span></a></div>
               </div>
             </article>
           ))}
         </div>
-        <div class="na-gallery-footer">
-          <div class="na-selector" aria-label="Select an article">
-            {items.map((item, index) => (
-              <button type="button" class:list={['na-selector-item', {'is-current': index === 0}]} data-na-select={index} aria-label={`Show article ${index + 1}: ${data(item).title}`} aria-pressed={index === 0 ? 'true' : 'false'}>
-                <span class="na-selector-n">{String(index + 1).padStart(2,'0')}</span>
-                <span class="na-selector-title">{data(item).title}</span>
-              </button>
+        <aside class="na-headline-sidebar" aria-label="Latest Opinions article headlines">
+          <div class="na-headline-toolbar">
+            <span>MORE FROM OPINIONS</span>
+            <div class="na-nav-controls">
+              <span data-na-counter aria-live="off">01 / {String(items.length).padStart(2,'0')}</span>
+              <button type="button" data-na-prev aria-label="Previous article">←</button>
+              <button type="button" data-na-next aria-label="Next article">→</button>
+            </div>
+          </div>
+          <div class="na-headline-list">
+            {items.map((item,index) => (
+              <div class:list={['na-headline-row', {'is-active':index === 0}]} data-na-row={index}>
+                <button type="button" data-na-select={index} aria-label={`Feature ${data(item).title}`} aria-pressed={index===0 ? 'true':'false'}>
+                  <span class="na-headline-kicker">{data(item).section || 'Opinions'} <span aria-hidden="true">·</span> {date(item)}</span>
+                  <span class="na-headline-title">{data(item).title}</span>
+                </button>
+                <a class="na-headline-open" href={url(`articles/${item.id}/`)} aria-label={`Read ${data(item).title}`}>↗</a>
+              </div>
             ))}
           </div>
-          <div class="na-feature-controls">
-            <span class="na-count" data-na-count aria-live="off">01 <small>/ {String(items.length).padStart(2,'0')}</small></span>
-            <button class="na-control" type="button" aria-label="Previous article" data-na-prev>←</button>
-            <button class="na-control" type="button" aria-label="Next article" data-na-next>→</button>
-          </div>
-        </div>
+        </aside>
       </div>
-    ) : <p class="na-empty">New articles will appear here.</p>}
+    ) : <p class="na-news-empty">New Opinions articles will appear here.</p>}
   </div>
 </section>
 
 <script>
-  document.querySelectorAll<HTMLElement>('[data-na-features]').forEach(section => {
+  document.querySelectorAll<HTMLElement>('[data-na-newsroom]').forEach(section => {
     if (section.dataset.naReady === '1') return;
     section.dataset.naReady = '1';
-    const slides = Array.from(section.querySelectorAll<HTMLElement>('[data-na-stage]'));
-    const selectors = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-na-select]'));
-    const count = section.querySelector<HTMLElement>('[data-na-count]');
+    const slides = Array.from(section.querySelectorAll<HTMLElement>('[data-na-lead]'));
+    const rows = Array.from(section.querySelectorAll<HTMLElement>('[data-na-row]'));
+    const picks = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-na-select]'));
+    const counter = section.querySelector<HTMLElement>('[data-na-counter]');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let active = 0;
-    let startX: number | null = null;
-    let startY: number | null = null;
+    let timer: number | undefined;
+    let hovered = false;
+    let touching = false;
+    let touchX: number | null = null;
+    let touchY: number | null = null;
+
     function show(index: number) {
       if (!slides.length) return;
-      active = (index + slides.length) % slides.length;
+      active = ((index % slides.length) + slides.length) % slides.length;
       slides.forEach((slide, i) => {
-        const visible = i === active;
-        slide.hidden = !visible;
-        slide.setAttribute('aria-hidden', String(!visible));
-        slide.querySelectorAll<HTMLAnchorElement>('a').forEach(link => link.tabIndex = visible ? 0 : -1);
+        const shown = i === active;
+        slide.hidden = !shown;
+        slide.setAttribute('aria-hidden', String(!shown));
+        slide.querySelectorAll<HTMLAnchorElement>('a').forEach(link => { link.tabIndex = shown ? 0 : -1; });
       });
-      selectors.forEach((btn,i) => {
-        btn.classList.toggle('is-current',i === active);
-        btn.setAttribute('aria-pressed',String(i === active));
-      });
-      if (count) count.innerHTML = `${String(active + 1).padStart(2,'0')} <small>/ ${String(slides.length).padStart(2,'0')}</small>`;
+      rows.forEach((row, i) => row.classList.toggle('is-active', i === active));
+      picks.forEach((pick,i) => pick.setAttribute('aria-pressed', String(i === active)));
+      if (counter) counter.textContent = `${String(active+1).padStart(2,'0')} / ${String(slides.length).padStart(2,'0')}`;
     }
-    // Auto-play the five newest articles every five seconds. Pause for reading,
-    // keyboard focus, hidden tabs, and reduced-motion accessibility settings.
-    const rotateDelay = 5000;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let rotateTimer: number | undefined;
-    let mouseInside = false;
-    let touching = false;
-    const canRotate = () => slides.length > 1 && !reducedMotion.matches &&
-      !document.hidden && !mouseInside && !touching && !section.contains(document.activeElement);
-    function stopRotate() {
-      if (rotateTimer !== undefined) window.clearInterval(rotateTimer);
-      rotateTimer = undefined;
+    const canRotate = () => slides.length > 1 && !document.hidden && !hovered && !touching && !reducedMotion.matches && !section.contains(document.activeElement);
+    function stop() { if (timer !== undefined) clearInterval(timer); timer = undefined; }
+    function resume() {
+      stop();
+      if (canRotate()) timer = window.setInterval(() => { if (canRotate()) show(active + 1); else stop(); }, 5000);
     }
-    function startRotate() {
-      stopRotate();
-      if (canRotate()) {
-        rotateTimer = window.setInterval(() => {
-          if (canRotate()) show(active + 1);
-          else stopRotate();
-        }, rotateDelay);
+    function choose(index: number) { show(index); resume(); }
+    picks.forEach((pick,i) => pick.addEventListener('click', () => choose(i)));
+    section.querySelector('[data-na-prev]')?.addEventListener('click', () => choose(active - 1));
+    section.querySelector('[data-na-next]')?.addEventListener('click', () => choose(active + 1));
+    section.addEventListener('mouseenter', () => { hovered = true; stop(); });
+    section.addEventListener('mouseleave', () => { hovered = false; resume(); });
+    section.addEventListener('focusin', stop);
+    section.addEventListener('focusout', () => window.setTimeout(resume, 0));
+    section.addEventListener('touchstart', e => { touching = true; stop(); touchX = e.touches[0]?.clientX ?? null; touchY = e.touches[0]?.clientY ?? null; }, {passive:true});
+    section.addEventListener('touchend', e => {
+      const end = e.changedTouches[0];
+      if (end && touchX !== null && touchY !== null) {
+        const dx = end.clientX - touchX, dy = end.clientY - touchY;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)) show(active + (dx < 0 ? 1 : -1));
       }
-    }
-    function manualShow(index: number) { show(index); startRotate(); }
-    section.querySelector('[data-na-prev]')?.addEventListener('click', () => manualShow(active - 1));
-    section.querySelector('[data-na-next]')?.addEventListener('click', () => manualShow(active + 1));
-    selectors.forEach((btn,i) => btn.addEventListener('click', () => manualShow(i)));
-    section.addEventListener('mouseenter', () => { mouseInside = true; stopRotate(); });
-    section.addEventListener('mouseleave', () => { mouseInside = false; startRotate(); });
-    section.addEventListener('focusin', stopRotate);
-    section.addEventListener('focusout', () => {
-      // Defer until focus has actually left the carousel.
-      window.setTimeout(startRotate, 0);
-    });
-    section.addEventListener('touchstart', () => { touching = true; stopRotate(); }, { passive: true });
-    section.addEventListener('touchend', () => { touching = false; startRotate(); }, { passive: true });
-    document.addEventListener('visibilitychange', startRotate);
-    reducedMotion.addEventListener('change', startRotate);
-    startRotate();
-    const stage = section.querySelector<HTMLElement>('.na-gallery-stage');
-    stage?.addEventListener('pointerdown', e => {
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
-      startX = e.clientX; startY = e.clientY;
-    });
-    stage?.addEventListener('pointerup', e => {
-      if (startX === null || startY === null) return;
-      const dx = e.clientX - startX;
-      const dy = e.clientY - startY;
-      startX = null; startY = null;
-      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)) manualShow(active + (dx < 0 ? 1 : -1));
-    });
-    stage?.addEventListener('pointercancel', () => { startX = null; startY = null; });
-    section.addEventListener('keydown', e => {
-      if (e.target instanceof HTMLInputElement) return;
-      if (e.key === 'ArrowRight') { e.preventDefault(); manualShow(active + 1); }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); manualShow(active - 1); }
-    });
+      touching = false; touchX = null; touchY = null; resume();
+    }, {passive:true});
+    section.addEventListener('touchcancel', () => { touching = false; resume(); });
+    document.addEventListener('visibilitychange', resume);
+    reducedMotion.addEventListener('change', resume);
+    show(0);
+    resume();
   });
 </script>
 
 <style>
-  .na-features{background:#eee9df;padding:82px 0 78px;color:#182722;}
+  .na-features{background:#eee9df;padding:42px 0 46px;color:#182722;}
   .na-features *{box-sizing:border-box;}
-  .na-features-shell{width:min(1180px,calc(100% - 56px));margin:0 auto;}
-  .na-features-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;margin-bottom:31px;}
-  .na-eyebrow{font:700 11px/1.4 system-ui,sans-serif;letter-spacing:.18em;color:#a45437;}
-  .na-asterisk{font-size:20px;vertical-align:-2px;margin-right:8px;color:#ad5839;}
-  .na-features-heading h2{font:500 clamp(36px,4.8vw,60px)/1.1 Georgia,serif;letter-spacing:-.045em;margin:9px 0 8px;}
-  .na-features-heading h2 em{color:#a75d42;font-style:italic;font-weight:400;}
-  .na-features-heading p{color:#68706b;font:15px/1.6 system-ui,sans-serif;margin:0;}
-  .na-browse{white-space:nowrap;color:#174035;font:700 13px/1.3 system-ui,sans-serif;text-decoration:none;border-bottom:1px solid #adb8ab;padding-bottom:9px;margin-bottom:3px;}
-  .na-browse span{margin-left:14px;color:#b15b3a;}
-  .na-stage-card{display:grid;grid-template-columns:minmax(0,1.07fr) minmax(0,.93fr);background:#fffdf7;border:1px solid #d5d1c6;min-height:446px;overflow:hidden;box-shadow:0 18px 35px #18332908;}
-  .na-stage-card[hidden]{display:none!important;}
-  .na-stage-media{display:block;position:relative;min-height:440px;background:#274239;overflow:hidden;}
-  .na-stage-media img{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:cover;transition:transform .55s ease;}
-  .na-stage-media:hover img{transform:scale(1.04);}
-  .na-stage-media::after{content:"";pointer-events:none;position:absolute;inset:55% 0 0;background:linear-gradient(transparent,#0a242666);}
-  .na-image-tag{position:absolute;bottom:24px;left:24px;z-index:1;font:700 11px/1.3 system-ui,sans-serif;letter-spacing:.12em;color:white;}
-  .na-image-tag span{margin-left:8px;}
-  .na-photo-fallback{width:100%;min-height:440px;height:100%;padding:38px;background:radial-gradient(circle at 60% 40%,#54776d,#19352e 75%);display:flex;flex-direction:column;justify-content:space-between;color:#fcf4e3;font:700 16px/1.3 Georgia,serif;letter-spacing:.15em;}
-  .na-photo-fallback b{font:400 160px/.8 Georgia,serif;opacity:.15;}
-  .na-stage-copy{padding:clamp(28px,3.8vw,54px);display:flex;flex-direction:column;min-width:0;}
-  .na-stage-meta{display:flex;align-items:center;gap:9px;font:700 10px/1.5 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.13em;color:#a85335;}
-  .na-stage-meta time{font-size:10px;color:#8e938b;white-space:nowrap;letter-spacing:.03em;text-transform:none;font-weight:500;}
-  .na-middot{color:#b9ac9d;}
-  .na-stretch{flex:1;}
-  .na-stage-copy h3{font:500 clamp(36px,3.65vw,52px)/1.09 Georgia,serif;letter-spacing:-.042em;margin:25px 0 16px;}
-  .na-stage-copy h3 a{text-decoration:none;color:#192823;}
-  .na-stage-copy h3 a:hover{color:#ac5839;}
-  .na-excerpt{font:17px/1.65 Georgia,serif;color:#606861;margin:0 0 26px;max-width:36ch;}
-  .na-byline{display:flex;align-items:center;gap:10px;margin-top:auto;color:#66776e;font:700 10px/1.4 system-ui,sans-serif;letter-spacing:.05em;}
-  .na-meta-rule{height:4px;width:4px;border-radius:50%;background:#b1b8ad;}
-  .na-read-action{margin-top:24px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #d8dcd3;padding-top:18px;color:#174035;font:700 13px/1.5 system-ui,sans-serif;text-decoration:none;}
-  .na-round-arrow{border:1px solid #d2d9ce;width:35px;height:35px;border-radius:50%;display:grid;place-items:center;font-size:20px;transition:background .2s ease,color .2s ease;}
-  .na-read-action:hover .na-round-arrow{background:#174035;color:#fff;}
-  .na-gallery-footer{display:flex;justify-content:space-between;gap:22px;align-items:stretch;margin-top:23px;}
-  .na-selector{display:flex;gap:10px;min-width:0;flex:1;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px;}
-  .na-selector-item{border:1px solid #d3cfc4;border-top:3px solid transparent;padding:14px 12px 12px;text-align:left;min-width:145px;flex:1;background:#f7f4ec;color:#56605b;cursor:pointer;display:flex;gap:10px;align-items:flex-start;}
-  .na-selector-item:hover,.na-selector-item.is-current{border-top-color:#b45b3d;background:#fffdf7;color:#192823;}
-  .na-selector-n{font:700 10px/1.6 system-ui,sans-serif;color:#ab634b;}
-  .na-selector-title{font:600 12px/1.35 system-ui,sans-serif;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}
-  .na-feature-controls{display:flex;align-items:center;gap:10px;flex:none;}
-  .na-count{font:700 13px/1 system-ui,sans-serif;color:#1f372f;min-width:68px;white-space:nowrap;}
-  .na-count :global(small){font-weight:400;color:#8e938a;}
-  .na-control{border:1px solid #c5cfc4;border-radius:50%;height:44px;width:44px;background:transparent;color:#24493d;cursor:pointer;font:23px Georgia,serif;}
-  .na-control:hover{background:#1a4739;color:white;}
-  .na-empty{padding:40px;border:1px dashed #c8c8be;}
-  @media(max-width:850px){.na-stage-card{grid-template-columns:1fr;}.na-stage-media{min-height:0;aspect-ratio:16/9;}.na-stage-copy{padding:32px;}.na-gallery-footer{flex-wrap:wrap;}.na-feature-controls{margin-left:auto;}.na-features-heading h2{font-size:44px;}}
-  @media(max-width:600px){.na-features{padding:49px 0;}.na-features-shell{width:min(100% - 32px,1180px);}.na-features-heading{display:block;}.na-features-heading h2{font-size:38px;}.na-browse{display:inline-block;margin-top:20px;}.na-stage-media{aspect-ratio:15/10;}.na-stage-copy{padding:26px 22px;}.na-stage-copy h3{font-size:37px;margin-top:18px;}.na-excerpt{font-size:16px;}.na-selector{width:100%;flex-basis:100%;}.na-selector-item{min-width:140px;}.na-gallery-footer{gap:12px;}.na-feature-controls{gap:8px;}.na-control{height:42px;width:42px;}}
-  @media(prefers-reduced-motion:reduce){.na-stage-media img,.na-round-arrow{transition:none;}}
-</style>
+  .na-features-shell{width:min(1180px,calc(100% - 48px));margin:0 auto;}
+  .na-features-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:20px;}
+  .na-eyebrow{font:700 10px/1.4 system-ui,sans-serif;letter-spacing:.18em;color:#a45437;}
+  .na-asterisk{font-size:18px;vertical-align:-1px;margin-right:7px;color:#ad5839;}
+  .na-features-heading h2{font:500 clamp(29px,3vw,39px)/1.12 Georgia,serif;letter-spacing:-.036em;margin:6px 0;}
+  .na-features-heading h2 em{color:#a45c45;font-style:italic;font-weight:400;}
+  .na-features-heading p{font:12px/1.5 system-ui,sans-serif;color:#68706b;margin:0;}
+  .na-browse{white-space:nowrap;color:#174035;font:700 12px system-ui,sans-serif;text-decoration:none;border-bottom:1px solid #adb8ab;padding-bottom:7px;margin-bottom:3px;}
+  .na-browse span{color:#b15b3a;margin-left:7px;}
 
+  /* Compact newspaper-inspired split: one full-image lead, five headline selectors. */
+  .na-news-grid{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(245px,1fr);background:#fffefb;border:1px solid #d6d0c4;box-shadow:0 8px 20px rgba(27,45,38,.06);border-radius:4px;overflow:hidden;align-items:stretch;}
+  .na-lead-window{min-width:0;}
+  .na-lead-story{display:flex;flex-direction:column;height:100%;min-width:0;}
+  .na-lead-story[hidden]{display:none!important;}
+  .na-lead-image{position:relative;display:block;height:clamp(190px,22vw,278px);overflow:hidden;background:#e9e5dc;text-decoration:none;}
+  .na-image-frame{position:absolute;inset:0;display:block;overflow:hidden;isolation:isolate;background:#d9d8d1;}
+  .na-image-backdrop{position:absolute;inset:-20px;width:calc(100% + 40px);height:calc(100% + 40px);object-fit:cover;filter:blur(16px) brightness(.91) saturate(.9);opacity:.68;pointer-events:none;}
+  .na-image-original{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;display:block;z-index:1;}
+  .na-image-fallback{height:100%;display:flex;flex-direction:column;gap:12px;justify-content:center;padding:26px;background:linear-gradient(110deg,#234737,#657264);color:#fff;}
+  .na-image-fallback small{font:700 10px system-ui,sans-serif;letter-spacing:.18em;}
+  .na-image-fallback strong{font:normal clamp(22px,3vw,33px)/1.12 Georgia,serif;}
+  .na-lead-body{flex:1;min-width:0;display:flex;flex-direction:column;padding:14px clamp(14px,2vw,24px) 15px;}
+  .na-lead-meta{display:flex;flex-wrap:wrap;gap:7px;align-items:center;font:700 9px/1.4 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#a45437;}
+  .na-lead-meta time{margin-left:auto;letter-spacing:0;text-transform:none;color:#7d8781;font-weight:500;}
+  .na-lead-body h3{font:500 clamp(21px,2.1vw,29px)/1.13 Georgia,serif;letter-spacing:-.025em;margin:8px 0 6px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;}
+  .na-lead-body h3 a{color:#172b25;text-decoration:none;}
+  .na-lead-body h3 a:hover{text-decoration:underline;text-decoration-color:#a75d42;text-underline-offset:3px;}
+  .na-lead-excerpt{font:12px/1.55 system-ui,sans-serif;color:#5f6b62;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin:0 0 12px;}
+  .na-lead-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:10px;border-top:1px solid #e4e0d7;}
+  .na-lead-footer>span{font:700 9px/1.4 system-ui,sans-serif;letter-spacing:.04em;color:#788178;}
+  .na-lead-footer a{font:700 11px/1.4 system-ui,sans-serif;color:#194a3a;text-decoration:none;white-space:nowrap;}
+  .na-lead-footer a:hover{text-decoration:underline;}
+  .na-lead-footer a span{margin-left:5px;}
+
+  .na-headline-sidebar{border-left:1px solid #dfddd4;display:flex;flex-direction:column;min-width:0;background:#fffdf9;}
+  .na-headline-toolbar{padding:13px 13px 10px;display:flex;align-items:center;justify-content:space-between;gap:7px;border-bottom:1px solid #d9d3ca;}
+  .na-headline-toolbar>span{font:750 9px/1.35 system-ui,sans-serif;letter-spacing:.11em;color:#a45437;white-space:nowrap;}
+  .na-nav-controls{display:flex;align-items:center;gap:5px;flex-shrink:0;}
+  .na-nav-controls>span{font:650 10px system-ui,sans-serif;color:#6c736e;white-space:nowrap;padding-right:4px;}
+  .na-nav-controls button{height:26px;width:26px;border:1px solid #c7c5bb;border-radius:50%;background:#fffdf9;color:#24493d;cursor:pointer;display:grid;place-items:center;font:16px Georgia,serif;padding:0;}
+  .na-nav-controls button:hover{background:#24493d;color:#fff;}
+  .na-headline-list{display:flex;flex-direction:column;flex:1;min-width:0;}
+  .na-headline-row{display:grid;grid-template-columns:minmax(0,1fr) 21px;gap:4px;align-items:center;flex:1;border-bottom:1px solid #e4e1d8;position:relative;min-height:65px;}
+  .na-headline-row:last-child{border-bottom:0;}
+  .na-headline-row.is-active{background:#f7f1e8;}
+  .na-headline-row.is-active:before{content:'';position:absolute;left:0;top:9px;bottom:9px;width:3px;background:#a85f45;}
+  .na-headline-row>button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;gap:3px;border:0;background:transparent;padding:8px 2px 8px 13px;min-width:0;height:100%;width:100%;cursor:pointer;color:inherit;}
+  .na-headline-kicker{font:700 9px/1.3 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#a45437;display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .na-headline-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:500 clamp(13px,1.35vw,17px)/1.22 Georgia,serif;color:#172b25;overflow-wrap:anywhere;}
+  .na-headline-row button:hover .na-headline-title{color:#a65c42;}
+  .na-headline-open{text-decoration:none;font:17px Georgia,serif;color:#a45437;align-self:center;justify-self:center;margin-right:10px;}
+  .na-headline-open:hover{text-decoration:underline;}
+  .na-news-empty{background:#fffdf9;border:1px dashed #d5cec2;padding:32px;color:#6e756e;}
+  .na-newsroom :focus-visible{outline:2px solid #a75d42;outline-offset:2px;}
+
+  @media(max-width:1200px){.na-news-grid{grid-template-columns:minmax(0,1.35fr) minmax(220px,1fr);}.na-headline-toolbar{flex-wrap:wrap}.na-lead-image{height:clamp(185px,24vw,252px)}.na-lead-body h3{font-size:clamp(20px,2vw,25px)}.na-headline-title{font-size:14px}.na-headline-row{min-height:74px}}
+  @media(max-width:760px){.na-features-heading{align-items:flex-start}.na-news-grid{grid-template-columns:1fr}.na-headline-sidebar{border-left:0;border-top:1px solid #dfddd4}.na-headline-toolbar{flex-wrap:nowrap}.na-headline-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.na-headline-row{min-height:82px;border-right:1px solid #e4e1d8}.na-headline-row:nth-child(even){border-right:0}.na-lead-image{height:clamp(200px,42vw,310px)}.na-lead-body h3{font-size:clamp(23px,3.7vw,29px)}.na-headline-title{font-size:15px}}
+  @media(max-width:540px){.na-features{padding:34px 0 38px}.na-features-shell{width:calc(100% - 28px)}.na-features-heading{display:block;margin-bottom:16px}.na-features-heading h2{font-size:clamp(30px,8vw,36px);margin:8px 0 7px}.na-browse{display:inline-block;margin-top:12px}.na-headline-list{grid-template-columns:1fr}.na-headline-row{min-height:74px;border-right:0}.na-lead-image{height:clamp(205px,58vw,275px)}.na-lead-body{padding:15px 16px}.na-lead-body h3{font-size:clamp(23px,6vw,28px)}.na-lead-excerpt{font-size:12px}.na-headline-toolbar{padding:12px}.na-headline-title{font-size:16px}.na-headline-row>button{padding-left:15px}}
+  @media(prefers-reduced-motion:reduce){.na-image-original,.na-nav-controls button{transition:none}}
+</style>
 
 <style is:global>
-/* NA_BROKEN_COVER_FALLBACK_V1 */
-.na-cover-art-fallback{position:absolute;inset:0;width:100%;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:18px;padding:clamp(25px,5vw,60px);background:radial-gradient(circle at 75% 20%,#496e5c,#18382f 65%,#102b25);color:#f6f0e4;box-sizing:border-box;overflow:hidden;text-align:left;}
-.na-cover-art-fallback::before{content:'✳';position:absolute;right:-26px;top:-45px;font:normal 280px/1 Georgia,serif;color:#ffffff0d;pointer-events:none;}
-.na-cover-art-fallback .na-fallback-eyebrow{position:relative;font:700 11px/1.5 system-ui,sans-serif;letter-spacing:.19em;color:#e8ba8f;}
-.na-cover-art-fallback .na-fallback-title{position:relative;max-width:95%;font:normal clamp(25px,3.6vw,49px)/1.13 Georgia,serif;letter-spacing:-.025em;overflow-wrap:anywhere;}
-.na-stage-media .na-cover-art-fallback,.na-spotlight-image .na-cover-art-fallback,.na-tile-image .na-cover-art-fallback,.na-related-img .na-cover-art-fallback{position:absolute;inset:0;}
-.na-tile-image .na-cover-art-fallback,.na-related-img .na-cover-art-fallback{gap:11px;padding:24px;}
-.na-tile-image .na-fallback-title,.na-related-img .na-fallback-title{font-size:clamp(21px,2.1vw,28px);}
-.na-cover .na-cover-art-fallback{position:relative;inset:auto;min-height:330px;aspect-ratio:16/8;justify-content:center;}
-@media(max-width:600px){.na-cover-art-fallback{padding:26px;gap:12px;}.na-cover-art-fallback .na-fallback-title{font-size:clamp(24px,6vw,37px);}.na-cover .na-cover-art-fallback{min-height:220px;}}
-/* END_NA_BROKEN_COVER_FALLBACK_V1 */
+/* Keep the compact newsroom block space-efficient inside the homepage layout. */
+.archive-home .home-main-column .na-features.na-newsroom{padding:34px 0 36px;}
+.archive-home .home-main-column .na-newsroom .na-features-heading h2{font-size:clamp(28px,2.7vw,38px);}
+@media(max-width:540px){.archive-home .home-main-column .na-features.na-newsroom{padding:30px 0 36px;}}
 </style>
-
-
-<script>
-  // NA_BROKEN_COVER_FALLBACK_V1: If a source image is missing, show an editorial card.
-  const coverSelectors = '.na-stage-media > img, .na-spotlight-image > img, .na-tile-image > img, .na-cover > img, .na-related-img > img';
-  document.querySelectorAll<HTMLImageElement>(coverSelectors).forEach(img => {
-    const onBroken = () => {
-      if (!img.isConnected) return;
-      const holder = img.parentElement;
-      if (!holder || holder.querySelector('.na-cover-art-fallback')) return;
-      const art = document.createElement('span');
-      art.className = 'na-cover-art-fallback';
-      art.setAttribute('aria-label', 'Article cover placeholder');
-      const eyebrow = document.createElement('span');
-      eyebrow.className = 'na-fallback-eyebrow';
-      eyebrow.textContent = 'THE NAXAL ARCHIVE / EDITORIAL';
-      const title = document.createElement('strong');
-      title.className = 'na-fallback-title';
-      title.textContent = img.alt.replace(/^Cover (?:illustration|image|for) (?:for )?/i, '').trim() || 'Stories worth understanding.';
-      art.append(eyebrow,title);
-      img.replaceWith(art);
-    };
-    img.addEventListener('error', onBroken, { once: true });
-    if (img.complete && img.naturalWidth === 0) onBroken();
-  });
-</script>
