@@ -52,8 +52,7 @@ const collage=[1,2,3,4,5,6].map(i=>url(`images/home/home-collage-${i}.webp`));
           scrolling="yes"
         ></iframe>
         <div class="home-leadership-footer">
-          <span>INTERACTIVE ARCHIVE · 2019–2026</span>
-          <a href={url('data-visuals/leadership-attrition-timeline/')}>Explore the complete timeline <span aria-hidden="true">↗</span></a>
+          <a href={url('data-visuals/leadership-attrition-timeline/')}>View full timeline <span aria-hidden="true">↗</span></a>
         </div>
       </div>
     </aside>
@@ -80,7 +79,7 @@ const collage=[1,2,3,4,5,6].map(i=>url(`images/home/home-collage-${i}.webp`));
  .archive-home .home-leadership-column{min-width:0;display:flex;align-self:stretch;margin-top:58px}
  .archive-home .home-leadership-panel{width:100%;height:100%;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden;background:#fffdf7;border:1px solid #d3d4d0;border-radius:14px;box-shadow:0 12px 26px #152f3b12}
  .archive-home .home-leadership-panel iframe{display:block;width:100%;height:100%;min-height:0;min-width:0;border:0;background:#f3efe5}
- .archive-home .home-leadership-footer{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:15px 18px 17px;background:#f8f6f1;border-top:1px solid #dedbd5}
+ .archive-home .home-leadership-footer{display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:10px 15px;background:#f8f6f1;border-top:1px solid #dedbd5}
  .archive-home .home-leadership-footer>span{font:700 9px/1.4 Arial,system-ui,sans-serif;letter-spacing:.16em;color:#7b7e7b}
  .archive-home .home-leadership-footer a{font:700 12px/1.4 Arial,system-ui,sans-serif;color:#1b4e47;text-decoration:underline;text-underline-offset:3px}
  .archive-home .home-leadership-footer a:hover{color:#975943}
@@ -120,4 +119,75 @@ const collage=[1,2,3,4,5,6].map(i=>url(`images/home/home-collage-${i}.webp`));
  }
  .archive-home .na-features{margin-top:0}
  @media(max-width:680px){.archive-home .home-hero{min-height:420px;padding:37px 24px;margin-top:10px;width:calc(100% - 16px)}.archive-home .home-hero-photos{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}.archive-home .home-hero-overlay{background:linear-gradient(90deg,rgba(9,28,42,.92),rgba(14,33,49,.72))}.archive-home .home-hero h1{font-size:clamp(38px,9vw,58px)}.archive-home .home-hero p{font-size:13px;line-height:1.7}.archive-home .home-hero-signoff{font-size:8px}.archive-home .hero-break{display:none}}
+
+ /* HOME GRID ALIGNMENT: one container width for banner, stories and data. */
+ .archive-home{--archive-home-width:1280px;--archive-home-gutter:24px;}
+ .archive-home .home-hero,
+ .archive-home .home-content-layout{
+   width:min(var(--archive-home-width),calc(100% - var(--archive-home-gutter)*2));
+   max-width:none;
+   margin-left:auto;
+   margin-right:auto;
+ }
+ .archive-home .home-hero{margin-top:16px;}
+ .archive-home .home-content-layout{
+   grid-template-columns:minmax(0,1fr) minmax(300px,330px);
+   gap:22px;
+   align-items:stretch;
+ }
+ .archive-home .home-main-column .na-features{
+   padding:35px 0 36px;
+   background:transparent;
+ }
+ .archive-home .home-leadership-column{margin-top:35px;}
+ .archive-home .home-main-column .na-features-shell,
+ .archive-home .home-main-column .decline-shell,
+ .archive-home .home-main-column .map-shell{
+   width:100%;
+   max-width:none;
+   margin-left:0;
+   margin-right:0;
+ }
+ @media(max-width:1260px) and (min-width:1081px){
+  .archive-home .home-content-layout{grid-template-columns:minmax(0,1fr) 310px;gap:16px;}
+ }
+ @media(max-width:1080px){
+  .archive-home .home-content-layout{display:flex;flex-direction:column;gap:0;}
+  .archive-home .home-main-column .na-features-shell,
+  .archive-home .home-main-column .decline-shell,
+  .archive-home .home-main-column .map-shell{width:100%;}
+  .archive-home .home-leadership-column{width:100%;margin:18px auto 30px;}
+ }
+ @media(max-width:680px){
+  .archive-home{--archive-home-gutter:14px;}
+  .archive-home .home-hero{width:calc(100% - var(--archive-home-gutter)*2);margin-top:12px;}
+  .archive-home .home-content-layout{width:calc(100% - var(--archive-home-gutter)*2);}
+  .archive-home .home-main-column .na-features{padding:30px 0 32px;}
+  .archive-home .home-main-column .na-features-shell,
+  .archive-home .home-main-column .decline-shell,
+  .archive-home .home-main-column .map-shell{width:100%;}
+  .archive-home .home-leadership-column{width:100%;}
+ }
+
+ /* Reduce the gap below the photographic banner while retaining the
+    two-column article/leadership alignment and all existing content. */
+ .archive-home .home-main-column .na-features.na-newsroom {
+   padding-top: 12px;
+ }
+ .archive-home .home-leadership-column {
+   margin-top: 12px;
+ }
+ @media (max-width:1080px) {
+   .archive-home .home-main-column .na-features.na-newsroom {
+     padding-top: 14px;
+   }
+   .archive-home .home-leadership-column {
+     margin-top: 18px;
+   }
+ }
+ @media (max-width:540px) {
+   .archive-home .home-main-column .na-features.na-newsroom {
+     padding-top: 10px;
+   }
+ }
 </style>

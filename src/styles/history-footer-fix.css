@@ -1,0 +1,52 @@
+/* The Naxal Archive | History end-of-page and sitewide footer refresh.
+   Imported AFTER archive-refinement.css and footer-spacing-fix.css.
+   Does not change History content, navigation, images or other page sections. */
+
+/* The History layout itself reserved 90px of empty space below the final paragraph. */
+body .museum-history {
+  min-height: 0 !important;
+  padding-bottom: 12px !important;
+  margin-bottom: 0 !important;
+}
+body .museum-history .mh-shell,
+body .museum-history .mh-organisation,
+body .museum-history .po-museum {
+  padding-bottom: 0 !important;
+  margin-bottom: 0 !important;
+  min-height: 0 !important;
+}
+/* Last political-organisation chapter currently adds a bottom margin + padding. */
+body .museum-history .po-reading > .po-article:last-of-type,
+body .museum-history .po-reading > .po-article:last-child {
+  padding-bottom: 0 !important;
+  margin-bottom: 0 !important;
+  border-bottom: 0 !important;
+}
+body .museum-history .po-reading > .po-article:last-of-type .po-body > p:last-child,
+body .museum-history .po-reading > .po-article:last-child .po-body > p:last-child {
+  margin-bottom: 0 !important;
+}
+
+/* Refined archive footer: deep green, warm text, matching copper accents. */
+body .site-footer {
+  background: #23372f !important;
+  color: #f8f1e7 !important;
+  border-top: 2px solid #b47b60 !important;
+  padding-top: 25px !important;
+  padding-bottom: 25px !important;
+  margin-top: 0 !important;
+  box-shadow: none !important;
+}
+body .site-footer :is(h1,h2,h3,h4,strong) {color: #fff9f1 !important;}
+body .site-footer :is(p,small,span) {color: #e2ddd2 !important;}
+body .site-footer a {
+  color: #f0c4a5 !important;
+  text-underline-offset: 4px;
+  text-decoration-color: rgba(240,196,165,.55);
+}
+body .site-footer a:hover,
+body .site-footer a:focus-visible {color: #fff9f1 !important;}
+@media(max-width:700px) {
+  body .museum-history {padding-bottom: 10px !important;}
+  body .site-footer {padding-top: 20px !important; padding-bottom: 20px !important;}
+}

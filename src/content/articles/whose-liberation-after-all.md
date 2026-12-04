@@ -32,3 +32,20 @@ Maoism promises liberation from structures that subordinate individuals to socia
 A cadre may be willing to risk death for the revolution. But the revolution also demands something quieter: the surrender of an ordinary human future—a spouse, a child, a home and the right to decide what happens to one’s own body.
 
 That raises the ultimate question for any movement claiming to liberate human beings: If a revolution requires its own members to surrender control over love, reproduction and family, where exactly does liberation begin?
+
+---
+
+## Additional photographs
+
+*Illustrative images relating to the themes discussed. They do not identify or depict the particular people or events quoted in this article.*
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:22px 0 32px;">
+  <figure style="margin:0; min-width:0; background:#f8f4eb; border:1px solid #e4ded1; border-radius:6px; overflow:hidden;">
+    <img src="../../images/articles/editorial/mother-and-infant.webp" loading="lazy" decoding="async" alt="A woman carrying an infant" style="display:block;width:100%;height:210px;object-fit:contain;background:#eee9e0;margin:0;" />
+    <figcaption style="padding:9px 12px;font:12px/1.5 system-ui,sans-serif;color:#48594e;">Motherhood and caregiving</figcaption>
+  </figure>
+  <figure style="margin:0; min-width:0; background:#f8f4eb; border:1px solid #e4ded1; border-radius:6px; overflow:hidden;">
+    <img src="../../images/articles/editorial/women-children-home.webp" loading="lazy" decoding="async" alt="Women and children seated beside a home" style="display:block;width:100%;height:210px;object-fit:contain;background:#eee9e0;margin:0;" />
+    <figcaption style="padding:9px 12px;font:12px/1.5 system-ui,sans-serif;color:#48594e;">Family life and responsibilities</figcaption>
+  </figure>
+</div>

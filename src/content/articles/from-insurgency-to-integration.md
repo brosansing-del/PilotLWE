@@ -1,4 +1,4 @@
-﻿---
+---
 title: "From Insurgency to Integration: How Rehabilitation Is Rewriting India’s LWE Story"
 dek: "Rehabilitation, state-led service delivery and livelihood support are reshaping the exit pathways from Left Wing Extremism in some of India’s most affected districts."
 
@@ -33,3 +33,19 @@ The young man in Sukma is no longer an exception; he is part of a growing cohort
 
 As India moves closer to its goal of a Naxal-Mukt Bharat, the success of these rehabilitation programmes underscores a simple truth: when the state combines firmness with empathy, and security with opportunity, even the most entrenched conflicts can give way to lasting peace.
 
+---
+
+## Additional photographs
+
+*Illustrative images relating to the themes discussed. They do not identify or depict the particular people or events quoted in this article.*
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:22px 0 32px;">
+  <figure style="margin:0; min-width:0; background:#f8f4eb; border:1px solid #e4ded1; border-radius:6px; overflow:hidden;">
+    <img src="../../images/articles/editorial/learning-and-skills.webp" loading="lazy" decoding="async" alt="Participants working with letters and learning materials" style="display:block;width:100%;height:210px;object-fit:contain;background:#eee9e0;margin:0;" />
+    <figcaption style="padding:9px 12px;font:12px/1.5 system-ui,sans-serif;color:#48594e;">Education and skill-building</figcaption>
+  </figure>
+  <figure style="margin:0; min-width:0; background:#f8f4eb; border:1px solid #e4ded1; border-radius:6px; overflow:hidden;">
+    <img src="../../images/articles/editorial/women-food-production.webp" loading="lazy" decoding="async" alt="Women working together in food preparation" style="display:block;width:100%;height:210px;object-fit:contain;background:#eee9e0;margin:0;" />
+    <figcaption style="padding:9px 12px;font:12px/1.5 system-ui,sans-serif;color:#48594e;">Group livelihood activity</figcaption>
+  </figure>
+</div>

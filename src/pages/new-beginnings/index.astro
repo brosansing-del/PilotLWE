@@ -8,8 +8,8 @@ import { articleImage } from '../../utils/articleImages';
 // The seven IDs and the five report links below are retained from the supplied page.
 const videos = {
   rehabilitation: [
-    { id: '8pD5NsmbF1M', title: 'Over 100 Former Naxals from Gadchiroli Attend Rehabilitation Programme in Bengaluru', summary: 'More than 100 rehabilitated former Naxals from Gadchiroli attended the Happiness Program at the Art of Living International Center in Bengaluru. The visit was organised through initiatives involving Lloyds Metals and Energy, Lloyds Infinite Foundation and Gadchiroli District Police.', context: 'Rehabilitation / Gadchiroli', courtesy: 'Original YouTube uploader' },
-    { id: '9P8QEL6Ephw', title: 'Manvati’s Appeal Brings Her Family Back to the Mainstream', summary: 'After topping her Class 10 examinations in 2023, Manvati urged her parents to return home so she could continue her education and obtain an Aadhaar card. Her mother recounts how Manvati accompanied them to the SP as the family returned to mainstream life.', context: 'Education / Family rehabilitation', courtesy: 'Original YouTube uploader' },
+    { id: '8pD5NsmbF1M', title: 'Over 100 Former Naxals from Gadchiroli Attend Rehabilitation Programme in Bengaluru', summary: 'More than 100 rehabilitated former Naxals from Gadchiroli attended the Happiness Program at the Art of Living International Center in Bengaluru. The visit was organised through initiatives involving Lloyds Metals and Energy, Lloyds Infinite Foundation and Gadchiroli District Police.', context: 'Rehabilitation / Gadchiroli', courtesy: 'Gurudev Sri Sri Ravi Shankar' },
+    { id: '9P8QEL6Ephw', title: 'Manvati’s Appeal Brings Her Family Back to the Mainstream', summary: 'After topping her Class 10 examinations in 2023, Manvati urged her parents to return home so she could continue her education and obtain an Aadhaar card. Her mother recounts how Manvati accompanied them to the SP as the family returned to mainstream life.', context: 'Education / Family rehabilitation', courtesy: 'Bastar Talkies' },
     { id: 's8zKJ2IODYk', title: 'From Rifles to Sewing Machines: A New Life in Konagud', summary: 'Former Maoist cadres in Konagud are working in a tailoring factory, building new sources of income after leaving the insurgency.', context: 'Livelihoods / Konagud', courtesy: 'IBC24 Bastar' },
     { id: 'fyR4jplJGRY', title: 'A Chance at Parenthood: Vasectomy Reversal in Bastar', summary: 'Surrendered Maoist cadres in Bastar are seeking vasectomy-reversal procedures as they rebuild their family lives.', context: 'Family and rehabilitation / Bastar', courtesy: 'IBC24 Bastar' },
     { id: '1kMIIOAQSLE', title: 'Fagni\u2019s Journey: From the Underground to Pandum Caf\u00e9', summary: 'The supplied video headline follows Fagni, described as a former Maoist medical worker who is now associated with Pandum Caf\u00e9.', context: 'New livelihoods / Personal account', courtesy: 'IBC24 Bastar' },
@@ -171,7 +171,7 @@ const youtubeThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault
                 <h3>{video.title}</h3>
                 <p class="nb-summary">{video.summary}</p>
                 <div class="nb-card-footer">
-                  <span class="nb-footer-courtesy">Courtesy: {video.courtesy}</span>
+                  {video.courtesy && <span class="nb-footer-courtesy">Courtesy: {video.courtesy}</span>}
                   <a class="nb-footer-action" href={youtubeWatchUrl(video.id)} target="_blank" rel="noopener noreferrer">Watch Original <span aria-hidden="true">&nearr;</span></a>
                 </div>
               </div>
@@ -263,7 +263,7 @@ const youtubeThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault
                 <h3>{video.title}</h3>
                 <p class="nb-summary">{video.summary}</p>
                 <div class="nb-card-footer">
-                  <span class="nb-footer-courtesy">Courtesy: {video.courtesy}</span>
+                  {video.courtesy && <span class="nb-footer-courtesy">Courtesy: {video.courtesy}</span>}
                   <a class="nb-footer-action" href={youtubeWatchUrl(video.id)} target="_blank" rel="noopener noreferrer">Watch Original <span aria-hidden="true">&nearr;</span></a>
                 </div>
               </div>

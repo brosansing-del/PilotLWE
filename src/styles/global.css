@@ -195,3 +195,25 @@
 }
 @media(prefers-reduced-motion:reduce){.article-carousel-track,.article-carousel-image img{transition:none}}
 
+/* NA-FOOTER-DIRECT-FIX-2026-12-04 START */
+/* No artificial height or bottom padding below the final History paragraph. */
+body .museum-history { min-height: 0 !important; padding-bottom: 12px !important; margin-bottom: 0 !important; }
+body .museum-history .mh-shell,
+body .museum-history .mh-organisation,
+body .museum-history .po-museum,
+body .museum-history .po-reading { min-height: 0 !important; padding-bottom: 0 !important; margin-bottom: 0 !important; }
+body .museum-history .po-reading > .po-article:last-child,
+body .museum-history .po-reading > .po-article:last-of-type { padding-bottom: 0 !important; margin-bottom: 0 !important; border-bottom: none !important; }
+body .museum-history .po-reading > .po-article:last-child .po-body p:last-child,
+body .museum-history .po-reading > .po-article:last-of-type .po-body p:last-child { margin-bottom: 0 !important; }
+/* Footer colours and density, applied to the real footer on every page. */
+body .site-footer { background: #23372f !important; color: #f8f1e7 !important; border-top: 1px solid #ac8068 !important; margin-top: 0 !important; padding: 24px max(20px, 3vw) !important; box-shadow: none !important; }
+body .site-footer :is(h1,h2,h3,h4,strong) { color: #fff9f1 !important; }
+body .site-footer :is(p,small,span) { color: #e2ddd2 !important; }
+body .site-footer a { color: #f0c4a5 !important; }
+body .site-footer a:hover,body .site-footer a:focus-visible { color: #fff9f1 !important; }
+@media(max-width:700px) {
+  body .museum-history { padding-bottom: 10px !important; }
+  body .site-footer { padding: 20px 16px !important; }
+}
+/* NA-FOOTER-DIRECT-FIX-2026-12-04 END */

@@ -38,3 +38,20 @@ A revolution may demand sacrifice from those who join it. But when that sacrific
 For the cadre, separation may be a political choice.
 
 For the child, it is simply childhood.
+
+---
+
+## Additional photographs
+
+*Illustrative images relating to the themes discussed. They do not identify or depict the particular people or events quoted in this article.*
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:22px 0 32px;">
+  <figure style="margin:0; min-width:0; background:#f8f4eb; border:1px solid #e4ded1; border-radius:6px; overflow:hidden;">
+    <img src="../../images/articles/editorial/parent-with-child.webp" loading="lazy" decoding="async" alt="An adult holding a young child outdoors" style="display:block;width:100%;height:210px;object-fit:contain;background:#eee9e0;margin:0;" />
+    <figcaption style="padding:9px 12px;font:12px/1.5 system-ui,sans-serif;color:#48594e;">Family life in rural communities</figcaption>
+  </figure>
+  <figure style="margin:0; min-width:0; background:#f8f4eb; border:1px solid #e4ded1; border-radius:6px; overflow:hidden;">
+    <img src="../../images/articles/editorial/child-portrait.webp" loading="lazy" decoding="async" alt="Portrait of a young child" style="display:block;width:100%;height:210px;object-fit:contain;background:#eee9e0;margin:0;" />
+    <figcaption style="padding:9px 12px;font:12px/1.5 system-ui,sans-serif;color:#48594e;">Childhood and everyday life</figcaption>
+  </figure>
+</div>

@@ -28,51 +28,11 @@ const pageUrl = (path: string) =>
       </h1>
 
       <p>
-        Structured records, source-led tables and visual summaries covering
-        geography, leadership, infrastructure and long-term change.
+        Structured records, source-led tables and visual summaries covering leadership, major incidents and the human cost of conflict.
       </p>
     </section>
-
-
-    <!-- DATASET 01 -->
     <section class="entry-grid">
 
-      <a
-        class="entry-card"
-        href={pageUrl('data-visuals/senior-leadership-exits/')}
-      >
-
-        <div class="entry-image leadership-image">
-          <img
-            src={`${BASE}/images/data/leadership/02.jpg`}
-            alt="Senior CPI (Maoist) leadership record"
-            loading="eager"
-          />
-        </div>
-
-        <div class="entry-copy">
-
-          <span class="entry-kicker">
-            Leadership · Jan 2025–Feb 2026
-          </span>
-
-          <h2>
-            Senior CPI (Maoist) Leadership
-            Attrition & Surrenders
-          </h2>
-
-          <p>
-            A searchable visual record of PBM and CCM-level exits
-            listed in the source dataset.
-          </p>
-
-          <strong class="explore-link">
-            Explore data →
-          </strong>
-
-        </div>
-
-      </a>
 
 
 
@@ -103,59 +63,23 @@ const pageUrl = (path: string) =>
         </div>
       </a>
 
-      <!-- DATASET 03 -->
 
-      <a
-        class="entry-card"
-        href={pageUrl('data-visuals/infrastructure-targeting/')}
-      >
 
-        <div class="visual-preview infrastructure-preview">
-
-          <span>Infrastructure targeting</span>
-
-          <div class="preview-bars">
-            <i style="height:100%"></i>
-            <i style="height:95%"></i>
-            <i style="height:93%"></i>
-            <i style="height:57%"></i>
-            <i style="height:25%"></i>
-          </div>
-
-          <div class="preview-years">
-            <small>2021</small>
-            <small>2022</small>
-            <small>2023</small>
-            <small>2024</small>
-            <small>2025</small>
-          </div>
-
+      <!-- NEW: USER-SUPPLIED HORIZONTAL INCIDENT TIMELINE (2004–2026) -->
+      <a class="entry-card" href={pageUrl('data-visuals/incident-timeline/')}>
+        <div class="incident-timeline-preview" aria-hidden="true">
+          <span class="incident-preview-eyebrow">LEFT-WING EXTREMISM IN INDIA</span>
+          <strong class="incident-preview-headline">Major<br />incidents.</strong>
+          <div class="incident-preview-rule"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="incident-preview-footer"><span>INTERACTIVE CHRONOLOGY</span><b>2004 — 2026</b></div>
         </div>
-
         <div class="entry-copy">
-
-          <span class="entry-kicker">
-            Infrastructure · 2021–2025
-          </span>
-
-          <h2>
-            Infrastructure Targeting
-            by LWE Outfits
-          </h2>
-
-          <p>
-            Explore recorded targeting of roads, telecom towers,
-            railways and other infrastructure by year and state.
-          </p>
-
-          <strong class="explore-link">
-            Explore data →
-          </strong>
-
+          <span class="entry-kicker">Major incidents · Interactive timeline · 2004–2026</span>
+          <h2>LWE Incident Timeline (2004–2026)</h2>
+          <p>Browse the supplied chronological incident cards with photographs, locations and casualty figures. Navigate by year or move between incidents.</p>
+          <strong class="explore-link">Explore timeline →</strong>
         </div>
-
       </a>
-
 
       <!-- DATASET 04 -->
 
@@ -810,4 +734,15 @@ const pageUrl = (path: string) =>
   @media (max-width: 390px) {
     .attrition-preview { height: 220px; }
   }
+
+  /* New horizontal incident timeline card: matches the site's editorial palette. */
+  .incident-timeline-preview { display:flex;flex-direction:column;justify-content:space-between;height:330px;overflow:hidden;padding:25px 28px 20px;color:#fff9ed;background:radial-gradient(circle at 85% 10%,#456166 0%,transparent 52%),linear-gradient(145deg,#1d363a,#12262b);border-bottom:1px solid #d2beb0; }
+  .incident-preview-eyebrow { font:800 10px/1.5 system-ui,sans-serif;letter-spacing:.18em;color:#d6c3a1; }
+  .incident-preview-headline {font:400 clamp(40px,4vw,58px)/.95 Georgia,serif;letter-spacing:-.045em;color:#fff9ed;}
+  .incident-preview-rule {display:flex;gap:6px;align-items:center;justify-content:space-between;position:relative;margin:0 0 6px;}
+  .incident-preview-rule:before {content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#c49c7c;}
+  .incident-preview-rule i {width:11px;height:11px;border-radius:50%;background:#c5875f;z-index:1;border:2px solid #fff3db;}
+  .incident-preview-footer {display:flex;justify-content:space-between;gap:12px;align-items:center;font:700 10px/1.4 system-ui,sans-serif;letter-spacing:.08em;color:#e2c7a5;}
+  .incident-preview-footer b {color:#fff9ed;font-weight:700;font-size:12px;white-space:nowrap;}
+  @media(max-width:600px){.incident-timeline-preview{height:245px;padding:19px 20px 16px;}}
 </style>

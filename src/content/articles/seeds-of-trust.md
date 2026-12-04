@@ -1,4 +1,4 @@
-﻿---
+---
 title: "Seeds of Trust: When Development Outpaced Ideology"
 dek: "How roads, connectivity, livelihoods and public services are reshaping communities once defined by conflict."
 published: 2026-09-14
@@ -27,3 +27,20 @@ While the challenge has not vanished entirely, the path forward is clearer today
 This transition proves that while security forces provide the necessary shield, it is development and democratic participation that provide the ultimate cure for deep-seated unrest. The story of the region is no longer one of "us versus them." Instead, it is becoming a story of a nation integrating its most remote corners into a shared dream of prosperity.
 
 The guns have gone silent because the voices of the people are demanding schools, hospitals, and a dignified future, which has finally become too loud to ignore.
+
+---
+
+## Additional photographs
+
+*Illustrative images relating to the themes discussed. They do not identify or depict the particular people or events quoted in this article.*
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:22px 0 32px;">
+  <figure style="margin:0; min-width:0; background:#f8f4eb; border:1px solid #e4ded1; border-radius:6px; overflow:hidden;">
+    <img src="../../images/articles/editorial/forest-produce-basket.webp" loading="lazy" decoding="async" alt="A woman holding a basket of harvested produce" style="display:block;width:100%;height:210px;object-fit:contain;background:#eee9e0;margin:0;" />
+    <figcaption style="padding:9px 12px;font:12px/1.5 system-ui,sans-serif;color:#48594e;">Collection of forest produce</figcaption>
+  </figure>
+  <figure style="margin:0; min-width:0; background:#f8f4eb; border:1px solid #e4ded1; border-radius:6px; overflow:hidden;">
+    <img src="../../images/articles/editorial/outdoor-school-children.webp" loading="lazy" decoding="async" alt="Children attending an outdoor classroom" style="display:block;width:100%;height:210px;object-fit:contain;background:#eee9e0;margin:0;" />
+    <figcaption style="padding:9px 12px;font:12px/1.5 system-ui,sans-serif;color:#48594e;">Education in remote communities</figcaption>
+  </figure>
+</div>

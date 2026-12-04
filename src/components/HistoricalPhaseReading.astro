@@ -1,0 +1,36 @@
+---
+import phaseDocuments from '../data/historyPhaseDocuments.json';
+
+interface Props { phaseId: string; }
+const { phaseId } = Astro.props;
+const document = phaseDocuments.find(item => item.id === phaseId);
+---
+
+{document && (
+  <div class="mh-phase-reader" data-history-document={document.id}>
+    {document.sections.map((section, index) => (
+      <section class="mh-document-subsection" id={`${phaseId}-section-${index + 1}`} aria-labelledby={`${phaseId}-heading-${index + 1}`}>
+        <h3 id={`${phaseId}-heading-${index + 1}`}>{section.heading}</h3>
+        {section.paragraphs.map(paragraph => <p>{paragraph}</p>)}
+      </section>
+    ))}
+  </div>
+)}
+
+<style>
+  .mh-phase-reader { max-width: 900px; color: var(--mh-ink, #192d25); }
+  .mh-document-subsection { margin: 0 0 32px; scroll-margin-top: 120px; }
+  .mh-document-subsection:last-child { margin-bottom: 0; }
+  .mh-document-subsection h3 { margin: 0 0 13px; color: var(--mh-ink, #192d25); font: 700 23px/1.28 Georgia, serif; letter-spacing: -.018em; text-wrap: balance; }
+  .mh-document-subsection p { margin: 0; color: #333b34; font: 400 18px/1.83 Georgia, serif; text-align: justify; text-justify: inter-word; hyphens: auto; overflow-wrap: break-word; }
+  .mh-document-subsection p + p { margin-top: 15px; }
+  @media (max-width: 700px) {
+    .mh-phase-reader { max-width: 100%; }
+    .mh-document-subsection p { text-align: left; }
+  }
+  @media (max-width: 600px) {
+    .mh-document-subsection { margin-bottom: 27px; }
+    .mh-document-subsection h3 { font-size: 21px; }
+    .mh-document-subsection p { font-size: 17px; line-height: 1.77; }
+  }
+</style>

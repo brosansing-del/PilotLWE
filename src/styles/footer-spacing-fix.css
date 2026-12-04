@@ -1,0 +1,30 @@
+/* The Naxal Archive: reduce unnecessary empty space before and inside footer.
+   Loaded last from BaseLayout.astro, so it does not alter page content or layout. */
+
+/* Remove bottom padding or margin reserved below the final content block. */
+body > main:last-of-type,
+body > .page-shell > main:last-of-type,
+body > .site-wrapper > main:last-of-type {
+  margin-bottom: 0 !important;
+  padding-bottom: clamp(12px, 1.5vw, 20px) !important;
+  min-height: 0;
+}
+
+/* Keep the footer directly after the preceding content. */
+body .site-footer {
+  margin-top: 0 !important;
+  padding-block: 22px !important;
+}
+
+body .site-footer :is(h2, h3, p) {
+  margin-top: 0;
+}
+
+@media (max-width: 700px) {
+  body > main:last-of-type,
+  body > .page-shell > main:last-of-type,
+  body > .site-wrapper > main:last-of-type {
+    padding-bottom: 12px !important;
+  }
+  body .site-footer { padding-block: 18px !important; }
+}
