@@ -1,11 +1,7 @@
-Fix GitHub Pages base path for brosansing-del/PilotLWE
+HISTORY PAGE UPDATE
 
-1. Back up the existing astro.config.mjs in the project root.
-2. Copy this astro.config.mjs to the PROJECT ROOT (same directory as package.json).
-3. Check locally with: npm.cmd run dev
-4. Run a build if possible: npm.cmd run build
-5. Commit and push the change to the main branch.
-6. Check Actions and https://brosansing-del.github.io/PilotLWE/
+1. Replace src/pages/history/index.astro with included file.
+2. Merge public/images/history/ into your existing public/images/history/ folder.
+3. Run npm run dev and refresh http://localhost:4321/PilotLWE/history/#naxalbari
 
-This patch changes only the Astro base path from /thenaxalarchive/ to /PilotLWE/.
-Only apply if the intended public URL is /PilotLWE/ rather than a separate deployment under /thenaxalarchive/.
+Preserves original text. Removes white cards and aligns contextual photos to the right on desktop. Four source photos with embedded bottom caption strips are trimmed; original portrait resolution is not magically increased. No other photo files were changed.

@@ -26,43 +26,6 @@ const missions = [
   },
 ];
 
-const areas = [
-  {
-    number: "01",
-    title: "History",
-    description:
-      "Origins of the Naxalite movement, organisational developments, ideological shifts and major turning points.",
-    href: "history/",
-  },
-  {
-    number: "02",
-    title: "Data & Visuals",
-    description:
-      "Historical trends, major incidents, casualties, surrenders and other documented developments.",
-    href: "data-visuals/",
-  },
-  {
-    number: "03",
-    title: "Opinions",
-    description:
-      "Articles, analysis, interviews and reflections on the movement and its consequences.",
-    href: "opinions/",
-  },
-  {
-    number: "04",
-    title: "Victims’ Corner",
-    description:
-      "Personal testimonies and accounts of civilians, security personnel and families affected by Maoist violence.",
-    href: "victims-corner/",
-  },
-  {
-    number: "05",
-    title: "Tracking Development",
-    description:
-      "Rehabilitation, infrastructure, governance and changing conditions in formerly affected regions.",
-    href: "tracking-development/",
-  },
-];
 
 const commitments = [
   {
@@ -90,11 +53,6 @@ const commitments = [
       "We welcome additional evidence and documented corrections that improve the accuracy, completeness and reliability of the archive.",
   },
 ];
-
-const base = import.meta.env.BASE_URL;
-
-const pageUrl = (path: string) =>
-  `${base}${path.replace(/^\/+/, "")}`;
 
 const emailUrl =
   `mailto:${contactEmail}?subject=Contribution%20to%20The%20Naxal%20Archive`;
@@ -238,52 +196,6 @@ const emailUrl =
     </div>
   </section>
 
-  <!-- WHAT WE DOCUMENT -->
-  <section
-    class="documentation-section"
-    aria-labelledby="documentation-title"
-  >
-    <div class="about-shell">
-
-      <div class="section-intro">
-        <div>
-          <span class="eyebrow">EXPLORE THE ARCHIVE</span>
-          <h2 id="documentation-title">
-            What We <em>Document.</em>
-          </h2>
-        </div>
-
-        <p>
-          Different dimensions of the movement are brought together
-          through historical documentation, data, analysis and
-          first-hand accounts.
-        </p>
-      </div>
-
-      <div class="documentation-list">
-        {areas.map((area) => (
-          <a class="documentation-item" href={pageUrl(area.href)}>
-
-            <span class="documentation-number">
-              {area.number}
-            </span>
-
-            <div class="documentation-text">
-              <h3>{area.title}</h3>
-              <p>{area.description}</p>
-            </div>
-
-            <span class="documentation-arrow" aria-hidden="true">
-              ↗
-            </span>
-
-          </a>
-        ))}
-      </div>
-
-    </div>
-  </section>
-
   <!-- EDITORIAL COMMITMENTS -->
   <section
     class="principles-section"
@@ -325,7 +237,7 @@ const emailUrl =
 
   <!-- CONTACT -->
   <section
-    class="contact-section"
+    class="contact-section" id="contact"
     aria-labelledby="contact-title"
   >
     <div class="about-shell">
@@ -390,18 +302,6 @@ const emailUrl =
 
     </div>
   </section>
-
-  <!-- END STRIP -->
-  <div class="about-end-strip">
-    <div class="about-shell end-inner">
-      <strong>The Naxal Archive</strong>
-      <span>
-        Preserving history. Amplifying unheard voices.
-        Understanding the human cost of Maoist violence.
-      </span>
-    </div>
-  </div>
-
 </div>
 
 <style>
@@ -450,7 +350,7 @@ const emailUrl =
   .intro-footer,
   .mission-label,
   .mission-number,
-  .documentation-number,
+
   .principle-number {
     font-family: Arial, Helvetica, sans-serif;
   }
@@ -468,7 +368,7 @@ const emailUrl =
   /* INTRODUCTION */
 
   .about-intro {
-    padding: 112px 0 58px;
+    padding: 40px 0 24px;
   }
 
   .section-label {
@@ -490,8 +390,8 @@ const emailUrl =
 
   .about-intro h1 {
     max-width: 1080px;
-    margin: 30px 0 64px;
-    font-size: clamp(54px, 7.2vw, 108px);
+    margin: 18px 0 28px;
+    font-size: clamp(42px, 5.5vw, 76px);
     line-height: 0.99;
     letter-spacing: -0.055em;
     font-weight: 700;
@@ -508,8 +408,8 @@ const emailUrl =
   .intro-grid {
     display: grid;
     grid-template-columns: 0.85fr 1.15fr;
-    gap: 84px;
-    padding-bottom: 62px;
+    gap: 48px;
+    padding-bottom: 20px;
   }
 
   .intro-lead {
@@ -557,20 +457,20 @@ const emailUrl =
   /* VISION */
 
   .vision-section {
-    padding: 52px 0 100px;
+    padding: 24px 0 32px;
   }
 
   .vision-panel {
     background: var(--champagne);
     border: 1px solid #d9cabc;
-    padding: 48px 56px 64px;
+    padding: 26px 32px 28px;
   }
 
   .vision-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-bottom: 38px;
+    padding-bottom: 16px;
     border-bottom: 1px solid #ccbcaa;
   }
 
@@ -583,12 +483,12 @@ const emailUrl =
   .vision-content {
     display: grid;
     grid-template-columns: 1.1fr 0.9fr;
-    gap: 65px;
-    padding-top: 54px;
+    gap: 36px;
+    padding-top: 22px;
   }
 
   .vision-content h2 {
-    font-size: clamp(42px, 5vw, 70px);
+    font-size: clamp(34px, 4vw, 52px);
     font-weight: 700;
     line-height: 1.04;
     letter-spacing: -0.045em;
@@ -614,15 +514,15 @@ const emailUrl =
   .section-intro {
     display: grid;
     grid-template-columns: 1.15fr 0.85fr;
-    gap: 80px;
+    gap: 40px;
     align-items: end;
-    margin-bottom: 44px;
+    margin-bottom: 24px;
   }
 
   .section-intro h2 {
     max-width: 650px;
     margin: 13px 0 0;
-    font-size: clamp(42px, 5vw, 70px);
+    font-size: clamp(34px, 4vw, 52px);
     font-weight: 700;
     line-height: 1.05;
     letter-spacing: -0.045em;
@@ -644,7 +544,7 @@ const emailUrl =
   /* MISSION */
 
   .mission-section {
-    padding: 25px 0 112px;
+    padding: 24px 0 32px;
   }
 
   .mission-grid {
@@ -657,8 +557,8 @@ const emailUrl =
     position: relative;
     display: flex;
     flex-direction: column;
-    min-height: 460px;
-    padding: 30px 30px 35px;
+    min-height: 0;
+    padding: 22px;
     border: 1px solid var(--line);
     background: var(--white);
     transition:
@@ -675,7 +575,7 @@ const emailUrl =
     display: flex;
     align-items: center;
     gap: 18px;
-    margin-bottom: 72px;
+    margin-bottom: 22px;
   }
 
   .mission-number {
@@ -719,88 +619,30 @@ const emailUrl =
     border-bottom: 3px solid var(--copper);
   }
 
-  /* DOCUMENTATION */
-
-  .documentation-section {
-    padding: 100px 0 116px;
-    background: var(--paper-deep);
-  }
-
-  .documentation-list {
-    border-top: 1px solid #cfc4b6;
-  }
-
-  .documentation-item {
-    display: grid;
-    grid-template-columns: 70px minmax(0, 1fr) 50px;
-    gap: 24px;
-    align-items: center;
-    padding: 30px 10px;
-    border-bottom: 1px solid #cfc4b6;
-    color: inherit;
-    text-decoration: none;
-    transition: background 0.2s ease, padding 0.2s ease;
-  }
-
-  .documentation-item:hover {
-    background: rgba(255, 255, 255, 0.5);
-    padding-inline: 22px;
-  }
-
-  .documentation-item:focus-visible,
   .contact-button:focus-visible,
   .contact-email:focus-visible {
     outline: 3px solid var(--copper);
     outline-offset: 4px;
   }
 
-  .documentation-number {
-    align-self: start;
-    padding-top: 8px;
-    color: var(--copper);
-    font-size: 13px;
-    font-weight: 800;
-  }
-
-  .documentation-text h3 {
-    margin-bottom: 8px;
-    font-size: clamp(26px, 3vw, 38px);
-    letter-spacing: -0.035em;
-    color: var(--ink);
-  }
-
-  .documentation-text p {
-    max-width: 650px;
-    margin-bottom: 0;
-    font-size: 15px;
-    line-height: 1.65;
-  }
-
-  .documentation-arrow {
-    justify-self: end;
-    font-family: Arial, sans-serif;
-    font-size: 25px;
-    color: var(--copper);
-  }
-
   /* EDITORIAL COMMITMENTS */
 
   .principles-section {
-    padding: 112px 0;
+    padding: 32px 0;
   }
 
   .principles-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0 65px;
-    margin-top: 35px;
+    margin-top: 18px;
   }
 
   .principle-item {
     display: grid;
     grid-template-columns: 46px minmax(0, 1fr);
     gap: 22px;
-    padding: 36px 0;
+    padding: 20px 0;
     border-top: 1px solid var(--line);
   }
 
@@ -829,21 +671,21 @@ const emailUrl =
   /* CONTACT */
 
   .contact-section {
-    padding: 100px 0;
+    padding: 36px 0;
     background: #eee7de;
   }
 
   .contact-layout {
     display: grid;
     grid-template-columns: 1.06fr 0.94fr;
-    gap: 75px;
+    gap: 40px;
     align-items: center;
   }
 
   .contact-message h2 {
     max-width: 650px;
-    margin: 22px 0 30px;
-    font-size: clamp(45px, 5vw, 68px);
+    margin: 12px 0 18px;
+    font-size: clamp(34px, 4vw, 50px);
     line-height: 1.06;
     letter-spacing: -0.045em;
     color: var(--ink);
@@ -867,7 +709,7 @@ const emailUrl =
     display: flex;
     gap: 9px;
     flex-wrap: wrap;
-    margin-top: 35px;
+    margin-top: 18px;
   }
 
   .contribution-tags span {
@@ -879,7 +721,7 @@ const emailUrl =
   }
 
   .contact-card {
-    padding: 43px;
+    padding: 28px;
     background: var(--charcoal);
     color: #fffaf2;
   }
@@ -888,7 +730,7 @@ const emailUrl =
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding-bottom: 45px;
+    padding-bottom: 18px;
     border-bottom: 1px solid #55504a;
   }
 
@@ -902,7 +744,7 @@ const emailUrl =
   }
 
   .contact-card h3 {
-    margin: 33px 0 20px;
+    margin: 18px 0 14px;
     color: #fffaf2;
     font-size: clamp(32px, 3vw, 42px);
     line-height: 1.13;
@@ -910,7 +752,7 @@ const emailUrl =
   }
 
   .contact-card p {
-    margin-bottom: 33px;
+    margin-bottom: 18px;
     color: #e2d9ce !important;
     font-size: 15px;
     line-height: 1.8;
@@ -941,7 +783,7 @@ const emailUrl =
     display: block;
     width: fit-content;
     max-width: 100%;
-    margin: 25px 0;
+    margin: 16px 0;
     color: #fffaf2;
     font: 500 14px/1.5 Arial, sans-serif;
     overflow-wrap: anywhere;
@@ -956,12 +798,7 @@ const emailUrl =
     font: 500 12px/1.7 Arial, sans-serif;
   }
 
-  /* BOTTOM STRIP */
 
-  .about-end-strip {
-    padding: 25px 0;
-    background: #222427;
-  }
 
   .end-inner {
     display: flex;
@@ -1001,7 +838,7 @@ const emailUrl =
     }
 
     .mission-card {
-      min-height: 390px;
+      min-height: 0;
     }
 
     .principles-grid {
@@ -1021,12 +858,12 @@ const emailUrl =
     }
 
     .about-intro {
-      padding: 68px 0 34px;
+      padding: 24px 0 20px;
     }
 
     .about-intro h1 {
-      margin: 25px 0 40px;
-      font-size: clamp(47px, 11vw, 68px);
+      margin: 16px 0 40px;
+      font-size: clamp(36px, 9vw, 52px);
     }
 
     .intro-grid,
@@ -1038,7 +875,7 @@ const emailUrl =
     }
 
     .intro-grid {
-      padding-bottom: 35px;
+      padding-bottom: 18px;
     }
 
     .intro-lead {
@@ -1058,11 +895,11 @@ const emailUrl =
     }
 
     .vision-section {
-      padding: 30px 0 65px;
+      padding: 20px 0 24px;
     }
 
     .vision-panel {
-      padding: 25px 23px 35px;
+      padding: 20px;
     }
 
     .vision-top {
@@ -1070,20 +907,20 @@ const emailUrl =
     }
 
     .vision-content {
-      padding-top: 25px;
+      padding-top: 18px;
     }
 
     .vision-content h2,
     .section-intro h2 {
-      font-size: clamp(38px, 9vw, 52px);
+      font-size: clamp(30px, 8vw, 42px);
     }
 
     .section-intro {
-      margin-bottom: 32px;
+      margin-bottom: 20px;
     }
 
     .mission-section {
-      padding: 15px 0 75px;
+      padding: 20px 0 24px;
     }
 
     .mission-grid {
@@ -1097,7 +934,7 @@ const emailUrl =
     }
 
     .mission-card-top {
-      margin-bottom: 36px;
+      margin-bottom: 18px;
     }
 
     .mission-card h3 {
@@ -1105,33 +942,16 @@ const emailUrl =
     }
 
     .mission-bottom {
-      margin-top: 28px;
+      margin-top: 14px;
     }
 
-    .documentation-section {
-      padding: 75px 0;
-    }
 
-    .documentation-item {
-      grid-template-columns: 32px minmax(0, 1fr) 25px;
-      gap: 12px;
-      padding: 24px 0;
-    }
 
-    .documentation-item:hover {
-      padding-inline: 6px;
-    }
 
-    .documentation-text h3 {
-      font-size: 26px;
-    }
 
-    .documentation-text p {
-      font-size: 14px;
-    }
 
     .principles-section {
-      padding: 75px 0;
+      padding: 24px 0;
     }
 
     .principles-grid {
@@ -1139,20 +959,20 @@ const emailUrl =
     }
 
     .principle-item {
-      padding: 27px 0;
+      padding: 18px 0;
     }
 
     .contact-section {
-      padding: 75px 0;
+      padding: 24px 0;
     }
 
     .contact-message h2 {
-      font-size: clamp(40px, 10vw, 56px);
+      font-size: clamp(32px, 8vw, 44px);
     }
 
     .contact-card {
-      margin-top: 18px;
-      padding: 26px;
+      margin-top: 0;
+      padding: 22px;
     }
 
     .contact-card h3 {
@@ -1177,9 +997,14 @@ const emailUrl =
 
   @media (prefers-reduced-motion: reduce) {
     .mission-card,
-    .documentation-item,
+
     .contact-button {
       transition: none;
     }
+  }
+  .intro-copy p:last-child,
+  .vision-description p:last-child,
+  .mission-card p:last-of-type {
+    margin-bottom: 12px;
   }
 </style>

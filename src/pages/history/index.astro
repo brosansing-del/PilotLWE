@@ -45,6 +45,23 @@ const chapters = [
     ]
   }
 ];
+
+// Photographs are attached to the passage where the named person or event appears.
+const historyPhoto = (phase: number, file: string) => `${import.meta.env.BASE_URL}images/history/phase-${phase}/${file}.webp`;
+const historyImagesBySection: Record<string, Record<number, {file:string;label:string}[]>> = {
+  naxalbari: {
+    0:[{file:'tea-plantation-labourers',label:'Tea plantation labourers'}],
+    1:[{file:'cpi-m-formation-1964',label:'Formation of CPI(M), 1964'},{file:'charu-majumdar',label:'Charu Majumdar'},{file:'kanu-sanyal',label:'Kanu Sanyal'},{file:'jangal-santhal',label:'Jangal Santhal'}],
+    3:[{file:'police-action-naxalbari',label:'Historical photograph of the Naxalbari region'}],
+    6:[{file:'calcutta-rally-1969',label:'Calcutta rally'}]
+  },
+  'formation-of-cpi-ml': {
+    0:[{file:'sushital-roy-choudhuri',label:'Sushital Roy Choudhuri'},{file:'saroj-dutta',label:'Saroj Dutta'},{file:'parimal-dasgupta',label:'Parimal Dasgupta'},{file:'satyanarain-singh',label:'Satyanarain Singh'},{file:'nagi-reddy',label:'Nagi Reddy'}],
+    7:[{file:'ashim-chatterjee',label:'Ashim Chatterjee'}]
+  }
+};
+const historyPhotoPhase = (id:string) => id === 'naxalbari' ? 1 : 2;
+
 // HISTORY_MUSEUM_V1
 
 const overviewPhases = [
@@ -94,15 +111,21 @@ const chapterGroups = (chapter: (typeof phases)[number]) => {
                 <div><dt>Location</dt><dd>{chapter.location}</dd></div>
                 <div><dt>Key issue</dt><dd>{chapter.issue}</dd></div>
               </dl>
-              {chapter.id === 'naxalbari' && (
-                <figure class="mh-archival-photo" data-mh-naxalbari-photo>
-                  <img src={`${import.meta.env.BASE_URL}images/history/naxalbari-archival.webp`} alt="Black-and-white archival photograph showing people gathered in an open agricultural landscape" width="750" height="500" loading="lazy" decoding="async" />
-                </figure>
-              )}              {chapterGroups(chapter).length ? (
+              {chapterGroups(chapter).length ? (
                 <div class="mh-prose">
                   {chapterGroups(chapter).map((part,index) => (
                     <section class="mh-subsection" id={`${chapter.id}-section-${index+1}`}>
                       <h3>{part.title}</h3>
+                      {(historyImagesBySection[chapter.id]?.[index] || []).length > 0 && (
+                        <div class="mh-context-photos" aria-label="Historical photographs">
+                          {historyImagesBySection[chapter.id][index].map(photo => (
+                            <figure class="mh-context-photo">
+                              <img src={historyPhoto(historyPhotoPhase(chapter.id),photo.file)} alt={photo.label} loading="lazy" decoding="async" />
+                              <figcaption>{photo.label}</figcaption>
+                            </figure>
+                          ))}
+                        </div>
+                      )}
                       <p>{part.text}</p>
                     </section>
                   ))}
@@ -206,9 +229,189 @@ const chapterGroups = (chapter: (typeof phases)[number]) => {
   .mh-subsection p{text-align:justify;text-justify:inter-word;hyphens:auto;overflow-wrap:break-word}
   .mh-archival-photo{max-width:850px}
   @media(max-width:700px){.mh-reading,.mh-prose,.mh-archival-photo{max-width:100%}.mh-subsection p{text-align:left}}
+
+  /* CANONICAL HISTORY MEDIA LAYOUT — all six phases. Avoid fixed columns. */
+  .mh-reading, .mh-prose { width:100%; max-width:1060px; }
+  .mh-subsection { display:flow-root; margin:0 0 23px; padding:0 0 19px; border-bottom:1px solid var(--mh-line); }
+  .mh-subsection h3 { margin:0 0 12px; }
+  .mh-subsection > p { max-width:none; width:auto; margin:0; line-height:1.72; }
+  /* Both static galleries and photos inserted inside HistoricalPhaseReading. */
+  .mh-subsection > .mh-context-photos,
+  :global(.mh-document-subsection > .mh-context-photos) {
+    float:right; clear:right; display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+    width:36%; max-width:365px; gap:10px; margin:3px 0 12px 18px;
+    padding:0; background:none; border:0; box-shadow:none;
+  }
+  .mh-subsection > .mh-context-photos:has(> :only-child),
+  :global(.mh-document-subsection > .mh-context-photos:has(> :only-child)) {
+    display:block; width:fit-content; max-width:36%;
+  }
+  .mh-subsection > .mh-context-photos:has(> :nth-child(3)),
+  :global(.mh-document-subsection > .mh-context-photos:has(> :nth-child(3))) {
+    grid-template-columns:repeat(3,minmax(0,1fr)); width:44%; max-width:440px;
+  }
+  .mh-subsection .mh-context-photo,
+  :global(.mh-document-subsection .mh-context-photo) {
+    display:block; margin:0; min-width:0; width:100%; max-width:none;
+    padding:0; background:none; border:0; border-radius:0; box-shadow:none;
+  }
+  .mh-subsection .mh-context-photo img,
+  :global(.mh-document-subsection .mh-context-photo img) {
+    display:block; width:100%; height:140px; object-fit:contain; object-position:center top;
+    background:none; border:0; border-radius:5px; box-shadow:none;
+  }
+  .mh-subsection .mh-context-photos:has(> :only-child) img,
+  :global(.mh-document-subsection .mh-context-photos:has(> :only-child) img) {
+    height:auto; width:auto; max-width:100%; max-height:var(--mh-photo-limit,240px);
+    object-fit:contain; object-position:right top;
+  }
+  .mh-subsection .mh-context-photos:has(> :nth-child(3)) img,
+  :global(.mh-document-subsection .mh-context-photos:has(> :nth-child(3)) img) { height:100px; }
+  .mh-subsection .mh-context-photo figcaption,
+  :global(.mh-document-subsection .mh-context-photo figcaption) {
+    margin-top:5px; font:500 10.5px/1.35 system-ui,sans-serif; color:#625b50;
+  }
+  .mh-context-photos[data-text-size="short"] { --mh-photo-limit:175px; }
+  .mh-context-photos[data-text-size="medium"] { --mh-photo-limit:220px; }
+  .mh-context-photos[data-text-size="long"] { --mh-photo-limit:270px; }
+  @media(max-width:720px) {
+    .mh-subsection { display:flex; flex-direction:column; }
+    .mh-subsection > h3 { order:0; }
+    .mh-subsection > p { order:1; }
+    .mh-subsection > .mh-context-photos,
+    .mh-subsection > .mh-context-photos:has(> :only-child),
+    .mh-subsection > .mh-context-photos:has(> :nth-child(3)),
+    :global(.mh-document-subsection > .mh-context-photos),
+    :global(.mh-document-subsection > .mh-context-photos:has(> :only-child)),
+    :global(.mh-document-subsection > .mh-context-photos:has(> :nth-child(3))) {
+      float:none; clear:none; order:2; width:100%; max-width:100%; margin:14px 0 0;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+    .mh-subsection > .mh-context-photos:has(> :only-child),
+    :global(.mh-document-subsection > .mh-context-photos:has(> :only-child)) { width:fit-content; }
+    .mh-subsection .mh-context-photo img,
+    :global(.mh-document-subsection .mh-context-photo img) { height:140px; }
+    .mh-subsection .mh-context-photos:has(> :only-child) img,
+    :global(.mh-document-subsection .mh-context-photos:has(> :only-child) img) {
+      height:auto; max-height:265px; width:auto; max-width:100%;
+    }
+  }
+  /* FINAL FLOW FIX: gallery beside first lines of section, not paragraph two. */
+  @media(min-width:721px) {
+    .mh-subsection > .mh-context-photos,
+    :global(.mh-document-subsection > .mh-context-photos) {
+      float:right; clear:right; margin:2px 0 12px 18px;
+    }
+    .mh-subsection > .mh-context-photos:has(> :only-child),
+    :global(.mh-document-subsection > .mh-context-photos:has(> :only-child)) {
+      width:32%; max-width:335px;
+    }
+    .mh-subsection > .mh-context-photos:has(> :only-child) img,
+    :global(.mh-document-subsection > .mh-context-photos:has(> :only-child) img) {
+      display:block; width:100%; height:auto; max-height:235px;
+      object-fit:contain; object-position:right top;
+    }
+  }
+
 </style>
 <script>
   // Enhancement runs after the document is available; without JS all historical text remains readable.
+
+  // Attach remaining phase photographs to the paragraphs mentioning their subject.
+  // If a subject is absent, do not insert a disconnected image gallery.
+  const inlineHistoryPhotos: Record<string, {term:string;file:string;label:string;phase:number}[]> = {
+    'naxalbari': [{term:'Kanai Chatterjee',file:'kanai-chatterjee',label:'Kanai Chatterjee',phase:1}],
+    'pwg-mcc': [
+      {term:'Kondapalli Seetharamaiah',file:'kondapalli-seetharamaiah',label:'Kondapalli Seetharamaiah',phase:3},
+      {term:'Amulya Sen',file:'amulya-sen',label:'Amulya Sen',phase:3},
+      {term:'Jagityal',file:'jagityal-jaitra-yatra',label:'Jagityal Jaitra Yatra',phase:3},
+      {term:'Indravelli',file:'indravelli-memorial',label:'Indravelli Memorial',phase:3},
+      {term:'Dandakaranya',file:'dandakaranya',label:'Dandakaranya',phase:3},
+      {term:'Dalelchak',file:'dalelchak-baghaura-1987',label:'Dalelchak–Baghaura, 1987',phase:3},
+      {term:'K. S. Vyas',file:'ks-vyas',label:'K. S. Vyas',phase:3}
+    ],
+    'convergence': [{term:'Chandrababu Naidu',file:'chandrababu-naidu-and-ramakrishna',label:'N. Chandrababu Naidu and Ramakrishna',phase:4}],
+    'cpi-maoist': [
+      {term:'Hyderabad peace talks',file:'hyderabad-peace-talks-2004',label:'Hyderabad peace talks, 2004',phase:5},
+      {term:'displacement',file:'displacement-chhattisgarh',label:'Displacement in Chhattisgarh',phase:5},
+      {term:'Jehanabad',file:'jehanabad-2005',label:'Jehanabad, 2005',phase:5},
+      {term:'Bastar',file:'bastar',label:'Bastar',phase:5},
+      {term:'Lalgarh',file:'lalgarh-protests-2008',label:'Lalgarh protests, 2008',phase:5},
+      {term:'Dantewada',file:'dantewada-2010',label:'Dantewada, 2010',phase:5}
+    ],
+    'contraction': [
+      {term:'Jhiram',file:'jhiram-valley-memorial',label:'Jhiram Valley Memorial',phase:6},
+      {term:'road connectivity',file:'road-connectivity',label:'Road connectivity',phase:6},
+      {term:'telecommunication',file:'telecommunication',label:'Telecommunication',phase:6},
+      {term:'rehabilitation',file:'rehabilitation',label:'Rehabilitation',phase:6},
+      {term:'surrender',file:'surrender-programme',label:'Surrender programme',phase:6},
+      {term:'Netanar',file:'netanar',label:'Netanar',phase:6}
+    ]
+  };
+  const attachContextPhotos = () => {
+    for (const [phaseId, items] of Object.entries(inlineHistoryPhotos)) {
+      const chapter = document.getElementById(phaseId);
+      if (!chapter) continue;
+      const paras = [...chapter.querySelectorAll('p')].filter(p => !p.closest('.mh-facts,.mh-deck'));
+      for (const item of items) {
+        if (chapter.querySelector(`[data-history-photo="${item.file}"]`)) continue;
+        const paragraph = paras.find(p => p.textContent?.toLocaleLowerCase().includes(item.term.toLocaleLowerCase()));
+        if (!paragraph) continue;
+
+        // One gallery per section, located after the heading and BEFORE all prose.
+        // This makes the image float alongside the opening lines rather than
+        // beginning midway down the section after an unrelated full-width paragraph.
+        const section = paragraph.closest<HTMLElement>('.mh-subsection, .mh-document-subsection');
+        if (!section) continue;
+        let group = section.querySelector<HTMLElement>(':scope > .mh-context-photos');
+        if (!group) {
+          group = document.createElement('div');
+          group.className = 'mh-context-photos';
+          group.setAttribute('aria-label','Historical photographs');
+          const firstParagraph = section.querySelector(':scope > p');
+          if (firstParagraph) section.insertBefore(group, firstParagraph);
+          else section.append(group);
+        }
+        const figure = document.createElement('figure');
+        figure.className = 'mh-context-photo';
+        figure.dataset.historyPhoto = item.file;
+        const img = document.createElement('img');
+        img.src = `${import.meta.env.BASE_URL}images/history/phase-${item.phase}/${item.file}.webp`;
+        img.alt = item.label;
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        const caption = document.createElement('figcaption');
+        caption.textContent = item.label;
+        figure.append(img,caption);
+        group.append(figure);
+      }
+    }
+  };
+  attachContextPhotos();
+
+  // Move pre-rendered galleries to the same position as dynamically added photos.
+  // Where several galleries land in one section, combine them without duplication.
+  document.querySelectorAll<HTMLElement>('.museum-history .mh-subsection, .museum-history .mh-document-subsection').forEach(section => {
+    const groups = Array.from(section.querySelectorAll<HTMLElement>(':scope > .mh-context-photos'));
+    if (!groups.length) return;
+    const group = groups[0];
+    for (const extra of groups.slice(1)) {
+      while (extra.firstChild) group.appendChild(extra.firstChild);
+      extra.remove();
+    }
+    const firstParagraph = section.querySelector(':scope > p');
+    if (firstParagraph) section.insertBefore(group,firstParagraph);
+  });
+
+  // Size every single image based on its corresponding paragraph, in all phases.
+  // Avoid tall portraits alongside three-to-five lines of text.
+  document.querySelectorAll<HTMLElement>('.museum-history .mh-context-photos').forEach(group => {
+    const paragraphs = Array.from(group.parentElement?.querySelectorAll(':scope > p') || []);
+    if (!paragraphs.length) return;
+    const length = paragraphs.map(p => p.textContent || '').join(' ').trim().length;
+    group.dataset.textSize = length < 400 ? 'short' : length < 700 ? 'medium' : 'long';
+  });
+
   const root = document.querySelector<HTMLElement>('.museum-history');
   if (root) {
     const timeline = [...root.querySelectorAll<HTMLAnchorElement>('[data-history-phase-link]')];
