@@ -130,7 +130,17 @@ const resolvedReports = Object.fromEntries(
 ) as Record<keyof typeof reports, Array<(typeof reports)[keyof typeof reports][number] & { image?: string }>>;
 const hostelUrl = 'https://indianexpress.com/article/india/chhattisgarh-bastar-security-camp-student-hostel-10906706/';
 const hostelImage = await articleImage(hostelUrl);
-const imageSrc = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`;
+// Handle public image paths whether articleImage returns a relative path,
+// an already base-prefixed path, or an external absolute URL.
+const imageSrc = (path: string) => {
+  if (/^(?:https?:)?\/\//i.test(path) || /^(?:data:|blob:)/i.test(path)) return path;
+  const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
+  const cleanPath = path.replace(/^\/+/, '');
+  const cleanBase = base.replace(/^\/+/, '');
+  if (!cleanBase) return `/${cleanPath}`;
+  if (cleanPath === cleanBase || cleanPath.startsWith(`${cleanBase}/`)) return `/${cleanPath}`;
+  return `${base}/${cleanPath}`;
+};
 
 const youtubeWatchUrl = (id: string) => ['yhBBmaLc2yE', '9P8QEL6Ephw'].includes(id) ? `https://www.youtube.com/shorts/${id}` : `https://www.youtube.com/watch?v=${id}`;
 const youtubeThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
