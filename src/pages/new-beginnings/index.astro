@@ -153,8 +153,9 @@ const youtubeThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault
       <div class="nb-shell">
         <header class="nb-section-heading">
           <div>
-            <span class="nb-eyebrow">REHABILITATION &amp; LIVELIHOODS</span>
-            <h2 id="rehab-title">Weapons Down, Lives Up</h2>
+           <h2 class="rehabilitation-heading">
+  Rehabilitation &amp; Livelihoods
+</h2>
           </div>
           <p>Accounts of former cadres finding new work, rebuilding family life and entering civilian livelihoods.</p>
         </header>
@@ -408,4 +409,20 @@ const youtubeThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault
   @media(max-width:960px) { .nb-section-heading { flex-direction:column; align-items:flex-start; gap:9px; } .nb-videos,.nb-reports-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
   @media(max-width:650px) { .nb-governance-group { display:block;width:100%; } .nb-shell { width:calc(100% - 34px); } .nb-hero { padding:31px 0 22px; } .nb-hero h1 { font-size:clamp(40px,10vw,54px); } .nb-section { padding:38px 0 48px; } .nb-hero + .nb-section { padding-top:24px; } .nb-section-heading h2 { font-size:32px; } .nb-videos,.nb-reports-grid { grid-template-columns:1fr; gap:13px; } }
   @media(prefers-reduced-motion:reduce) { .nb-video-card,.nb-report-card { transition:none; } }
+
+  .rehabilitation-heading {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(32px, 3.5vw, 48px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: #192d25;
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .rehabilitation-heading {
+    font-size: 32px;
+  }
+}
 </style>
