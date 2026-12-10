@@ -42,7 +42,7 @@ const document = phaseDocuments.find(item => item.id === phaseId);
     width:36%; max-width:365px; gap:10px; margin:3px 0 12px 18px;
   }
   .mh-document-subsection :global(.mh-context-photos:has(> :only-child)) {
-    display:block; width:fit-content; max-width:36%;
+    display:block; width:290px; max-width:36%;
   }
   .mh-document-subsection :global(.mh-context-photos:has(> :nth-child(3))) {
     width:44%; max-width:440px; grid-template-columns:repeat(3,minmax(0,1fr));
@@ -56,7 +56,7 @@ const document = phaseDocuments.find(item => item.id === phaseId);
     object-position:center top; background:transparent; border:0; border-radius:5px;
   }
   .mh-document-subsection :global(.mh-context-photos:has(> :only-child) img) {
-    width:auto; max-width:100%; height:auto; max-height:var(--mh-photo-limit,240px);
+    width:auto; max-width:100%; height:auto; max-height:var(--mh-photo-limit,210px);
   }
   .mh-document-subsection :global(.mh-context-photos:has(> :nth-child(3)) img) { height:100px; }
   .mh-document-subsection :global(.mh-context-photo figcaption) {
@@ -73,8 +73,8 @@ const document = phaseDocuments.find(item => item.id === phaseId);
       order:2; float:none; width:100%; max-width:100%; margin:14px 0 0;
       grid-template-columns:repeat(2,minmax(0,1fr));
     }
-    .mh-document-subsection :global(.mh-context-photos:has(> :only-child)) { width:fit-content; }
-    .mh-document-subsection :global(.mh-context-photos:has(> :only-child) img) { max-height:265px; }
+    .mh-document-subsection :global(.mh-context-photos:has(> :only-child)) { width:260px; max-width:100%; }
+    .mh-document-subsection :global(.mh-context-photos:has(> :only-child) img) { max-height:210px; }
   }
   @media(max-width:600px) {
     .mh-document-subsection h3 { font-size:21px; }
@@ -83,11 +83,11 @@ const document = phaseDocuments.find(item => item.id === phaseId);
   /* Applies equally to all historical documents from phase 3 through phase 6. */
   @media(min-width:721px) {
     .mh-document-subsection :global(.mh-context-photos:has(> :only-child)) {
-      width:32%; max-width:335px; display:block;
+      width:290px; max-width:36%; display:block;
       margin:2px 0 12px 18px;
     }
     .mh-document-subsection :global(.mh-context-photos:has(> :only-child) img) {
-      display:block; width:100%; height:auto; max-height:235px;
+      display:block; width:auto; max-width:100%; height:auto; max-height:210px;
       object-fit:contain; object-position:right top;
     }
   }

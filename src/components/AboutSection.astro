@@ -114,44 +114,7 @@ const emailUrl =
     </div>
   </section>
 
-  <!-- VISION -->
-  <section class="vision-section" aria-labelledby="vision-title">
-    <div class="about-shell">
 
-      <div class="vision-panel">
-        <div class="vision-top">
-          <span class="eyebrow">OUR VISION</span>
-          <span class="vision-symbol" aria-hidden="true">✳</span>
-        </div>
-
-        <div class="vision-content">
-          <h2 id="vision-title">
-            A fuller record.
-            <em>A deeper understanding.</em>
-          </h2>
-
-          <div class="vision-description">
-            <p>
-              To build a comprehensive, accessible and credible digital
-              archive that documents the history of Maoism in India,
-              preserves the voices of those affected by violence, and
-              contributes to a deeper understanding of the movement's
-              social, political and human consequences.
-            </p>
-
-            <p>
-              We envision an archive where historical developments are
-              understood through evidence, where personal experiences
-              are preserved with dignity, and where future generations
-              can examine the movement through both documented events
-              and the lives it has affected.
-            </p>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </section>
 
   <!-- MISSION -->
   <section class="mission-section" aria-labelledby="mission-title">
@@ -454,60 +417,7 @@ const emailUrl =
     background: var(--copper);
   }
 
-  /* VISION */
 
-  .vision-section {
-    padding: 24px 0 32px;
-  }
-
-  .vision-panel {
-    background: var(--champagne);
-    border: 1px solid #d9cabc;
-    padding: 26px 32px 28px;
-  }
-
-  .vision-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-bottom: 16px;
-    border-bottom: 1px solid #ccbcaa;
-  }
-
-  .vision-symbol {
-    font-size: 36px;
-    line-height: 1;
-    color: var(--copper);
-  }
-
-  .vision-content {
-    display: grid;
-    grid-template-columns: 1.1fr 0.9fr;
-    gap: 36px;
-    padding-top: 22px;
-  }
-
-  .vision-content h2 {
-    font-size: clamp(34px, 4vw, 52px);
-    font-weight: 700;
-    line-height: 1.04;
-    letter-spacing: -0.045em;
-    color: var(--ink);
-  }
-
-  .vision-content h2 em {
-    display: block;
-    margin-top: 10px;
-    color: var(--copper);
-    font-weight: 400;
-  }
-
-  .vision-description p {
-    font-size: 17px;
-    line-height: 1.8;
-    color: #554d46;
-    margin-bottom: 24px;
-  }
 
   /* SHARED SECTION HEADINGS */
 
@@ -827,7 +737,6 @@ const emailUrl =
     }
 
     .intro-grid,
-    .vision-content,
     .section-intro,
     .contact-layout {
       gap: 35px;
@@ -867,7 +776,6 @@ const emailUrl =
     }
 
     .intro-grid,
-    .vision-content,
     .section-intro,
     .contact-layout {
       grid-template-columns: 1fr;
@@ -883,7 +791,6 @@ const emailUrl =
     }
 
     .intro-copy p,
-    .vision-description p,
     .contact-message p {
       font-size: 16px;
     }
@@ -894,23 +801,6 @@ const emailUrl =
       gap: 10px;
     }
 
-    .vision-section {
-      padding: 20px 0 24px;
-    }
-
-    .vision-panel {
-      padding: 20px;
-    }
-
-    .vision-top {
-      padding-bottom: 20px;
-    }
-
-    .vision-content {
-      padding-top: 18px;
-    }
-
-    .vision-content h2,
     .section-intro h2 {
       font-size: clamp(30px, 8vw, 42px);
     }
@@ -1003,7 +893,6 @@ const emailUrl =
     }
   }
   .intro-copy p:last-child,
-  .vision-description p:last-child,
   .mission-card p:last-of-type {
     margin-bottom: 12px;
   }
