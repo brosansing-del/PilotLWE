@@ -305,7 +305,9 @@ const governanceSchemes = [
 // Or specify a different exact filename in the optional overrides below.
 // Local files take priority over publisher images; absent files use the original fallback.
 const localSchemeImages: Record<string, string> = {
-  // 'Niyad Nellanar': 'my-original-source-photo.jpg',
+  'Super Specialty Hospital, Jagdalpur': 'specialty-hospital.jpg',
+  'Mobile Connectivity Expansion': 'mobile-tower.jpg',
+  'Shaheed Veer Gunda Dhur Seva Dera': 'shaheed-veer.jpg',
 };
 
 const localImageSlug = (title: string) => title
@@ -707,9 +709,9 @@ const youtubeThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault
   .nb-footer-action:hover { text-decoration:underline; }
   .nb-governance-report-card { padding:0;overflow:hidden; }
   .nb-article-cover { display:block;position:relative;aspect-ratio:16/9;background:#e9e0d2;overflow:hidden; }
-  .nb-article-cover img { display:block;position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:contain; }
+  .nb-article-cover img { display:block;position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;object-position:center; }
   .nb-article-cover:hover img { filter:brightness(.94); }
-  .nb-cover-fallback { display:flex; flex-direction:column; justify-content:space-between; height:100%; padding:24px; color:#efe5d5; background:linear-gradient(145deg,#26343a 0%,#4b413a 100%); }
+  .nb-cover-fallback { position:absolute;inset:0;display:flex; flex-direction:column; justify-content:space-between; height:100%; padding:24px; color:#efe5d5; background:linear-gradient(145deg,#26343a 0%,#4b413a 100%); }
   .nb-cover-fallback>span { font:800 10px/1.4 Arial,sans-serif; letter-spacing:.14em; }
   .nb-cover-fallback>strong { font:700 clamp(22px,3vw,33px)/1.12 Georgia,serif; max-width:90%; }
   .nb-cover-fallback>small { font:800 10px/1.4 Arial,sans-serif; letter-spacing:.12em; opacity:.7; }
