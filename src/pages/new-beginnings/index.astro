@@ -168,6 +168,12 @@ const resolvedFeaturedReports = await Promise.all(
   })
 );
 
+// Prefer verified source photographs saved locally. This also works on GitHub Pages.
+// For example: public/images/articles/jharkhand-maoist-leaders-surrender-at-kolkata-police-headquarters.webp
+// Only place images taken from the corresponding original report in this folder.
+const reportPhoto = (report: {title: string; image?: string}) =>
+  findLocalSchemeImage(report.title) || report.image || undefined;
+
 // Resolve and cache article photographs once during the Astro build.
 // A missing publisher image simply produces a text-only card.
 const resolvedReports = Object.fromEntries(
@@ -422,7 +428,7 @@ const youtubeThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault
               <article class="nb-video-card nb-article-card nb-text-article">
                 <a class="nb-article-cover" href={report.url} target="_blank" rel="noopener noreferrer" aria-label={`Read ${report.title}`}>
                   <span class="nb-cover-fallback" aria-hidden="true"><span>THE NAXAL ARCHIVE</span><strong>{report.publisher}</strong><small>NEWS &amp; REPORTING</small></span>
-                  {report.image && <img src={imageSrc(report.image)} alt={`Photograph accompanying ${report.title}`} loading="lazy" decoding="async" data-nb-article-image data-nb-featured-image />}
+                  {report.image && <img src={imageSrc(reportPhoto(report)!)} alt={`Photograph accompanying ${report.title}`} loading="lazy" decoding="async" data-nb-article-image data-nb-featured-image />}
                 </a>
                 <div class="nb-video-body">
                   <p class="nb-context">{report.launched} / {report.publisher.toUpperCase()}</p>
@@ -453,11 +459,10 @@ const youtubeThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault
             </article>
             {resolvedReports.rehabilitation.map((report) => (
               <article class="nb-video-card nb-article-card nb-text-article">
-                {report.image && (
-                  <a class="nb-article-cover" href={report.url} target="_blank" rel="noopener noreferrer" aria-label={`Read ${report.title}`}>
-                    <img src={imageSrc(report.image)} alt={`Image accompanying ${report.title}`} loading="lazy" decoding="async" data-nb-article-image />
-                  </a>
-                )}
+                <a class="nb-article-cover" href={report.url} target="_blank" rel="noopener noreferrer" aria-label={`Read ${report.title}`}>
+                  <span class="nb-cover-fallback" aria-hidden="true"><span>THE NAXAL ARCHIVE</span><strong>{report.publisher}</strong><small>NEWS &amp; REPORTING</small></span>
+                  {reportPhoto(report) && <img src={imageSrc(reportPhoto(report)!)} alt={`Source photograph accompanying ${report.title}`} loading="lazy" decoding="async" data-nb-article-image />}
+                </a>
                 <div class="nb-video-body">
                   <p class="nb-context">ARTICLE / {report.publisher}</p>
                   <h3>{report.title}</h3>
@@ -472,8 +477,8 @@ const youtubeThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault
             {[...resolvedClippingStories.rehabilitation, ...resolvedClippingStories.livelihoods].map((report) => (
               <article class="nb-video-card nb-article-card nb-text-article">
                 <a class="nb-article-cover" href={report.url} target="_blank" rel="noopener noreferrer" aria-label={`Read ${report.title}`}>
-                  {report.image ? (
-                    <img src={imageSrc(report.image)} alt={`Image accompanying ${report.title}`} loading="lazy" decoding="async" data-nb-article-image />
+                  {reportPhoto(report) ? (
+                    <img src={imageSrc(reportPhoto(report)!)} alt={`Image accompanying ${report.title}`} loading="lazy" decoding="async" data-nb-article-image />
                   ) : (
                     <span class="nb-cover-fallback" aria-hidden="true"><span>THE NAXAL ARCHIVE</span><strong>{report.publisher}</strong><small>NEWS &amp; REPORTING</small></span>
                   )}
@@ -531,7 +536,7 @@ const youtubeThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault
               <article class="nb-video-card nb-article-card nb-text-article">
                 <a class="nb-article-cover" href={report.url} target="_blank" rel="noopener noreferrer" aria-label={`Read ${report.title}`}>
                   <span class="nb-cover-fallback" aria-hidden="true"><span>THE NAXAL ARCHIVE</span><strong>{report.publisher}</strong><small>NEWS &amp; REPORTING</small></span>
-                  {report.image && <img src={imageSrc(report.image)} alt={`Photograph accompanying ${report.title}`} loading="lazy" decoding="async" data-nb-article-image data-nb-featured-image />}
+                  {report.image && <img src={imageSrc(reportPhoto(report)!)} alt={`Photograph accompanying ${report.title}`} loading="lazy" decoding="async" data-nb-article-image data-nb-featured-image />}
                 </a>
                 <div class="nb-video-body">
                   <p class="nb-context">{report.launched} / {report.publisher.toUpperCase()}</p>
@@ -548,8 +553,8 @@ const youtubeThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault
           {resolvedFeaturedReports.map((report) => (
             <article class="nb-video-card nb-article-card nb-text-article">
               <a class="nb-article-cover" href={report.url} target="_blank" rel="noopener noreferrer" aria-label={`Read ${report.title}`} data-publisher={report.publisher.toUpperCase()} data-region={report.region}>
-                {report.image ? (
-                  <img src={imageSrc(report.image)} alt={`Publisher photograph accompanying: ${report.title}`} loading="lazy" decoding="async" data-nb-article-image data-nb-featured-image />
+                {reportPhoto(report) ? (
+                  <img src={imageSrc(reportPhoto(report)!)} alt={`Publisher photograph accompanying: ${report.title}`} loading="lazy" decoding="async" data-nb-article-image data-nb-featured-image />
                 ) : (
                   <span class="nb-cover-fallback" aria-hidden="true"><span>{report.publisher.toUpperCase()}</span><strong>{report.region}</strong><small>READ THE ORIGINAL REPORT</small></span>
                 )}
@@ -572,11 +577,10 @@ const youtubeThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault
               { ...resolvedReports.democracy[1], gist: 'The report describes a peaceful Shaheedi Week in Bastar and interprets it as a sign of declining Maoist influence.', cover: 'organiser' },
             ].map((report) => (
               <article class="nb-video-card nb-article-card nb-text-article">
-                {report.image && (
-                  <a class="nb-article-cover" href={report.url} target="_blank" rel="noopener noreferrer" aria-label={`Read ${report.title}`}>
-                    <img src={imageSrc(report.image)} alt={`Image accompanying ${report.title}`} loading="lazy" decoding="async" data-nb-article-image />
-                  </a>
-                )}
+                <a class="nb-article-cover" href={report.url} target="_blank" rel="noopener noreferrer" aria-label={`Read ${report.title}`}>
+                  <span class="nb-cover-fallback" aria-hidden="true"><span>THE NAXAL ARCHIVE</span><strong>{report.publisher}</strong><small>NEWS &amp; REPORTING</small></span>
+                  {reportPhoto(report) && <img src={imageSrc(reportPhoto(report)!)} alt={`Source photograph accompanying ${report.title}`} loading="lazy" decoding="async" data-nb-article-image />}
+                </a>
                 <div class="nb-video-body">
                   <p class="nb-context">ARTICLE / {report.publisher}</p>
                   <h3>{report.title}</h3>
@@ -591,8 +595,8 @@ const youtubeThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault
             {[...resolvedClippingStories.security, ...resolvedClippingStories.education, ...resolvedClippingStories.health].map((report) => (
               <article class="nb-video-card nb-article-card nb-text-article">
                 <a class="nb-article-cover" href={report.url} target="_blank" rel="noopener noreferrer" aria-label={`Read ${report.title}`}>
-                  {report.image ? (
-                    <img src={imageSrc(report.image)} alt={`Image accompanying ${report.title}`} loading="lazy" decoding="async" data-nb-article-image />
+                  {reportPhoto(report) ? (
+                    <img src={imageSrc(reportPhoto(report)!)} alt={`Image accompanying ${report.title}`} loading="lazy" decoding="async" data-nb-article-image />
                   ) : (
                     <span class="nb-cover-fallback" aria-hidden="true"><span>THE NAXAL ARCHIVE</span><strong>{report.publisher}</strong><small>NEWS &amp; REPORTING</small></span>
                   )}
@@ -640,7 +644,7 @@ const youtubeThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault
           placeholder.append(publisherNode, regionNode, readNode);
           img.replaceWith(placeholder);
         }
-      } else img.closest('.nb-article-cover')?.remove();
+      } else img.remove();
     };
     if (img.complete && img.naturalWidth === 0) removeBrokenImage();
     else img.addEventListener('error', removeBrokenImage, { once: true });
