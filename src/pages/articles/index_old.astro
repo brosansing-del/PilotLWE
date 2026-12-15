@@ -1,73 +1,311 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
+import ArchiveVideoCollection from '../../components/ArchiveVideoCollection.astro';
+import { getCollection } from 'astro:content';
 
-const articles = (await getCollection('articles')).sort(
-  (a, b) => b.data.published.valueOf() - a.data.published.valueOf()
-);
+// Every article appears once in the same compact grid, including featured stories.
+const articles = (await getCollection('articles')).sort((a, b) => {
+  const featuredDifference = Number(Boolean(b.data.featured)) - Number(Boolean(a.data.featured));
+  if (featuredDifference) return featuredDifference;
+  return new Date(b.data.published).valueOf() - new Date(a.data.published).valueOf();
+});
 
-const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
+type Article = (typeof articles)[number];
+const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
+const url = (path: string) => `${base}/${path.replace(/^\/+/, '')}`;
+const asset = (path: string) => /^(https?:)?\/\//.test(path) || path.startsWith('data:') ? path : url(path);
+const data = (item: Article) => item.data as Record<string, any>;
+// Keep the original artwork visible even if article metadata omits a cover field.
+// Other articles continue to use their existing cover/image/heroImage values.
+const opinionsCoverImages: Record<string, string> = {
+  'who-stole-their-childhoods': '/images/articles/children-of-maoists.webp',
+  'whose-liberation-after-all': '/images/articles/whose-liberation.webp',
+};
+const imageFor = (item: Article) => {
+  const image = opinionsCoverImages[item.id] || data(item).cover || data(item).image || data(item).heroImage || '';
+  return typeof image === 'string' ? (image ? asset(image) : '') : image?.src || '';
+};
+const descriptionFor = (item: Article) => String(data(item).dek || data(item).description || data(item).excerpt || '');
+const categoryFor = (item: Article) => String(data(item).section || 'Opinions');
+const dateFor = (item: Article) => new Date(data(item).published).toLocaleDateString('en-IN', {
+  day: 'numeric', month: 'short', year: 'numeric'
+});
+const categories = [...new Set(articles.map(categoryFor))].sort((a, b) => {
+  if (a === 'Opinions') return -1;
+  if (b === 'Opinions') return 1;
+  return a.localeCompare(b);
+});
 
-const articleUrl = (id: string) => `${BASE}/articles/${id}/`;
+// The quoted testimony comes from the existing article's own Markdown body.
+// No changes to the article text, frontmatter or content schema are required.
+const quoteFor = (item: Article) => {
+  // Quote cards read the existing Markdown; Sameela's card shows a short excerpt.
+  const id = item.id;
+  if (id !== 'who-stole-their-childhoods' && id !== 'whose-liberation-after-all') return null;
+
+  const body = String((item as any).body || '');
+  const quotedLine = body.split(/\r?\n/).find(line => /^\s*>\s*[“"‘']/.test(line));
+  if (quotedLine) {
+    const raw = quotedLine.replace(/^\s*>\s*/, '').trim();
+    const separator = raw.lastIndexOf(' — ');
+    if (separator > -1) {
+      const words = raw.slice(0, separator).trim();
+      const credit = raw.slice(separator + 3)
+        .replace(/,?\s*as quoted in (?:the )?(?:supplied )?article\.?$/i, '')
+        .trim();
+
+      if (id === 'whose-liberation-after-all') {
+        const excerpt = words.match(/I wanted to keep the child, but that was not my decision to make/i);
+        if (excerpt) return { words: '“' + excerpt[0] + '…”', credit: credit || 'Sameela, Narayanpur' };
+      }
+      return { words, credit };
+    }
+  }
+
+  // Fallbacks are taken from the previously supplied article text.
+  if (id === 'whose-liberation-after-all') {
+    return {
+      words: '“I wanted to keep the child, but that was not my decision to make…”',
+      credit: 'Sameela, Narayanpur'
+    };
+  }
+  return {
+    words: '“I was 12 when I heard my ma was killed in an encounter. I never saw her. And I never understood why she left.”',
+    credit: 'Badru'
+  };
+};
+// Only images directly traceable to the cited original reports are displayed.
+// If a source image cannot be verified, the card uses a text placeholder.
+const surrenderVoices = [
+  { name: 'Samir Mahto', rank: 'SZCM · West Bengal', date: '23 Oct 2026', title: 'Why Armed Struggle Cannot Change Society', description: 'After years in the forests of Jharkhand, Mahto surrendered with his wife Malati and publicly questioned the use of weapons to bring about social change.', medium: 'Press briefing', image: asset('/images/interviews/samir-mahto.webp'), credit: 'ETV Bharat', links: [{label:'Read Original',href:'https://www.etvbharat.com/en/bharat/maoist-leaders-from-jharkhand-surrender-at-lalbazar-with-large-quantities-of-firearms-and-ammunition-enn26102303069'}] },
+
+  { name: 'Anita Kisku', rank: 'Area Committee member · Jharkhand', date: '21 Jul 2026', title: 'An Appeal to Leave Violence Behind', description: 'Following her surrender under Jharkhand’s rehabilitation policy, Kisku reportedly urged remaining Maoist cadres to renounce violence and return to mainstream life.', medium: 'Video statement', image: asset('/images/interviews/anita-kisku.webp'), credit: 'Facebook / Original video', links: [{label:'Watch Original',href:'https://www.facebook.com/reel/1608027324018748'}] },
+  { name: 'Nine Former Women Cadres', rank: 'Rekha Munda, Basumati Jerai and seven others', date: '23 May 2026', title: 'Women Cadres Recount Life Inside the Movement', description: 'A group interview describes the women’s experiences in the forests, the circumstances that led them into the movement and their reasons for leaving.', medium: 'Group interview', image: asset('/images/interviews/women-cadres.jpg'), credit: 'ETV Bharat', links: [{label:'Read Original',href:'https://www.etvbharat.com/en/offbeat/women-naxalites-who-surrendered-before-the-police-in-jharkhand-recollect-their-life-in-the-jungles-enn26052302446'}] },
+  { name: 'Sunita Murmu', rank: 'Former cadre · Jharkhand', date: '28 Apr 2025', title: 'A Journey Out of Coercion', description: 'Murmu told reporters that she had been taken away from home under a false pretext and later attempted to escape after realising she had been misled.', medium: 'Media statement', image: asset('/images/interviews/sunita-murmu.webp'), credit: 'Ommcom News', links: [{label:'Read Original',href:'https://ommcomnews.com/india-news/absconding-woman-maoist-in-jharkhand-surrenders-two-more-ultras-arrested/'}] },
+  { name: 'Rampado Lohra', rank: 'Former cadre · Jharkhand', date: '28 Feb 2021', title: 'From Maoist Uniforms to a New Livelihood', description: 'Lohra described rebuilding his life through rehabilitation and moving from stitching Maoist uniforms to making uniforms for police personnel.', medium: 'Feature interview', image: 'https://cf-images.assettype.com/TNIE%2Fimport%2F2021%2F2%2F28%2Foriginal%2FGIVING_NAI_DISHA.jpg?auto=format%2Ccompress&fit=max&w=960', credit: 'The New Indian Express', links: [{label:'Read Original',href:'https://www.newindianexpress.com/good-news/2021/Feb/28/giving-naidisha-to-maoists-in-jharkhand-who-shun-violence-2269906.html'}] },
+  { name: 'Kundan Pahan', rank: 'Former JRC member · Jharkhand', date: '15 May 2017', title: 'Two Decades Lost to Armed Struggle', description: 'At surrender, Pahan reportedly said he had wasted 20 years, criticised the movement’s direction and encouraged cadres to work with the government.', medium: 'Media interaction', image: asset('/images/interviews/kundan-pahan.jpg'), credit: 'TelegraphIndia', links: [{label:'Read Telegraph',href:'https://www.telegraphindia.com/india/outrage-over-rebel-surrender/cid/1500044'}] },
+];
+
 ---
-
-<BaseLayout
-  title="Articles — The Naxal Archive"
-  description="News Desk reporting, analysis and opinion from The Naxal Archive."
->
+<BaseLayout>
   <Header />
+  <main class="na-library" id="main-content">
+    <div class="na-library-shell">
+      <nav class="na-library-breadcrumb" aria-label="Breadcrumb">
+        <a href={url('')}>Home</a><span aria-hidden="true">/</span><span aria-current="page">Opinions</span>
+      </nav>
 
-  <main class="section shell">
-    <div class="section-head">
-      <div>
-        <span class="eyebrow">Articles</span>
-        <h1 class="listing-title">News Desk & Opinions</h1>
-      </div>
+      <header class="na-library-intro">
+        <span class="na-kicker">THE NAXAL ARCHIVE / EDITORIAL</span>
+        <h1>Perspectives <em>&amp; Voices.</em></h1>
+        <p>Analysis, opinions and interviews exploring the history, ideas and human experiences behind Left-Wing Extremism.</p>
+      </header>
 
-      <p>
-        Reporting and analysis published alongside the archive's structured
-        datasets and source trails.
-      </p>
-    </div>
+      <ArchiveVideoCollection mode="interviews" />
 
-    <div class="article-index-grid">
-      
-    {articles.map((article) => (
-  <a
-    class="article-index-card"
-    href={articleUrl(article.id)}
-  >
-    {article.data.cover && (
-      <div class="article-index-image">
-        <img
-          src={article.data.cover}
-          alt={article.data.title}
-          loading="lazy"
-        />
-      </div>
-    )}
+      <section class="na-voices-section" aria-labelledby="na-voices-title">
+        <div class="na-voices-heading">
+          <div>
+            <span class="na-kicker">FIRST-HAND ACCOUNTS / PUBLIC STATEMENTS</span>
+            <h2 id="na-voices-title">Voices from Inside the Movement</h2>
+            <p>Public statements and reported interviews with former CPI (Maoist) cadres about surrender, disillusionment, rehabilitation and life after armed struggle.</p>
+          </div>
+          <span class="na-voices-count">06 ACCOUNTS</span>
+        </div>
+        <div class="na-voices-grid">
+          {surrenderVoices.map(voice => (
+            <article class="na-voice-card">
+              <div class="na-voice-cover">
+                <span class="na-voice-image-fallback" aria-hidden="true">THE NAXAL ARCHIVE<br />PUBLIC TESTIMONY</span>
+                {voice.image && <img src={voice.image} alt={`Source photograph accompanying ${voice.name}'s report`} loading="lazy" decoding="async" onerror="this.style.display='none'" />}
+              </div>
+              <div class="na-voice-content">
+                <div class="na-voice-meta"><span>{voice.medium}</span><span>·</span><time>{voice.date}</time></div>
+                <h3>{voice.title}</h3>
+                <p class="na-voice-person">{voice.name} <span>— {voice.rank}</span></p>
+                <p class="na-voice-description">{voice.description}</p>
+                <div class="na-voice-footer">
+                  <span class="na-voice-credit">Courtesy: {voice.credit}</span>
+                  <div class="na-voice-links">
+                  {voice.links.map(link => <a href={link.href} target="_blank" rel="noopener noreferrer">{link.label} <span aria-hidden="true">↗</span></a>)}
+                  </div>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
 
-    <div class="article-index-content">
-      <span>
-        {article.data.section} · {article.data.type}
-      </span>
+      </section>
 
-      <h2>{article.data.title}</h2>
 
-      {article.data.dek && (
-        <p>{article.data.dek}</p>
-      )}
+      <section id="articles" class="na-library-collection" aria-label="Browse opinions and editorial articles">
+        <div class="na-library-toolbar">
+          <h2 class="na-articles-heading">Articles &amp; Analysis</h2>
+          <div class="na-library-filter" data-na-article-filters aria-label="Filter articles by category">
+            <button type="button" data-na-category="all" class="is-selected" aria-pressed="true">All</button>
+            {categories.map(category => (
+              <button type="button" data-na-category={category} aria-pressed="false">{category}</button>
+            ))}
+          </div>
+        </div>
 
-      <small>
-        {article.data.readTime ?? 'Read article'} →
-      </small>
-    </div>
-  </a>
-))}
+        {articles.length > 0 ? (
+          <div class="na-library-grid">
+            {articles.map(item => {
+              const quote = quoteFor(item);
+              return (
+                <article class="na-article-tile" data-na-tile data-na-section={categoryFor(item)}>
+                  <a class="na-tile-image" href={url(`articles/${item.id}/`)} aria-label={`Read ${data(item).title}`}>
+                    {imageFor(item) ? (
+                      <img src={imageFor(item)} alt={`Cover image for ${data(item).title}`} loading="lazy" decoding="async" />
+                    ) : (
+                      <span class="na-placeholder">THE NAXAL ARCHIVE</span>
+                    )}
+                  </a>
+                  <div class="na-tile-text">
+                    <div class="na-tile-meta">
+                      <span>{categoryFor(item)}</span><span aria-hidden="true">·</span><time>{dateFor(item)}</time>
+                    </div>
+                    <h2><a href={url(`articles/${item.id}/`)}>{data(item).title}</a></h2>
+                    {quote ? (
+                      <blockquote class="na-tile-quote">
+                        <p>{quote.words}</p>
+                        <cite>— {quote.credit}</cite>
+                      </blockquote>
+                    ) : (
+                      <p class="na-tile-description">{descriptionFor(item)}</p>
+                    )}
+                    <a class="na-tile-link" href={url(`articles/${item.id}/`)}>
+                      Read article <span aria-hidden="true">↗</span>
+                    </a>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          <p class="na-library-empty">Articles and perspectives will appear here as they are published.</p>
+        )}
+        <p class="na-library-empty" data-na-no-match hidden>No articles in this category yet. Select All to see the full collection.</p>
+      </section>
     </div>
   </main>
-
   <Footer />
 </BaseLayout>
+
+<script>
+  document.querySelectorAll<HTMLImageElement>('[data-voice-image]').forEach(img => {
+    img.addEventListener('error', () => { img.hidden = true; });
+    if (img.complete && img.naturalWidth === 0) img.hidden = true;
+  });
+  const toolbar = document.querySelector<HTMLElement>('[data-na-article-filters]');
+  if (toolbar) {
+    const buttons = Array.from(toolbar.querySelectorAll<HTMLButtonElement>('[data-na-category]'));
+    const tiles = Array.from(document.querySelectorAll<HTMLElement>('[data-na-tile]'));
+    const empty = document.querySelector<HTMLElement>('[data-na-no-match]');
+    buttons.forEach(button => button.addEventListener('click', () => {
+      const value = button.dataset.naCategory || 'all';
+      buttons.forEach(other => {
+        const selected = other === button;
+        other.classList.toggle('is-selected', selected);
+        other.setAttribute('aria-pressed', String(selected));
+      });
+      let visible = 0;
+      tiles.forEach(tile => {
+        const match = value === 'all' || tile.dataset.naSection === value;
+        tile.hidden = !match;
+        if (match) visible++;
+      });
+      if (empty) empty.hidden = visible !== 0 || tiles.length === 0;
+    }));
+  }
+</script>
+
+<style>
+  .na-library{background:#f3efe6;color:#1c3028;min-height:80vh;padding:18px 0 68px;}
+  .na-library *{box-sizing:border-box;}
+  .na-library-shell{width:min(1180px,calc(100% - 48px));margin:0 auto;}
+  .na-library-breadcrumb{display:flex;gap:12px;align-items:center;font:650 11px/1.4 system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#849087;}
+  .na-library-breadcrumb a{color:#48665a;text-decoration:none;}
+  .na-library-breadcrumb a:hover{color:#a95a3d;}
+  .na-kicker{font:800 10px/1.5 system-ui,sans-serif;letter-spacing:.16em;color:#ac5a3c;}
+  .na-library-intro{padding:43px 0 31px;max-width:1000px;}
+  .na-library-intro h1{font:500 clamp(42px,5vw,66px)/1.06 Georgia,'Times New Roman',serif;letter-spacing:-.045em;margin:11px 0 15px;text-wrap:balance;}
+  .na-library-intro h1 em{color:#a65b41;font-weight:400;}
+  .na-library-intro p{color:#59685f;font:17px/1.6 Georgia,serif;max-width:760px;margin:0;}
+  .na-library-toolbar{border-top:1px solid #d4cbbf;border-bottom:1px solid #d4cbbf;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:13px 0;margin-bottom:20px;}
+  .na-toolbar-label{font:800 10px/1.4 system-ui,sans-serif;letter-spacing:.13em;color:#a65b41;}
+  .na-library-filter{display:flex;align-items:center;flex-wrap:wrap;gap:7px;}
+  .na-library-filter button{border:1px solid #cbc8bd;border-radius:99px;background:transparent;color:#405b4f;padding:8px 14px;font:700 11px/1.2 system-ui,sans-serif;cursor:pointer;transition:background .2s,color .2s,border-color .2s;}
+  .na-library-filter button.is-selected,.na-library-filter button:hover{background:#204437;border-color:#204437;color:#fff;}
+  .na-library-filter button:focus-visible{outline:3px solid #ba785e;outline-offset:3px;}
+  .na-library-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch;}
+  .na-article-tile{min-width:0;display:flex;flex-direction:column;overflow:hidden;background:#fffcf6;border:1px solid #ddd4c7;box-shadow:0 5px 15px rgba(28,41,31,.025);transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;}
+  .na-article-tile[hidden]{display:none!important;}
+  .na-article-tile:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgba(28,41,31,.095);border-color:#c7ae99;}
+  .na-tile-image{display:block;aspect-ratio:16/10;overflow:hidden;background:#25483c;position:relative;}
+  .na-tile-image img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s ease;}
+  .na-tile-image:hover img{transform:scale(1.04);}
+  .na-placeholder{display:grid;place-items:center;height:100%;color:#f5ede0;font:800 11px system-ui,sans-serif;letter-spacing:.12em;}
+  .na-tile-text{padding:22px 23px 20px;display:flex;flex:1;flex-direction:column;min-width:0;}
+  .na-tile-meta{display:flex;flex-wrap:wrap;gap:9px;align-items:center;color:#a85b40;font:800 10px/1.5 system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;}
+  .na-tile-meta time{color:#7d8177;font-weight:600;letter-spacing:.02em;text-transform:none;}
+  .na-tile-text h2{font:500 clamp(23px,2.05vw,28px)/1.18 Georgia,serif;letter-spacing:-.025em;margin:13px 0 13px;overflow-wrap:break-word;}
+  .na-tile-text h2 a{color:#1b3128;text-decoration:none;}
+  .na-tile-text h2 a:hover{color:#a85b40;}
+  .na-tile-description{font:15px/1.65 Georgia,serif;color:#606d62;margin:0 0 22px;}
+  .na-tile-quote{margin:0 0 22px;padding:0 0 0 14px;border-left:3px solid #b66a4a;color:#526458;}
+  .na-tile-quote p{font:italic 15px/1.55 Georgia,serif;margin:0 0 8px;}
+  .na-tile-quote cite{display:block;font:600 10px/1.5 system-ui,sans-serif;color:#a05a42;font-style:normal;}
+  .na-tile-link{margin-top:auto;padding-top:14px;border-top:1px solid #e2dcd1;display:flex;align-items:center;justify-content:space-between;color:#245044;font:800 12px/1.3 system-ui,sans-serif;text-decoration:none;}
+  .na-tile-link span{font-size:16px;color:#a75a40;}
+  .na-tile-link:hover{color:#a85b40;}
+  .na-library-empty{padding:24px 18px;color:#5e6e62;background:#fffcf6;border:1px solid #ddd4c7;font:15px/1.6 Georgia,serif;}
+  .na-library-empty[hidden]{display:none!important;}
+  @media(max-width:960px){.na-library-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.na-library-intro{padding-top:38px;}}
+  @media(max-width:640px){.na-library{padding:16px 0 48px;}.na-library-shell{width:calc(100% - 32px);}.na-library-intro{padding:29px 0 25px;}.na-library-intro h1{font-size:clamp(39px,9vw,52px);}.na-library-intro p{font-size:16px;}.na-library-toolbar{align-items:flex-start;flex-direction:column;gap:12px;}.na-library-grid{grid-template-columns:1fr;gap:16px;}.na-tile-text{padding:20px;}.na-tile-text h2{font-size:25px;}}
+  @media(prefers-reduced-motion:reduce){.na-article-tile,.na-tile-image img,.na-library-filter button{transition:none;}}
+
+  /* OPINIONS INTERVIEWS FIRST: LOCAL LAYOUT */
+  .na-articles-heading{margin:0;color:#1c3028;font:500 clamp(27px,2.7vw,36px)/1.15 Georgia,serif;letter-spacing:-.035em;}
+  .na-library-collection{scroll-margin-top:24px;}
+  :global(.na-library .na-library-shell .av-interviews){background:transparent;border-top:0;padding:0 0 38px;scroll-margin-top:24px;}
+  :global(.na-library .na-library-shell .av-interviews .av-shell){width:100%;max-width:none;margin:0;}
+  :global(.na-library .na-library-shell .av-interviews .av-grid){grid-template-columns:repeat(3,minmax(0,1fr));}
+  :global(.na-library .na-library-shell .av-interviews .av-section-head){margin-bottom:22px;}
+  @media(max-width:960px){:global(.na-library .na-library-shell .av-interviews .av-grid){grid-template-columns:repeat(2,minmax(0,1fr));}}
+  @media(max-width:700px){:global(.na-library .na-library-shell .av-interviews .av-grid){grid-template-columns:1fr;}:global(.na-library .na-library-shell .av-interviews){padding-bottom:26px;}}
+
+  /* Former-cadre public testimony: matching the existing editorial cards */
+  .na-voices-section{padding:12px 0 48px;scroll-margin-top:24px;}
+  .na-voices-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;border-top:1px solid #d4cbbf;padding:27px 0 23px;}
+  .na-voices-heading h2{font:500 clamp(29px,3vw,39px)/1.13 Georgia,serif;letter-spacing:-.035em;margin:8px 0 10px;color:#1c3028;}
+  .na-voices-heading p{max-width:790px;color:#59685f;font:15px/1.6 Georgia,serif;margin:0;}
+  .na-voices-count{white-space:nowrap;color:#a65b41;font:800 11px system-ui,sans-serif;letter-spacing:.12em;}
+  .na-voices-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;}
+  .na-voice-card{display:flex;flex-direction:column;min-width:0;background:#fffcf6;border:1px solid #ddd4c7;overflow:hidden;transition:transform .2s,box-shadow .2s;}
+  .na-voice-card:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgba(28,41,31,.09);}
+  .na-voice-footer{margin-top:auto;padding-top:14px;border-top:1px solid #ded8cf;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+  .na-voice-credit{font:11px/1.5 Georgia,serif;color:#58645b;}
+  .na-voice-footer .na-voice-links{margin:0;padding:0;border:0;}
+  .na-voice-cover{aspect-ratio:16/10;position:relative;overflow:hidden;background:linear-gradient(135deg,#244639,#496457);}
+  .na-voice-image-fallback{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:6px;color:#e9e1d4;font:800 12px/1.9 system-ui,sans-serif;letter-spacing:.15em;}
+  .na-voice-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+  .na-voice-cover img[hidden]{display:none;}
+  .na-voice-content{padding:21px 22px 19px;display:flex;flex:1;flex-direction:column;}
+  .na-voice-meta{display:flex;flex-wrap:wrap;gap:8px;color:#a65b41;font:800 10px/1.5 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;}
+  .na-voice-meta time{color:#7d8177;}
+  .na-voice-content h3{font:500 25px/1.2 Georgia,serif;letter-spacing:-.025em;margin:12px 0;color:#1b3128;}
+  .na-voice-person{font:700 12px/1.5 system-ui,sans-serif;color:#315445;margin:0 0 12px;}
+  .na-voice-person span{font-weight:500;color:#67746a;}
+  .na-voice-description{font:15px/1.65 Georgia,serif;color:#606d62;margin:0 0 21px;}
+  .na-voice-links{margin-top:auto;border-top:1px solid #e2dcd1;padding-top:13px;display:flex;flex-wrap:wrap;gap:12px;}
+  .na-voice-links a{color:#245044;text-decoration:none;font:800 12px/1.4 system-ui,sans-serif;}
+  .na-voice-links a:hover{color:#a85b40;}
+  .na-voices-note{font:12px/1.6 system-ui,sans-serif;color:#748075;margin:14px 0 0;}
+  @media(max-width:960px){.na-voices-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+  @media(max-width:640px){.na-voices-grid{grid-template-columns:1fr;gap:16px;}.na-voices-heading{align-items:flex-start;flex-direction:column;gap:10px;}.na-voice-content h3{font-size:24px;}}
+  @media(prefers-reduced-motion:reduce){.na-voice-card{transition:none;}}
+</style>

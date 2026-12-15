@@ -2,6 +2,7 @@
 import { archiveVideos, youtubeThumbnail, youtubeWatchUrl } from '../data/archiveVideos';
 import { victimsArticles } from '../data/victimsArticles';
 import { articleImage } from '../utils/articleImages';
+import { iedArticles, iedVideos } from '../data/victimsIedIncidents';
 
 // Deliberately reuses the existing video records, without changing their data.
 const akashRaoFirst = (video: (typeof archiveVideos)[number]) =>
@@ -10,12 +11,12 @@ const akashRaoFirst = (video: (typeof archiveVideos)[number]) =>
 const videos = archiveVideos
   .filter((entry) => entry.kind === 'victim')
   .sort((a, b) => Number(akashRaoFirst(b)) - Number(akashRaoFirst(a)));
-const articles = await Promise.all(victimsArticles.map(async (article) => ({
+const articles = await Promise.all([...victimsArticles, ...iedArticles].map(async (article) => ({
   ...article,
   image: article.image || (await articleImage(article.url)),
 })));
 const imageSrc = (path: string) => /^https?:\/\//.test(path) ? path : `${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`;
-const total = videos.length + articles.length;
+const total = videos.length + iedVideos.length + articles.length;
 ---
 <section class="vm-section" id="media-coverage" aria-labelledby="vm-title" data-vm-gallery>
   <div class="vm-shell">
@@ -53,6 +54,23 @@ const total = videos.length + articles.length;
                 <span class="vm-courtesy">Courtesy: {video.publisher}</span>
               )}
               <a href={youtubeWatchUrl(video)} target="_blank" rel="noopener noreferrer">Watch Original ↗</a>
+            </div>
+          </div>
+        </article>
+      ))}
+      {iedVideos.map((video) => (
+        <article class="vm-card" data-vm-type="video">
+          <a class="vm-media" href={`https://www.youtube.com/watch?v=${video.youtubeId}`} target="_blank" rel="noopener noreferrer" aria-label={`Watch ${video.title} on YouTube (new tab)`}>
+            <span class="vm-fallback" aria-hidden="true">VIDEO REPORT</span>
+            <img src={`https://i.ytimg.com/vi/${video.youtubeId}/hqdefault.jpg`} alt={`Thumbnail for ${video.title}`} loading="lazy" decoding="async" data-vm-image />
+            <span class="vm-play" aria-hidden="true">▶</span>
+          </a>
+          <div class="vm-body">
+            {('location' in video && video.location) && <p class="vm-meta">{video.location}</p>}
+            <h3>{video.title}</h3>
+            <p class="vm-description">{video.description}</p>
+            <div class="vm-footer">
+              <a href={`https://www.youtube.com/watch?v=${video.youtubeId}`} target="_blank" rel="noopener noreferrer">Watch Original ↗</a>
             </div>
           </div>
         </article>

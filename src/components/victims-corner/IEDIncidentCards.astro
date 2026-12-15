@@ -1,0 +1,256 @@
+---
+// Civilian IED incidents for the Victims' Corner, shown as media cards:
+// ▶ thumbnail · headline · description · Courtesy · Watch/Read Original ↗
+// Usage: <IEDIncidentCards />   (add showUnverified to include unverified entries)
+import { incidents, profiles, type Source } from "../../data/victims-corner/iedIncidents";
+import { firstImage } from "../../lib/victims-corner/ogImage";
+
+interface Props {
+  showUnverified?: boolean;
+}
+const { showUnverified = false } = Astro.props;
+
+const ytId = (url: string) => {
+  const m = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})/);
+  return m ? m[1] : null;
+};
+
+const fmt = (iso: string) =>
+  new Date(iso + "T00:00:00").toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+
+type Card = {
+  id: string;
+  title: string;
+  description: string;
+  note?: string;
+  meta?: string;
+  video?: string;
+  thumb?: string;
+  primary: Source;
+  courtesy: string;
+  more: Source[];
+};
+
+const toCard = async (
+  id: string,
+  title: string,
+  description: string,
+  sources: Source[],
+  meta?: string,
+  note?: string,
+  image?: string
+): Promise<Card> => {
+  const video = sources.find((s) => ytId(s.url));
+  const articles = sources.filter((s) => !ytId(s.url));
+  const primary = video ?? articles[0];
+  const id11 = video ? ytId(video.url) : null;
+  const thumb =
+    image ??
+    (id11 ? `https://i.ytimg.com/vi/${id11}/hqdefault.jpg` : null) ??
+    (await firstImage(articles.map((s) => s.url))) ??
+    undefined;
+  return {
+    id,
+    title,
+    description,
+    note,
+    meta,
+    video: video?.url,
+    thumb,
+    primary,
+    courtesy: articles.length ? articles.map((s) => s.label).join(" · ") : "Video report",
+    more: sources.filter((s) => s !== primary),
+  };
+};
+
+const cards: Card[] = await Promise.all(incidents
+  .filter((i) => showUnverified || i.verified)
+  .sort((a, b) => b.date.localeCompare(a.date)) // newest first
+  .map((i) =>
+    toCard(
+      i.id,
+      i.title,
+      `On ${fmt(i.date)}, ${
+        /^near /i.test(i.location) ? "n" + i.location.slice(1) : "at " + i.location
+      } (${i.district}): ${i.summary}`,
+      i.sources,
+      `${fmt(i.date)} · ${i.district}`,
+      i.notes,
+      i.image
+    )
+  ));
+
+const stories: Card[] = await Promise.all(profiles.map((p) =>
+  toCard(`story-${p.name.toLowerCase().replace(/\s+/g, "-")}`, p.title, p.summary, p.sources, p.district, undefined, p.image)
+));
+---
+
+<section class="ied" aria-labelledby="ied-title">
+  <h2 id="ied-title">Civilian IED incidents in Chhattisgarh</h2>
+
+  <div class="ied-grid">
+    {cards.map((c) => (
+      <article class="ied-card" id={c.id}>
+        <a
+          class:list={["ied-thumb", { video: c.video }]}
+          href={c.primary.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${c.video ? "Watch" : "Read"}: ${c.title}`}
+        >
+          <span class="ied-ph">
+            <span class="ph-tag">{c.video ? "Video" : "News report"}</span>
+            <span class="ph-meta">{c.meta}</span>
+          </span>
+          {c.thumb && (
+            <img
+              src={c.thumb}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              referrerpolicy="no-referrer"
+              width="640"
+              height="360"
+              onerror="this.remove()"
+            />
+          )}
+          {c.video && <span class="ied-play" aria-hidden="true">▶</span>}
+        </a>
+        <div class="ied-text">
+          <h3>{c.title}</h3>
+          <p>{c.description}</p>
+          {c.note && <p class="ied-note">{c.note}</p>}
+          <p class="ied-courtesy">Courtesy: {c.courtesy}</p>
+          <p class="ied-links">
+            <a href={c.primary.url} target="_blank" rel="noopener noreferrer">
+              {c.video ? "Watch Original" : "Read Original"} ↗
+            </a>
+            {c.more.map((s) => (
+              <a class="more" href={s.url} target="_blank" rel="noopener noreferrer">{s.label} ↗</a>
+            ))}
+          </p>
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <h2 class="ied-sub">Survivors' stories</h2>
+  <div class="ied-grid">
+    {stories.map((c) => (
+      <article class="ied-card" id={c.id}>
+        <a
+          class:list={["ied-thumb", { video: c.video }]}
+          href={c.primary.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${c.video ? "Watch" : "Read"}: ${c.title}`}
+        >
+          <span class="ied-ph">
+            <span class="ph-tag">{c.video ? "Video" : "News report"}</span>
+            <span class="ph-meta">{c.meta}</span>
+          </span>
+          {c.thumb && (
+            <img
+              src={c.thumb}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              referrerpolicy="no-referrer"
+              width="640"
+              height="360"
+              onerror="this.remove()"
+            />
+          )}
+          {c.video && <span class="ied-play" aria-hidden="true">▶</span>}
+        </a>
+        <div class="ied-text">
+          <h3>{c.title}</h3>
+          <p>{c.description}</p>
+          <p class="ied-courtesy">Courtesy: {c.courtesy}</p>
+          <p class="ied-links">
+            <a href={c.primary.url} target="_blank" rel="noopener noreferrer">
+              {c.video ? "Watch Original" : "Read Original"} ↗
+            </a>
+            {c.more.map((s) => (
+              <a class="more" href={s.url} target="_blank" rel="noopener noreferrer">{s.label} ↗</a>
+            ))}
+          </p>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
+
+<style>
+  .ied {
+    --ink: #20372e;
+    --muted: #575d54;
+    --line: #ded5c8;
+    --paper: #fffdf9;
+    --accent: #a45538;
+    color: var(--ink);
+    width: min(1180px, calc(100% - 40px));
+    margin-inline: auto;
+    padding: 40px 0 56px;
+    font-family: Georgia, "Times New Roman", serif;
+    line-height: 1.6;
+  }
+  .ied h2 {
+    font: 700 clamp(26px, 3vw, 36px)/1.15 Georgia, serif;
+    letter-spacing: -0.02em;
+    margin: 0 0 22px;
+  }
+  .ied .ied-sub { margin-top: 48px; }
+  @media (max-width: 600px) { .ied { width: calc(100% - 32px); } }
+  .ied-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+
+  .ied-card {
+    display: flex; flex-direction: column;
+    border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+    background: var(--paper);
+    scroll-margin-top: 5rem;
+  }
+  .ied-card:target { outline: 2px solid var(--accent); }
+
+  .ied-thumb {
+    position: relative; display: block; aspect-ratio: 16 / 9;
+    background: #2a2622; overflow: hidden; text-decoration: none;
+  }
+  .ied-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.3s; }
+  .ied-thumb:hover img { transform: scale(1.03); }
+  .ied-play {
+    position: absolute; inset: 0; margin: auto;
+    width: 3.5rem; height: 3.5rem; border-radius: 50%;
+    display: grid; place-items: center; padding-left: 0.2rem;
+    background: rgba(0, 0, 0, 0.65); color: #fff; font-size: 1.3rem;
+    transition: background 0.2s;
+  }
+  .ied-thumb:hover .ied-play { background: var(--accent); }
+  .ied-ph {
+    position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 1rem; color: #f3efe7;
+    background:
+      linear-gradient(180deg, transparent 30%, rgba(0, 0, 0, 0.55)),
+      repeating-linear-gradient(135deg, #3a332d 0 12px, #342e28 12px 24px);
+  }
+  .ph-tag {
+    align-self: flex-start; font-family: system-ui, sans-serif; font-weight: 700; font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase;
+    border: 1px solid rgba(243, 239, 231, 0.5); padding: 0.1rem 0.45rem; border-radius: 3px;
+    margin-bottom: 0.4rem;
+  }
+  .ph-meta { font-weight: 600; }
+
+  .ied-text { padding: 1rem 1.1rem 1.15rem; display: flex; flex-direction: column; flex: 1; }
+  .ied-text h3 { font: 700 1.12rem/1.3 Georgia, serif; margin: 0 0 0.5rem; }
+  .ied-text p { margin: 0 0 0.6rem; font-size: 0.92rem; }
+  .ied-note { color: var(--muted); font-style: italic; font-size: 0.85rem !important; }
+  .ied-courtesy { color: var(--muted); font-size: 0.82rem !important; margin-top: auto !important; }
+  .ied-links { display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; margin: 0 !important; }
+  .ied-links a { color: var(--accent); font: 700 0.85rem/1.4 system-ui, sans-serif; text-decoration: none; }
+  .ied-links a:hover { text-decoration: underline; }
+  .ied-links a.more { color: var(--muted); font-weight: 400; font-size: 0.78rem; }
+</style>

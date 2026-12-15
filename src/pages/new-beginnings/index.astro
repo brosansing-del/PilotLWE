@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import { articleImage } from '../../utils/articleImages';
@@ -120,6 +122,52 @@ const resolvedClippingStories = Object.fromEntries(
   ]))
 ) as Record<keyof typeof clippingStories, Array<{publisher:string; clippingPublisher?:string; title:string; url:string; summary:string; date:string; related:boolean; image?:string}>>;
 
+
+// Featured coverage appears first while retaining the existing article-card design.
+const featuredReports = [
+  {
+    publisher: 'Times of India',
+    region: 'Jharkhand',
+    title: 'Freedom from Fear: Tricolour Rises in Former Maoist Bastion',
+    url: 'https://timesofindia.indiatimes.com/city/ranchi/freedom-from-fear-tricolour-rises-in-former-maoist-bastion/articleshow/133276216.cms',
+    summary: 'Residents and security personnel celebrated Independence Day in a former Maoist-affected area, reflecting changing conditions for civic participation.'
+  },
+  {
+    publisher: 'Navarashtra',
+    region: 'Maharashtra',
+    title: 'Gadchiroli: Review of Roads, Bridges and Development Works',
+    url: 'https://www.navarashtra.com/amp/story/maharashtra/minister-shivendra-raje-bhosale-visit-gadchiroli-to-development-work-cm-fadnavis-1319753.html',
+    summary: 'Maharashtra minister Shivendrasinh Raje Bhosale reviewed roads, bridges and infrastructure projects in Gadchiroli.'
+  },
+  {
+    publisher: 'ABP Telugu',
+    region: 'Telangana',
+    title: 'Bhadradri Kothagudem: From Maoist Influence to Development',
+    url: 'https://telugu.abplive.com/telangana/warangal/bhadradri-kothagudem-maoist-shadow-to-development-path-details-revealed-in-naxal-mukt-bharat-263652',
+    summary: 'The report covers Maoist surrenders, rehabilitation, road connectivity and public services in Bhadradri Kothagudem.'
+  },
+  {
+    publisher: 'Times of India',
+    region: 'Odisha',
+    title: 'Naxal-Free Odisha Districts See Rapid Development: CM',
+    url: 'https://timesofindia.indiatimes.com/city/bhubaneswar/naxal-free-odisha-districts-see-rapid-development-cm/articleshow/135233022.cms',
+    summary: 'The Odisha government highlighted infrastructure, healthcare, education and basic services in formerly Maoist-affected districts.'
+  },
+];
+// Use photographs returned by the original publisher's page only.
+// A failed image lookup must not prevent the rest of the page from building.
+const resolvedFeaturedReports = await Promise.all(
+  featuredReports.map(async (report) => {
+    let image: string | undefined;
+    try {
+      image = await articleImage(report.url) || undefined;
+    } catch (error) {
+      console.warn(`No publisher image available for ${report.publisher}: ${report.url}`, error);
+    }
+    return { ...report, image };
+  })
+);
+
 // Resolve and cache article photographs once during the Astro build.
 // A missing publisher image simply produces a text-only card.
 const resolvedReports = Object.fromEntries(
@@ -142,6 +190,183 @@ const imageSrc = (path: string) => {
   return `${base}/${cleanPath}`;
 };
 
+// Programme details displayed as ordinary article cards under the two existing sections.
+// Figures are dated/source-attributed, not presented as live indicators.
+const governanceSchemes = [
+  {
+    title: 'Niyad Nellanar', launched: '15 Feb 2024',
+    area: 'Sukma, Bijapur, Narayanpur, Dantewada and Kanker; 327 villages around 54 new camps',
+    activity: 'Delivers 52 government schemes from 17 departments and 31 community facilities near new security camps. Coverage was initially 5 km and later extended to 10 km.',
+    achievements: ['54 camps and 327 villages identified', 'Roads/bridges by Jul 2025: 173 planned, 116 approved and 26 completed', '31 primary schools sanctioned; 13 functional', '107 of 185 Anganwadis and 16 of 20 sub-health centres functional', '43 of 119 mobile towers operational; 70,954 Aadhaar cards issued'],
+    sources: [{label:'The Week / PTI · 25 Jul 2025',url:'https://www.theweek.in/wire-updates/national/2025/07/25/bes21-cg-bastar-scheme.html'}],
+  },
+  {
+    title: 'Surrender and Rehabilitation Support', launched: '2025 policy',
+    area: 'Chhattisgarh (statewide provisions for surrendered cadres)',
+    activity: 'Cash assistance, monthly stipend, skills training and livelihood support for surrendered cadres. The central package is reimbursed under the Security Related Expenditure (SRE) scheme.',
+    achievements: ['Reported policy grants: ₹5 lakh for senior cadres or ₹2.5 lakh for others', 'Monthly support: ₹10,000 for 36 months; additional ₹50,000 surrender incentive', 'Initial planning provision: approximately 3,000 cadres and ₹20 crore'],
+    sources: [{label:'PIB / MHA · 5 Aug 2026',url:'https://pib.gov.in/PressReleasePage.aspx?PRID=2294794'}, {label:'PIB Backgrounder · 24 Nov 2026',url:'https://pib.gov.in/PressReleaseDetail.aspx?PRID=2340727&reg=3&lang=1'}],
+    note: 'Policy provisions and targets are not equivalent to funds already disbursed.'
+  },
+  {
+    title: 'Elvid Panchayat Yojana', launched: 'Apr 2025',
+    area: 'Badesatti gram panchayat, Sukma district (first reported example)',
+    activity: 'Provides for ₹1 crore in development works to panchayats that facilitate surrenders and pass a resolution declaring themselves Maoist-free.',
+    achievements: ['Badesatti was reported as the first Naxal-free gram panchayat', '11 cadres surrendered on 18 Apr 2025', 'The formal panchayat resolution was still pending when the report was published'],
+    sources: [{label:'Newsdrum / PTI · 19 Apr 2025',url:'https://www.newsdrum.in/national/badesatti-becomes-chhattisgarhs-first-naxal-free-gram-panchayat-after-introduction-of-elvid-scheme-8979150'}],
+  },
+  {
+    title: 'RCPLWEA Road Sanction', launched: 'Aug 2025 sanction',
+    area: 'Dantewada, Bijapur, Sukma, Narayanpur, Kanker, Bastar, Rajnandgaon, Balrampur, Kondagaon and Jashpur',
+    activity: 'Sanctions rural roads, bridges and cross-drainage structures to connect remote settlements to block and district headquarters.',
+    achievements: ['₹195 crore sanctioned', '₹190.61 crore for programme works and ₹4.39 crore for administration'],
+    sources: [{label:'The Week / PTI · 7 Aug 2025',url:'https://www.theweek.in/wire-updates/national/2025/08/07/bes27-cg-lwe-road-connectivity.html'}],
+    note: 'This is sanctioned funding, not expenditure or completed construction.'
+  },
+  {
+    title: 'Shaheed Veer Gunda Dhur Seva Dera', launched: '18 May 2026',
+    area: 'Bastar region; first centre at Netanar, Jagdalpur',
+    activity: 'Plans to transform selected security camps into public service centres for banking, identification documents, ration cards, healthcare, skill training and minor forest produce markets.',
+    achievements: ['First centre launched at Netanar', 'Plan announced to convert around 70 of approximately 200 camps over 18 months', 'NID Ahmedabad pilot reportedly covers five camps'],
+    sources: [{label:'PIB · 18 May 2026 (Hindi)',url:'https://pib.gov.in/PressReleasePage.aspx?PRID=2262369'}, {label:'PIB Backgrounder · 24 Nov 2026',url:'https://pib.gov.in/PressReleaseDetail.aspx?PRID=2340727&reg=3&lang=1'}],
+    note: 'The 70-camp figure is a stated target.'
+  },
+  {
+    title: 'Super Specialty Hospital, Jagdalpur', launched: 'Inaugurated 18 May 2026',
+    area: 'Government Medical College, Jagdalpur (Bastar district); serving the Bastar region',
+    activity: 'Advanced hospital care and access to CAPF field hospitals for local tribal communities.',
+    achievements: ['240-bed super-specialty hospital reported operational', '11 CAPF field hospitals opened to local residents'],
+    sources: [{label:'PIB Backgrounder · 24 Nov 2026',url:'https://pib.gov.in/PressReleaseDetail.aspx?PRID=2340727&reg=3&lang=1'}, {label:'PIB / MHA · 5 Aug 2026',url:'https://pib.gov.in/PressReleasePage.aspx?PRID=2294794'}],
+  },
+  {
+    title: 'Road Requirement Plan & RCPLWEA', launched: 'Ongoing; cumulative figures',
+    area: 'Chhattisgarh LWE-affected areas, including Bastar, Bijapur, Dantewada, Sukma, Narayanpur, Kanker and Kondagaon',
+    activity: 'Construction of roads and bridges in areas affected by Left-Wing Extremism.',
+    achievements: ['4,314 km of roads constructed in Chhattisgarh (cumulative)', 'More than 3,240 km across seven Bastar-region districts'],
+    sources: [{label:'PIB / MHA · 5 Aug 2026',url:'https://pib.gov.in/PressReleasePage.aspx?PRID=2294794'}, {label:'PIB Backgrounder · 24 Nov 2026',url:'https://pib.gov.in/PressReleaseDetail.aspx?PRID=2340727&reg=3&lang=1'}],
+    note: 'The statewide and seven-district totals overlap; do not add them.'
+  },
+  {
+    title: 'Border Roads Organisation Works', launched: 'Ongoing',
+    area: 'Earlier LWE-affected parts of Chhattisgarh',
+    activity: 'BRO road and bridge construction in difficult stretches where regular contracting was challenging.',
+    achievements: ['127.08 km of roads approved', 'Six bridges approved'],
+    sources: [{label:'PIB / MHA · 5 Aug 2026',url:'https://pib.gov.in/PressReleasePage.aspx?PRID=2294794'}],
+    note: 'Approved works, not necessarily completed.'
+  },
+  {
+    title: 'Mobile Connectivity Expansion', launched: 'Ongoing',
+    area: 'Earlier LWE-affected areas of Chhattisgarh; 889 towers in Bastar region',
+    activity: 'Installation and commissioning of mobile towers to improve connectivity in remote settlements.',
+    achievements: ['1,511 mobile towers in Chhattisgarh’s earlier LWE areas', '889 towers in the Bastar region', 'A separate cited statistic states connectivity in 44,728 of 46,592 villages (96%) in the most affected areas'],
+    sources: [{label:'PIB / MHA · 5 Aug 2026',url:'https://pib.gov.in/PressReleasePage.aspx?PRID=2294794'}, {label:'PIB Backgrounder · 24 Nov 2026',url:'https://pib.gov.in/PressReleaseDetail.aspx?PRID=2340727&reg=3&lang=1'}],
+    note: 'The 96% figure refers to the wider reported coverage set, not solely Bastar.'
+  },
+  {
+    title: 'Education and Skill Development', launched: 'Ongoing',
+    area: 'Tribal and LWE-affected areas across Chhattisgarh',
+    activity: 'Eklavya Model Residential Schools, Industrial Training Institutes, skill development centres and reopening of village schools.',
+    achievements: ['45 Eklavya Model Residential Schools functioning', 'Nine ITIs and 14 skill development centres', 'An additional claim of more than 50 reopened schools remains unconfirmed'],
+    sources: [{label:'PIB / MHA · 5 Aug 2026',url:'https://pib.gov.in/PressReleasePage.aspx?PRID=2294794'}, {label:'Indian Masterminds · 25 Aug 2025',url:'https://indianmasterminds.com/news/government/bastar-development-chhattisgarh-transformation-2025-139574/'}],
+  },
+  {
+    title: 'Financial Inclusion & Postal Access', launched: 'Ongoing',
+    area: 'Earlier LWE-affected areas of Chhattisgarh; including Bastar division',
+    activity: 'Expansion of post offices, banking branches and ATMs in underserved areas.',
+    achievements: ['1,508 post offices, 413 bank branches and 269 ATMs reported for Chhattisgarh', '294 post offices in Bastar division'],
+    sources: [{label:'PIB / MHA · 5 Aug 2026',url:'https://pib.gov.in/PressReleasePage.aspx?PRID=2294794'}, {label:'PIB Backgrounder · 24 Nov 2026',url:'https://pib.gov.in/PressReleaseDetail.aspx?PRID=2340727&reg=3&lang=1'}],
+  },
+  {
+    title: 'Special Central Assistance & Forest Rights', launched: 'Ongoing; assistance since FY 2017–18',
+    area: 'LWE-affected districts of Chhattisgarh',
+    activity: 'Support for critical public infrastructure gaps and distribution of forest-rights titles.',
+    achievements: ['Approximately ₹1,715.83 crore released since FY 2017–18', '5,34,068 forest-rights titles: 4,81,432 individual and 52,636 community'],
+    sources: [{label:'PIB / MHA · 5 Aug 2026',url:'https://pib.gov.in/PressReleasePage.aspx?PRID=2294794'}],
+  },
+  {
+    title: 'Major Bastar Connectivity & Infrastructure Projects', launched: 'Multiple projects and approval dates',
+    area: 'Bastar division; links around Jagdalpur, Dantewada and Kirandul and the wider road corridor',
+    activity: 'Rail links, road corridors, airport improvements and proposals including the Bodhghat irrigation project.',
+    achievements: ['Dalli Rajhara–Rowghat: 95 km completed', 'Rowghat–Jagdalpur: 140 km approved', 'Dantewada–Manuguru: 153 km sanctioned', 'Kirandul–Jagdalpur doubling: 130 of 150 km commissioned', 'Separate ₹52,000 crore investment-push figure and Bodhghat proposal have not been independently rechecked'],
+    sources: [{label:'PIB Backgrounder · 24 Nov 2026',url:'https://pib.gov.in/PressReleaseDetail.aspx?PRID=2340727&reg=3&lang=1'}, {label:'Times of India · 11 Sep 2025',url:'https://timesofindia.indiatimes.com/city/raipur/bastars-big-bet-rs-52000-cr-push-aims-to-turn-a-conflict-zone-into-chhattisgarhs-new-growth-hub/articleshow/123832969.cms'}, {label:'The Week / PTI · 25 Aug 2025',url:'https://www.theweek.in/wire-updates/national/2025/08/25/bes7-cg-bastar-development.html'}],
+    note: 'Approved, sanctioned, commissioned and proposed projects are reported separately.'
+  },
+];
+
+// LOCAL ARTICLE PHOTOS
+// Save photographs to public/images/articles/
+// Filenames can match the article title, e.g. niyad-nellanar.jpg.
+// Or specify a different exact filename in the optional overrides below.
+// Local files take priority over publisher images; absent files use the original fallback.
+const localSchemeImages: Record<string, string> = {
+  // 'Niyad Nellanar': 'my-original-source-photo.jpg',
+};
+
+const localImageSlug = (title: string) => title
+  .normalize('NFKD')
+  .toLowerCase()
+  .replace(/&/g, ' and ')
+  .replace(/[^a-z0-9]+/g, '-')
+  .replace(/^-|-$/g, '');
+
+const publicArticleImageDirectory = join(process.cwd(), 'public', 'images', 'articles');
+const localSchemeImagePath = (filename: string) => {
+  const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
+  return `${base}/images/articles/${filename.split('/').map(encodeURIComponent).join('/')}`;
+};
+
+const findLocalSchemeImage = (title: string) => {
+  const override = localSchemeImages[title]?.trim();
+  // Use only simple filenames inside public/images/articles/; no parent-directory traversal.
+  const validName = (file: string) => /^[a-zA-Z0-9 _().-]+\.(jpg|jpeg|png|webp|avif)$/i.test(file);
+  if (override && validName(override)) {
+    if (existsSync(join(publicArticleImageDirectory, override))) return localSchemeImagePath(override);
+    console.warn(`[New Beginnings] Local photo not found: ${override} for ${title}`);
+  }
+  const slug = localImageSlug(title);
+  for (const extension of ['jpg', 'jpeg', 'png', 'webp', 'avif']) {
+    const filename = `${slug}.${extension}`;
+    if (existsSync(join(publicArticleImageDirectory, filename))) return localSchemeImagePath(filename);
+  }
+  return undefined;
+};
+
+const rehabilitationSchemeTitles = new Set([
+  'Surrender and Rehabilitation Support',
+  'Elvid Panchayat Yojana',
+  'Education and Skill Development',
+]);
+const resolvedSchemeArticles = await Promise.all(governanceSchemes.map(async (scheme) => {
+  // A matching local photograph overrides the publisher image.
+  const localImage = findLocalSchemeImage(scheme.title);
+  let source = scheme.sources[0];
+  let image: string | undefined = localImage;
+  if (!image) {
+    for (const candidate of scheme.sources) {
+      try {
+        const candidateImage = await articleImage(candidate.url);
+        if (candidateImage) {
+          source = candidate;
+          image = candidateImage;
+          break;
+        }
+      } catch {
+        // Continue to another approved source if this image is unavailable.
+      }
+    }
+  }
+  const publisher = source.label.split(' · ')[0];
+  const headlineFacts = scheme.achievements.slice(0, 2).join('; ');
+  return {
+    ...scheme,
+    url: source.url,
+    publisher,
+    summary: `${scheme.activity} Reported position: ${headlineFacts}.`,
+    category: rehabilitationSchemeTitles.has(scheme.title) ? 'rehabilitation' : 'governance',
+    image,
+  };
+}));
+
 const youtubeWatchUrl = (id: string) => ['yhBBmaLc2yE', '9P8QEL6Ephw'].includes(id) ? `https://www.youtube.com/shorts/${id}` : `https://www.youtube.com/watch?v=${id}`;
 const youtubeThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 ---
@@ -158,6 +383,7 @@ const youtubeThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault
         <p>New livelihoods, public services and civic participation in communities affected by Left-Wing Extremism.</p>
       </div>
     </header>
+
 
     <section class="nb-section" id="rehabilitation" aria-labelledby="rehab-title">
       <div class="nb-shell">
@@ -192,6 +418,23 @@ const youtubeThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault
         <div class="nb-reports" aria-label="Related articles about rehabilitation and education">
           <h3>Related Articles</h3>
           <div class="nb-reports-grid">
+            {resolvedSchemeArticles.filter((report) => report.category === 'rehabilitation').map((report) => (
+              <article class="nb-video-card nb-article-card nb-text-article">
+                <a class="nb-article-cover" href={report.url} target="_blank" rel="noopener noreferrer" aria-label={`Read ${report.title}`}>
+                  <span class="nb-cover-fallback" aria-hidden="true"><span>THE NAXAL ARCHIVE</span><strong>{report.publisher}</strong><small>NEWS &amp; REPORTING</small></span>
+                  {report.image && <img src={imageSrc(report.image)} alt={`Photograph accompanying ${report.title}`} loading="lazy" decoding="async" data-nb-article-image data-nb-featured-image />}
+                </a>
+                <div class="nb-video-body">
+                  <p class="nb-context">{report.launched} / {report.publisher.toUpperCase()}</p>
+                  <h3>{report.title}</h3>
+                  <p class="nb-summary">{report.summary}</p>
+                  <div class="nb-card-footer">
+                    <span class="nb-footer-courtesy">Courtesy: {report.publisher}</span>
+                    <a class="nb-footer-action" href={report.url} target="_blank" rel="noopener noreferrer">Read Original <span aria-hidden="true">&nearr;</span></a>
+                  </div>
+                </div>
+              </article>
+            ))}
             <article class="nb-video-card nb-article-card nb-text-article">
               {hostelImage && (
                 <a class="nb-article-cover" href={hostelUrl} target="_blank" rel="noopener noreferrer" aria-label="Read Indian Express report">
@@ -284,6 +527,44 @@ const youtubeThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault
         <div class="nb-reports" aria-label="Articles on governance and civic participation">
           <h3>Related Articles</h3>
           <div class="nb-reports-grid nb-governance-reports">
+            {resolvedSchemeArticles.filter((report) => report.category === 'governance').map((report) => (
+              <article class="nb-video-card nb-article-card nb-text-article">
+                <a class="nb-article-cover" href={report.url} target="_blank" rel="noopener noreferrer" aria-label={`Read ${report.title}`}>
+                  <span class="nb-cover-fallback" aria-hidden="true"><span>THE NAXAL ARCHIVE</span><strong>{report.publisher}</strong><small>NEWS &amp; REPORTING</small></span>
+                  {report.image && <img src={imageSrc(report.image)} alt={`Photograph accompanying ${report.title}`} loading="lazy" decoding="async" data-nb-article-image data-nb-featured-image />}
+                </a>
+                <div class="nb-video-body">
+                  <p class="nb-context">{report.launched} / {report.publisher.toUpperCase()}</p>
+                  <h3>{report.title}</h3>
+                  <p class="nb-summary">{report.summary}</p>
+                  <div class="nb-card-footer">
+                    <span class="nb-footer-courtesy">Courtesy: {report.publisher}</span>
+                    <a class="nb-footer-action" href={report.url} target="_blank" rel="noopener noreferrer">Read Original <span aria-hidden="true">&nearr;</span></a>
+                  </div>
+                </div>
+              </article>
+            ))}
+
+          {resolvedFeaturedReports.map((report) => (
+            <article class="nb-video-card nb-article-card nb-text-article">
+              <a class="nb-article-cover" href={report.url} target="_blank" rel="noopener noreferrer" aria-label={`Read ${report.title}`} data-publisher={report.publisher.toUpperCase()} data-region={report.region}>
+                {report.image ? (
+                  <img src={imageSrc(report.image)} alt={`Publisher photograph accompanying: ${report.title}`} loading="lazy" decoding="async" data-nb-article-image data-nb-featured-image />
+                ) : (
+                  <span class="nb-cover-fallback" aria-hidden="true"><span>{report.publisher.toUpperCase()}</span><strong>{report.region}</strong><small>READ THE ORIGINAL REPORT</small></span>
+                )}
+              </a>
+              <div class="nb-video-body">
+                <p class="nb-context">{report.region.toUpperCase()} / {report.publisher.toUpperCase()}</p>
+                <h3>{report.title}</h3>
+                <p class="nb-summary">{report.summary}</p>
+                <div class="nb-card-footer">
+                  <span class="nb-footer-courtesy">Courtesy: {report.publisher}</span>
+                  <a class="nb-footer-action" href={report.url} target="_blank" rel="noopener noreferrer">Read Original <span aria-hidden="true">&nearr;</span></a>
+                </div>
+              </div>
+            </article>
+          ))}
             {[
               { ...resolvedReports.outreach[0], gist: 'A remote forest village in Bastar receives electricity after years without dependable power, extending basic services to a hard-to-reach community.', cover: 'deccan-chronicle' },
               { ...resolvedReports.outreach[1], gist: 'Irpanar village in Abujhmad receives electricity for the first time, marking a change in access to essential infrastructure.', cover: 'web-bulletin' },
@@ -329,6 +610,7 @@ const youtubeThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault
             ))}
           </div>
         </div>
+
       </div>
     </section>
   </main>
@@ -341,8 +623,27 @@ const youtubeThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault
     else img.addEventListener('error', () => img.remove(), { once: true });
   });
   document.querySelectorAll<HTMLImageElement>('[data-nb-article-image]').forEach((img) => {
-    if (img.complete && img.naturalWidth === 0) img.closest('.nb-article-cover')?.remove();
-    else img.addEventListener('error', () => img.closest('.nb-article-cover')?.remove(), { once: true });
+    const removeBrokenImage = () => {
+      if (img.hasAttribute('data-nb-featured-image')) {
+        const cover = img.closest('.nb-article-cover');
+        if (cover) {
+          const label = cover.getAttribute('data-publisher') || 'ORIGINAL ARTICLE';
+          const region = cover.getAttribute('data-region') || 'REPORT';
+          const placeholder = document.createElement('span');
+          placeholder.className = 'nb-cover-fallback';
+          const publisherNode = document.createElement('span');
+          publisherNode.textContent = label;
+          const regionNode = document.createElement('strong');
+          regionNode.textContent = region;
+          const readNode = document.createElement('small');
+          readNode.textContent = 'READ THE ORIGINAL REPORT';
+          placeholder.append(publisherNode, regionNode, readNode);
+          img.replaceWith(placeholder);
+        }
+      } else img.closest('.nb-article-cover')?.remove();
+    };
+    if (img.complete && img.naturalWidth === 0) removeBrokenImage();
+    else img.addEventListener('error', removeBrokenImage, { once: true });
   });
 </script>
 
@@ -386,6 +687,8 @@ const youtubeThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault
   .nb-reports { margin-top:23px; }
   .nb-reports>h3 { margin:0 0 11px; color:#6f6258; font:800 10px/1.5 Arial,sans-serif; text-transform:uppercase; letter-spacing:.14em; }
   .nb-reports-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+  /* Governance articles match the three-column desktop video layout. */
+  .nb-governance-reports { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .nb-report-card { display:flex; flex-direction:column; padding:17px 19px; border:1px solid var(--line); background:rgba(255,253,248,.85); min-height:151px; transition:transform .2s ease,box-shadow .2s ease; }
   .nb-publisher { color:var(--accent); font:800 10px/1.3 Arial,sans-serif; letter-spacing:.07em; text-transform:uppercase; }
   .nb-report-card h4 { color:var(--ink); font:700 19px/1.24 Georgia,serif; letter-spacing:-.017em; margin:13px 0 16px; }
@@ -400,7 +703,7 @@ const youtubeThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault
   .nb-footer-action:hover { text-decoration:underline; }
   .nb-governance-report-card { padding:0;overflow:hidden; }
   .nb-article-cover { display:block;position:relative;aspect-ratio:16/9;background:#e9e0d2;overflow:hidden; }
-  .nb-article-cover img { display:block;position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover; }
+  .nb-article-cover img { display:block;position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:contain; }
   .nb-article-cover:hover img { filter:brightness(.94); }
   .nb-cover-fallback { display:flex; flex-direction:column; justify-content:space-between; height:100%; padding:24px; color:#efe5d5; background:linear-gradient(145deg,#26343a 0%,#4b413a 100%); }
   .nb-cover-fallback>span { font:800 10px/1.4 Arial,sans-serif; letter-spacing:.14em; }
@@ -416,8 +719,8 @@ const youtubeThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault
   .nb-report-content h4 { margin:10px 0 12px; }
   .nb-report-content .nb-summary { margin-bottom:14px; }
   .nb-page a:focus-visible { outline:3px solid #b86b3f; outline-offset:3px; }
-  @media(max-width:960px) { .nb-section-heading { flex-direction:column; align-items:flex-start; gap:9px; } .nb-videos,.nb-reports-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-  @media(max-width:650px) { .nb-governance-group { display:block;width:100%; } .nb-shell { width:calc(100% - 34px); } .nb-hero { padding:31px 0 22px; } .nb-hero h1 { font-size:clamp(40px,10vw,54px); } .nb-section { padding:38px 0 48px; } .nb-hero + .nb-section { padding-top:24px; } .nb-section-heading h2 { font-size:32px; } .nb-videos,.nb-reports-grid { grid-template-columns:1fr; gap:13px; } }
+  @media(max-width:960px) { .nb-section-heading { flex-direction:column; align-items:flex-start; gap:9px; } .nb-videos,.nb-reports-grid,.nb-governance-reports { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media(max-width:650px) { .nb-governance-group { display:block;width:100%; } .nb-shell { width:calc(100% - 34px); } .nb-hero { padding:31px 0 22px; } .nb-hero h1 { font-size:clamp(40px,10vw,54px); } .nb-section { padding:38px 0 48px; } .nb-hero + .nb-section { padding-top:24px; } .nb-section-heading h2 { font-size:32px; } .nb-videos,.nb-reports-grid,.nb-governance-reports { grid-template-columns:1fr; gap:13px; } }
   @media(prefers-reduced-motion:reduce) { .nb-video-card,.nb-report-card { transition:none; } }
 
   .rehabilitation-heading {
@@ -435,4 +738,7 @@ const youtubeThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault
     font-size: 32px;
   }
 }
+  /* Compact programme directory within Status of Governance. */
+  .nb-secondary-sources { color:var(--muted); font:400 11px/1.5 Georgia,serif; margin:0 0 12px; }
+  .nb-secondary-sources a { color:var(--accent); text-decoration:underline; }
 </style>
