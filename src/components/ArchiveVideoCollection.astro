@@ -48,24 +48,6 @@ const route = (path: string) => `${base}/${path.replace(/^\/+/, '')}`;
     </header>
 
     <div class="av-grid">
-      {mode === 'interviews' && (
-        <article class="av-card">
-          <a class="av-media" href="https://www.facebook.com/reel/1608027324018748" target="_blank" rel="noopener noreferrer" aria-label="Watch Anita Kisku's original Facebook video (opens in new tab)">
-            <span class="av-fallback" aria-hidden="true"><span>THE NAXAL ARCHIVE</span><strong>Video statement</strong></span>
-            <span class="av-play" aria-hidden="true">&#9654;</span>
-          </a>
-          <div class="av-content">
-            <div class="av-meta"><span>VIDEO STATEMENT · 21 JUL 2026</span><span>FACEBOOK</span></div>
-            <h3>Anita Kisku: An Appeal to Leave Violence Behind</h3>
-            <p class="av-context">Former Area Committee member · Jharkhand</p>
-            <p class="av-description">Following her surrender under Jharkhand's rehabilitation policy, Anita Kisku reportedly urged remaining Maoist cadres to renounce violence and return to mainstream life.</p>
-            <div class="av-footer">
-              <span class="av-status">Courtesy: Facebook / Original video</span>
-              <a href="https://www.facebook.com/reel/1608027324018748" target="_blank" rel="noopener noreferrer">Watch original <span aria-hidden="true">&#8599;</span></a>
-            </div>
-          </div>
-        </article>
-      )}
       {entries.map((video, index) => (
         <article class="av-card">
           <a class="av-media" href={youtubeWatchUrl(video)} target="_blank" rel="noopener noreferrer" aria-label={`Watch ${video.title} on YouTube (opens in new tab)`}>
