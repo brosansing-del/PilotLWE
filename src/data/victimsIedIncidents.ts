@@ -223,5 +223,6 @@ export const iedVideos = [
     description:
       'Kishan Kumar Hapka of Bijapur reportedly lost a leg in an IED blast and took up archery, aiming for a gold medal at the Bastar Olympics.',
     location: 'Bijapur',
+    publisher: 'ETV Bharat Chhattisgarh',
   },
 ];

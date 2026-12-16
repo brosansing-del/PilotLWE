@@ -19,27 +19,48 @@ const articles=(await getCollection('articles')).sort((a,b)=>{
 });
 const BASE=import.meta.env.BASE_URL.replace(/\/+$/,'');
 const url=(s='')=>`${BASE}/${s.replace(/^\/+/, '')}`;
-const collage=[1,2,3,4,5,6].map(i=>url(`images/home/home-collage-${i}.webp`));
+const heroBanner=url('images/home/red-corridor-banner.png');
 ---
 <BaseLayout title="The Naxal Archive — The Red Corridor: Past, Present and Beyond" description="Research, data and documentation on the rise and decline of the Naxalite movement, its human impact and the transformation of affected communities.">
  <Header />
  <main id="main-content" class="archive-home">
-  <section class="home-hero" aria-labelledby="hero-title">
-    <div class="home-hero-photos" aria-hidden="true">
-      {collage.map((image,i)=><img src={image} alt="" loading={i<3?'eager':'lazy'} decoding="async" />)}
-    </div>
-    <div class="home-hero-overlay"></div>
-    <div class="home-hero-content">
-      <div class="home-hero-eyebrow">HISTORY · HUMAN IMPACT · DEVELOPMENT</div>
-      <h1 id="hero-title">The Red Corridor:<br class="hero-break" /> Past, Present and Beyond</h1>
-      <p>Tracing the evolution and decline of CPI (Maoist), its human consequences and the changing realities of erstwhile Left-Wing Extremism-affected regions.</p>
-      <a class="home-hero-button" href={url('history/#naxalbari')}>Explore the journey <span aria-hidden="true">→</span></a>
-    </div>
-  </section>
+   <section class="home-hero home-hero-static" aria-label="The Red Corridor: Past, Present & Beyond">
+     <img class="home-hero-banner" src={heroBanner} alt="The Naxal Archive. The Red Corridor: Past, Present & Beyond. Tracing the evolution and decline of CPI (Maoist), its human consequences and the changing realities of affected regions." fetchpriority="high" decoding="async" />
+     <a class="home-hero-banner-link" href={url('history/#naxalbari')} aria-label="Explore the journey through the history of the Red Corridor"></a>
+   </section>
   <div class="home-content-layout">
     <div class="home-main-column">
-      <!-- Articles: latest published first. -->
-      <ArticleShowcase articles={articles} />
+      <div class="home-editorial-grid">
+        <section class="corridor-monitor" aria-labelledby="corridor-monitor-title">
+          <div class="monitor-heading">
+            <p class="monitor-kicker">LATEST DEVELOPMENTS</p>
+            <h2 id="corridor-monitor-title">The Red Corridor Monitor</h2>
+         
+          </div>
+          <div class="monitor-news-list">
+            {[
+              {date:"14 Dec 2026",place:"Paschim Bardhaman, West Bengal",summary:"Revolutionary Students Front condemned the ECL mine explosion and demanded rescue operations, compensation, repeal of the four labour codes and improved workplace safety.",source:"https://redherald.org/2026/12/15/india-rsf-murder-of-workers-in-mine-explosion/"},
+              {date:"12–14 Dec 2026",place:"Kalahandi / Rayagada, Odisha",summary:"PUCL representatives and other civil liberties activists conducted a fact-finding visit concerning arrests of anti-mining protesters in the Sijimali/Tijmali Hills.",source:"https://countercurrents.org/2026/12/national-fact-finding-interim-report-tijmali-another-niyamgiri/"},
+              {date:"10 Dec 2026",place:"Kolkata, West Bengal",summary:"APDR, Bandi Mukti Committee and other groups condemned alleged encounter killings, described Vishal Singh’s death as “institutional murder” and demanded the release of detained workers’ protest activists.",source:"https://countercurrents.org/2026/10/west-bengal-civil-liberties-and-human-rights-groups-condemn-delhi-police-crackdown-on-peaceful-protesters-and-journalists-demand-accountability/"},
+              {date:"10 Dec 2026",place:"Kolkata, West Bengal",summary:"APDR, Sangrami Shramik Mancha and other groups alleged that SIR and proposed delimitation measures could be used to target Bangladeshi immigrants.",source:"https://www.tribuneindia.com/news/india/left-leaning-rights-groups-rally-in-kolkata-against-alleged-bid-to-introduce-nrc-through-sir/"},
+              {date:"10 Dec 2026",place:"Kurnool, Andhra Pradesh",summary:"Rayalaseema Vidyavantula Vedika alleged neglect of Rayalaseema by successive governments and warned of a movement seeking separate statehood.",source:"https://www.andhrajyothy.com/2026/andhra-pradesh/kurnool/want-rayalaseema-state-1576946.html"},
+              {date:"10 Dec 2026",place:"Nizamabad, Telangana",summary:"Civil Liberties Committee and other groups called for abolition of capital punishment at a seminar titled “Death Penalty in Modern India”.",source:"https://www.mee24news.com/news/Telangana/Nizamabad/Nizamabad-South/6b1ba8e5da419b82821e9120"},
+              {date:"10 Dec 2026",place:"New Delhi",summary:"Coordination of Democratic Rights Organisations demanded repeal of UAPA, release of people it described as political prisoners, withdrawal of SIR and revocation of death sentences in the Jheeram Ghati case.",source:"https://countercurrents.org/2026/10/condemn-the-unprecedented-arrest-detention-and-repression-of-the-protestors-in-delhi/"},
+              {date:"09 Dec 2026",place:"Varanasi, Uttar Pradesh",summary:"Bhagat Singh Students Morcha demanded justice for Vishal Singh and raised slogans supporting Marxism-Leninism-Maoism at a programme on the BHU campus.",source:"https://www.janchowk.com/event-at-bhu-on-the-topic-lessons-of-the-great-october-revolution/"},
+              {date:"07 Dec 2026",place:"Kolkata, West Bengal",summary:"Revolutionary Students Front and other groups alleged communal polarisation and suppression of student dissent at a Jadavpur University programme marking the anniversary of the Babri Masjid demolition.",source:"https://timesofindia.indiatimes.com/city/kolkata/jadavpur-university-students-object-to-ayodhya-banner-on-campus/articleshow/136733298.cms"}
+            ].map(item => (
+              <article class="monitor-news-item">
+                <p class="monitor-meta"><time>{item.date}</time><span>{item.place}</span></p>
+                <p>{item.summary}</p>
+                <a class="monitor-source" href={item.source} target="_blank" rel="noopener noreferrer" aria-label={`Read source for ${item.place}, ${item.date}`}>Read original <span aria-hidden="true">↗</span></a>
+              </article>
+            ))}
+          </div>
+                 </section>
+        <div class="home-compact-opinions">
+          <ArticleShowcase articles={articles} />
+        </div>
+      </div>
       <ConflictDecline />
       <ConstrictingMapComparison />
     </div>
@@ -273,4 +294,74 @@ const collage=[1,2,3,4,5,6].map(i=>url(`images/home/home-collage-${i}.webp`));
     ) !important;
   }
 }
+
+/* Editorial: monitor and compact opinions side by side. */
+.archive-home .home-editorial-grid {
+  display:grid;
+  grid-template-columns:minmax(0, 0.40fr) minmax(0, 0.60fr);
+  gap:18px;
+  align-items:start;
+  padding-top:12px;
+}
+.archive-home .corridor-monitor,
+.archive-home .home-compact-opinions { min-width:0; }
+.archive-home .corridor-monitor {
+  font-family:Georgia,serif;
+  color:#20362f;
+  border-top:2px solid #a36a50;
+  padding:12px 3px 0;
+}
+.archive-home .monitor-kicker {font:700 10px/1.5 Arial,sans-serif;letter-spacing:.15em;color:#965b45;margin:0 0 8px;}
+.archive-home .monitor-heading h2 {font:normal clamp(23px,2.1vw,31px)/1.12 Georgia,serif;margin:0 0 7px;color:#16362f;}
+.archive-home .monitor-heading>p:last-child {font:12px/1.5 Arial,sans-serif;color:#67716b;margin:0 0 12px;}
+.archive-home .monitor-news-list {height:540px;max-height:540px;overflow-y:auto;scrollbar-width:thin;padding-right:9px;}
+.archive-home .monitor-news-item {padding:11px 0;border-top:1px solid #d9d3c7;}
+.archive-home .monitor-meta {display:flex;flex-wrap:wrap;gap:5px 9px;margin:0 0 6px;font:11px/1.4 Arial,sans-serif;color:#62645d;}
+.archive-home .monitor-meta time {font-weight:700;color:#95563d;}
+.archive-home .monitor-news-item>p:last-child {font:13px/1.55 Georgia,serif;margin:0;color:#273d37;}
+.archive-home .monitor-note {font:11px/1.45 Arial,sans-serif;color:#7c786f;margin:10px 0 0;}
+.archive-home .home-compact-opinions .na-features.na-newsroom {padding:0 0 24px !important;}
+.archive-home .home-compact-opinions .na-features-shell {width:100% !important;max-width:none !important;margin:0 !important;}
+.archive-home .home-compact-opinions .na-features-heading h2 {font-size:clamp(23px,2.1vw,31px);}
+.archive-home .home-compact-opinions .na-stage-media {min-height:225px;}
+.archive-home .home-compact-opinions .na-stage-copy {padding:18px;}
+.archive-home .home-compact-opinions .na-stage-card {grid-template-columns:minmax(0,1fr);}
+@media(max-width:1260px) and (min-width:1081px) {
+ .archive-home .home-editorial-grid {grid-template-columns:minmax(0, 0.40fr) minmax(0, 0.60fr);gap:12px;}
+}
+@media(max-width:1080px) {
+ .archive-home .home-editorial-grid {grid-template-columns:minmax(0, 0.40fr) minmax(0, 0.60fr);}
+}
+@media(max-width:720px) {
+ .archive-home .home-editorial-grid {grid-template-columns:minmax(0,1fr);gap:20px;}
+ .archive-home .monitor-news-list {max-height:390px;}
+}
+
+
+ /* Final generated banner: preserve entire image and avoid duplicated headings. */
+ .archive-home .home-hero.home-hero-static {
+   display:block;position:relative;isolation:isolate;
+   padding:0;min-height:0;height:auto;overflow:hidden;
+   background:transparent;border-radius:16px;
+ }
+ .archive-home .home-hero-static .home-hero-banner {
+   display:block;width:100%;height:auto;object-fit:contain;
+ }
+ .archive-home .home-hero-static .home-hero-banner-link {
+   position:absolute;left:3.7%;top:70%;width:17%;height:13%;
+   z-index:3;border-radius:8px;
+ }
+ .archive-home .home-hero-static .home-hero-banner-link:focus-visible {
+   outline:3px solid #fff;outline-offset:3px;
+ }
+ @media(max-width:680px) {
+   .archive-home .home-hero.home-hero-static {
+     min-height:0;padding:0;border-radius:10px;
+   }
+   .archive-home .home-hero-static .home-hero-banner-link {
+     left:3.7%;top:70%;width:21%;height:13%;
+   }
+ }
+.archive-home .monitor-source{display:inline-block;margin-top:7px;font:700 11px/1.4 Arial,sans-serif;color:#1b4e47;text-decoration:underline;text-underline-offset:3px}
+.archive-home .monitor-source:hover{color:#975943}
 </style>

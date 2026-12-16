@@ -23,7 +23,7 @@ const data = (item: CollectionEntry<'articles'>) => item.data as Record<string, 
 const cover = (item: CollectionEntry<'articles'>) => {
   const d = data(item);
   const image = naArticleCover(item.id) || d.image || d.cover || d.heroImage || '';
-  return typeof image === 'string' ? asset(image) : image?.src || '';
+  return typeof image === 'string' ? asset(image) : (image?.src ? asset(image.src) : '');
 };
 // Prefer the published description; if absent, use a short introduction from the article body.
 // This works for future articles as well, without maintaining a manual homepage list.

@@ -20,10 +20,11 @@ export const archiveVideos: ArchiveVideo[] = [
   {
     slug: 'victims-ied-impact-video-vlenacb',
     kind: 'victim',
-    title: 'Victims’ Corner: Video Report on the Human Cost of Conflict',
+    title: 'Maoist Blast Injures Civilian in Bijapur',
     context: 'Victims’ Corner / Video report',
-    description: 'Video provided for the Victims’ Corner collection. View the original upload for details of the incident and individuals featured.',
+    description: 'Rampotam from Kercholi village in Bijapur was seriously injured after stepping on an Improvised Explosive Device (IED) planted by Maoist insurgents in a forest area. He sustained severe leg injuries and was initially treated at the CRPF 222 camp before being transferred to the district hospital for further medical care. ',
     youtubeId: 'VLEnACb-JTE',
+    publisher: "NewsX",
     reviewed: false,
   },
   

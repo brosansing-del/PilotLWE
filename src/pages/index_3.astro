@@ -1,0 +1,367 @@
+---
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import ArticleShowcase from '../components/ArticleShowcase.astro';
+import ConflictDecline from '../components/ConflictDecline.astro';
+import ConstrictingMapComparison from '../components/ConstrictingMapComparison.astro';
+import { getCollection } from 'astro:content';
+
+// Latest first: date sorting is independent of the 'featured' flag.
+const articles=(await getCollection('articles')).sort((a,b)=>{
+  const getDate=(x:typeof a)=>{
+    const v=x.data.published;
+    const t=v instanceof Date ? v.valueOf() : Date.parse(String(v));
+    return Number.isFinite(t) ? t : 0;
+  };
+  return getDate(b)-getDate(a) || a.data.title.localeCompare(b.data.title);
+});
+const BASE=import.meta.env.BASE_URL.replace(/\/+$/,'');
+const url=(s='')=>`${BASE}/${s.replace(/^\/+/, '')}`;
+const heroBanner=url('images/home/red-corridor-banner.png');
+---
+<BaseLayout title="The Naxal Archive — The Red Corridor: Past, Present and Beyond" description="Research, data and documentation on the rise and decline of the Naxalite movement, its human impact and the transformation of affected communities.">
+ <Header />
+ <main id="main-content" class="archive-home">
+   <section class="home-hero home-hero-static" aria-label="The Red Corridor: Past, Present & Beyond">
+     <img class="home-hero-banner" src={heroBanner} alt="The Naxal Archive. The Red Corridor: Past, Present & Beyond. Tracing the evolution and decline of CPI (Maoist), its human consequences and the changing realities of affected regions." fetchpriority="high" decoding="async" />
+     <a class="home-hero-banner-link" href={url('history/#naxalbari')} aria-label="Explore the journey through the history of the Red Corridor"></a>
+   </section>
+  <div class="home-content-layout">
+    <div class="home-main-column">
+      <div class="home-editorial-grid">
+        <section class="corridor-monitor" aria-labelledby="corridor-monitor-title">
+          <div class="monitor-heading">
+            <p class="monitor-kicker">LATEST DEVELOPMENTS</p>
+            <h2 id="corridor-monitor-title">The Red Corridor Monitor</h2>
+         
+          </div>
+          <div class="monitor-news-list">
+            {[
+              {date:"14 Dec 2026",place:"Paschim Bardhaman, West Bengal",summary:"Revolutionary Students Front condemned the ECL mine explosion and demanded rescue operations, compensation, repeal of the four labour codes and improved workplace safety.",source:"https://redherald.org/2026/12/15/india-rsf-murder-of-workers-in-mine-explosion/"},
+              {date:"12–14 Dec 2026",place:"Kalahandi / Rayagada, Odisha",summary:"PUCL representatives and other civil liberties activists conducted a fact-finding visit concerning arrests of anti-mining protesters in the Sijimali/Tijmali Hills.",source:"https://countercurrents.org/2026/12/national-fact-finding-interim-report-tijmali-another-niyamgiri/"},
+              {date:"10 Dec 2026",place:"Kolkata, West Bengal",summary:"APDR, Bandi Mukti Committee and other groups condemned alleged encounter killings, described Vishal Singh’s death as “institutional murder” and demanded the release of detained workers’ protest activists.",source:"https://countercurrents.org/2026/10/west-bengal-civil-liberties-and-human-rights-groups-condemn-delhi-police-crackdown-on-peaceful-protesters-and-journalists-demand-accountability/"},
+              {date:"10 Dec 2026",place:"Kolkata, West Bengal",summary:"APDR, Sangrami Shramik Mancha and other groups alleged that SIR and proposed delimitation measures could be used to target Bangladeshi immigrants.",source:"https://www.tribuneindia.com/news/india/left-leaning-rights-groups-rally-in-kolkata-against-alleged-bid-to-introduce-nrc-through-sir/"},
+              {date:"10 Dec 2026",place:"Kurnool, Andhra Pradesh",summary:"Rayalaseema Vidyavantula Vedika alleged neglect of Rayalaseema by successive governments and warned of a movement seeking separate statehood.",source:"https://www.andhrajyothy.com/2026/andhra-pradesh/kurnool/want-rayalaseema-state-1576946.html"},
+              {date:"10 Dec 2026",place:"Nizamabad, Telangana",summary:"Civil Liberties Committee and other groups called for abolition of capital punishment at a seminar titled “Death Penalty in Modern India”.",source:"https://www.mee24news.com/news/Telangana/Nizamabad/Nizamabad-South/6b1ba8e5da419b82821e9120"},
+              {date:"10 Dec 2026",place:"New Delhi",summary:"Coordination of Democratic Rights Organisations demanded repeal of UAPA, release of people it described as political prisoners, withdrawal of SIR and revocation of death sentences in the Jheeram Ghati case.",source:"https://countercurrents.org/2026/10/condemn-the-unprecedented-arrest-detention-and-repression-of-the-protestors-in-delhi/"},
+              {date:"09 Dec 2026",place:"Varanasi, Uttar Pradesh",summary:"Bhagat Singh Students Morcha demanded justice for Vishal Singh and raised slogans supporting Marxism-Leninism-Maoism at a programme on the BHU campus.",source:"https://www.janchowk.com/event-at-bhu-on-the-topic-lessons-of-the-great-october-revolution/"},
+              {date:"07 Dec 2026",place:"Kolkata, West Bengal",summary:"Revolutionary Students Front and other groups alleged communal polarisation and suppression of student dissent at a Jadavpur University programme marking the anniversary of the Babri Masjid demolition.",source:"https://timesofindia.indiatimes.com/city/kolkata/jadavpur-university-students-object-to-ayodhya-banner-on-campus/articleshow/136733298.cms"}
+            ].map(item => (
+              <article class="monitor-news-item">
+                <p class="monitor-meta"><time>{item.date}</time><span>{item.place}</span></p>
+                <p>{item.summary}</p>
+                <a class="monitor-source" href={item.source} target="_blank" rel="noopener noreferrer" aria-label={`Read source for ${item.place}, ${item.date}`}>Read original <span aria-hidden="true">↗</span></a>
+              </article>
+            ))}
+          </div>
+                 </section>
+        <div class="home-compact-opinions">
+          <ArticleShowcase articles={articles} />
+        </div>
+      </div>
+      <ConflictDecline />
+      <ConstrictingMapComparison />
+    </div>
+    <aside class="home-leadership-column" aria-label="CPI Maoist leadership attrition timeline">
+      <div class="home-leadership-panel">
+        <iframe
+          src={url('visuals/cpi-maoist-leadership-attrition-home.html')}
+          title="CPI (Maoist) Leadership Attrition timeline: portraits, outcomes, and reports"
+          loading="lazy"
+          scrolling="yes"
+        ></iframe>
+        <div class="home-leadership-footer">
+          <a href={url('data-visuals/leadership-attrition-timeline/')}>View full timeline <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </aside>
+  </div>
+ </main>
+ <Footer />
+</BaseLayout>
+<style is:global>
+ .archive-home{overflow:clip}
+ .archive-home .home-hero{position:relative;isolation:isolate;min-height:394px;margin:14px auto 0;width:min(1380px,calc(100% - 24px));border-radius:5px;overflow:hidden;display:flex;align-items:center;padding:46px clamp(28px,6vw,80px);background:#172a36;color:white}
+ .archive-home .home-hero-photos{position:absolute;inset:0;z-index:-2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:2px}
+ .archive-home .home-hero-photos img{width:100%;height:100%;min-width:0;min-height:0;display:block;object-fit:cover;filter:none}
+ .archive-home .home-hero-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    rgba(10, 28, 31, 0.48) 0%,
+    rgba(10, 28, 31, 0.25) 30%,
+    rgba(10, 28, 31, 0.08) 55%,
+    transparent 75%
+  );
+}
+ .archive-home .home-hero-content{max-width:850px;position:relative;z-index:1}
+ .archive-home .home-hero-eyebrow{font:600 10px/1.3 Arial,system-ui,sans-serif;letter-spacing:.22em;color:#dbc4a9;text-transform:uppercase;margin-bottom:22px}
+ .archive-home .home-hero h1{font:normal clamp(40px,4.75vw,70px)/1.02 Georgia,serif;letter-spacing:-.025em;margin:0 0 20px;color:white;max-width:750px;text-shadow:0 2px 16px #111b2275}
+ .archive-home .home-hero p{font:15px/1.8 Arial,system-ui,sans-serif;max-width:730px;margin:0 0 20px;color:#f3f5f7;text-shadow:0 1px 8px #111b2275}
+ .archive-home .home-hero-button{display:inline-flex;align-items:center;gap:8px;color:#163040;background:white;border:1px solid white;border-radius:4px;padding:12px 16px;font:14px/1.25 Arial,system-ui,sans-serif;transition:transform .2s,background .2s}
+ .archive-home .home-hero-button:hover,.archive-home .home-hero-button:focus-visible{background:#eae8e1;transform:translateY(-2px)}
+ .archive-home .home-hero-signoff{position:absolute;right:21px;bottom:18px;font:9px/1.4 Arial,system-ui,sans-serif;letter-spacing:.14em;color:#dbe2e6b0}
+ /* Make the leadership panel span the full article + graph + maps region. */
+ .archive-home .home-content-layout{width:min(1560px,calc(100% - 28px));margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,375px);gap:20px;align-items:stretch}
+ .archive-home .home-main-column{min-width:0}
+ .archive-home .home-leadership-column{min-width:0;display:flex;align-self:stretch;margin-top:58px}
+ .archive-home .home-leadership-panel{width:100%;height:100%;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden;background:#fffdf7;border:1px solid #d3d4d0;border-radius:14px;box-shadow:0 12px 26px #152f3b12}
+ .archive-home .home-leadership-panel iframe{display:block;width:100%;height:100%;min-height:0;min-width:0;border:0;background:#f3efe5}
+ .archive-home .home-leadership-footer{display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:10px 15px;background:#f8f6f1;border-top:1px solid #dedbd5}
+ .archive-home .home-leadership-footer>span{font:700 9px/1.4 Arial,system-ui,sans-serif;letter-spacing:.16em;color:#7b7e7b}
+ .archive-home .home-leadership-footer a{font:700 12px/1.4 Arial,system-ui,sans-serif;color:#1b4e47;text-decoration:underline;text-underline-offset:3px}
+ .archive-home .home-leadership-footer a:hover{color:#975943}
+ .archive-home .home-main-column .na-features{padding:58px 0 50px}
+ .archive-home .home-main-column .na-features-shell{width:calc(100% - 28px)}
+ .archive-home .home-main-column .na-features-heading h2{font-size:clamp(32px,3vw,51px)}
+ .archive-home .home-main-column .na-stage-copy{padding:clamp(24px,2.4vw,40px)}
+ .archive-home .home-main-column .na-stage-card{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .archive-home .home-main-column .na-stage-media{min-height:395px}
+ .archive-home .home-main-column .decline-shell{width:calc(100% - 28px)}
+ .archive-home .home-main-column .map-shell{width:calc(100% - 28px)}
+ .archive-home .home-main-column .map-panel{padding:23px 12px 16px}
+ .archive-home .home-main-column .comparison-grid{gap:8px}
+ .archive-home .home-main-column .map-era{padding:14px 5px 12px}
+ .archive-home .home-main-column .map-era h3{font-size:clamp(17px,1.65vw,24px)}
+ .archive-home .home-main-column .map-visual{min-height:190px}
+ @media(max-width:1260px){
+  .archive-home .home-content-layout{grid-template-columns:minmax(0,1fr) minmax(315px,340px);gap:12px}
+  .archive-home .home-main-column .na-stage-copy{padding:24px}
+  .archive-home .home-main-column .na-stage-meta{flex-wrap:wrap}
+ }
+ @media(max-width:1080px){
+  .archive-home .home-content-layout{display:flex;flex-direction:column;gap:0;width:100%}
+  .archive-home .home-main-column{width:100%}
+  .archive-home .home-leadership-column{display:block;width:min(630px,calc(100% - 30px));margin:16px auto 50px}
+  .archive-home .home-leadership-panel{display:flex;flex-direction:column;height:auto;min-height:0}
+  .archive-home .home-leadership-panel iframe{flex:none;height:720px}
+  .archive-home .home-main-column .na-features-shell,.archive-home .home-main-column .decline-shell,.archive-home .home-main-column .map-shell{width:min(1180px,calc(100% - 48px))}
+  .archive-home .home-main-column .map-panel{padding:28px 18px 18px}
+  .archive-home .home-main-column .map-era{padding:20px 9px 13px}
+  .archive-home .home-main-column .na-stage-copy{padding:clamp(28px,3.8vw,54px)}
+ }
+ @media(max-width:680px){
+  .archive-home .home-main-column .na-features-shell,.archive-home .home-main-column .decline-shell,.archive-home .home-main-column .map-shell{width:calc(100% - 28px)}
+  .archive-home .home-leadership-column{width:calc(100% - 24px)}
+  .archive-home .home-leadership-panel iframe{height:710px}
+ }
+ .archive-home .na-features{margin-top:0}
+ @media(max-width:680px){.archive-home .home-hero{min-height:420px;padding:37px 24px;margin-top:10px;width:calc(100% - 16px)}
+ 
+ .archive-home .home-hero-photos{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
+ .archive-home .home-hero-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    rgba(10, 28, 31, 0.48) 0%,
+    rgba(10, 28, 31, 0.25) 30%,
+    rgba(10, 28, 31, 0.08) 55%,
+    transparent 75%
+  );
+}
+ 
+ .archive-home .home-hero h1{font-size:clamp(38px,9vw,58px)}.archive-home .home-hero p{font-size:13px;line-height:1.7}.archive-home .home-hero-signoff{font-size:8px}.archive-home .hero-break{display:none}}
+
+ /* HOME GRID ALIGNMENT: one container width for banner, stories and data. */
+ .archive-home{--archive-home-width:1280px;--archive-home-gutter:24px;}
+ .archive-home .home-hero,
+ .archive-home .home-content-layout{
+   width:min(var(--archive-home-width),calc(100% - var(--archive-home-gutter)*2));
+   max-width:none;
+   margin-left:auto;
+   margin-right:auto;
+ }
+ .archive-home .home-hero{margin-top:16px;}
+ .archive-home .home-content-layout{
+   grid-template-columns:minmax(0,1fr) minmax(300px,330px);
+   gap:22px;
+   align-items:stretch;
+ }
+ .archive-home .home-main-column .na-features{
+   padding:35px 0 36px;
+   background:transparent;
+ }
+ .archive-home .home-leadership-column{margin-top:35px;}
+ .archive-home .home-main-column .na-features-shell,
+ .archive-home .home-main-column .decline-shell,
+ .archive-home .home-main-column .map-shell{
+   width:100%;
+   max-width:none;
+   margin-left:0;
+   margin-right:0;
+ }
+ @media(max-width:1260px) and (min-width:1081px){
+  .archive-home .home-content-layout{grid-template-columns:minmax(0,1fr) 310px;gap:16px;}
+ }
+ @media(max-width:1080px){
+  .archive-home .home-content-layout{display:flex;flex-direction:column;gap:0;}
+  .archive-home .home-main-column .na-features-shell,
+  .archive-home .home-main-column .decline-shell,
+  .archive-home .home-main-column .map-shell{width:100%;}
+  .archive-home .home-leadership-column{width:100%;margin:18px auto 30px;}
+ }
+ @media(max-width:680px){
+  .archive-home{--archive-home-gutter:14px;}
+  .archive-home .home-hero{width:calc(100% - var(--archive-home-gutter)*2);margin-top:12px;}
+  .archive-home .home-content-layout{width:calc(100% - var(--archive-home-gutter)*2);}
+  .archive-home .home-main-column .na-features{padding:30px 0 32px;}
+  .archive-home .home-main-column .na-features-shell,
+  .archive-home .home-main-column .decline-shell,
+  .archive-home .home-main-column .map-shell{width:100%;}
+  .archive-home .home-leadership-column{width:100%;}
+ }
+
+ /* Reduce the gap below the photographic banner while retaining the
+    two-column article/leadership alignment and all existing content. */
+ .archive-home .home-main-column .na-features.na-newsroom {
+   padding-top: 12px;
+ }
+ .archive-home .home-leadership-column {
+   margin-top: 12px;
+ }
+ @media (max-width:1080px) {
+   .archive-home .home-main-column .na-features.na-newsroom {
+     padding-top: 14px;
+   }
+   .archive-home .home-leadership-column {
+     margin-top: 18px;
+   }
+ }
+ @media (max-width:540px) {
+   .archive-home .home-main-column .na-features.na-newsroom {
+     padding-top: 10px;
+   }
+ }
+ /* Clear, bright homepage photographs */
+.archive-home .home-hero {
+  isolation: isolate;
+  min-height: 460px;
+  border-radius: 18px;
+}
+
+.archive-home .home-hero-photos {
+  z-index: 0;
+}
+
+.archive-home .home-hero-photos img {
+  filter: none !important;
+  opacity: 1 !important;
+}
+
+.archive-home .home-hero-overlay {
+  z-index: 1;
+  background: linear-gradient(
+    90deg,
+    rgba(8, 24, 27, 0.60) 0%,
+    rgba(8, 24, 27, 0.30) 27%,
+    rgba(8, 24, 27, 0.08) 48%,
+    transparent 68%
+  ) !important;
+  pointer-events: none;
+}
+
+.archive-home .home-hero-content {
+  z-index: 2;
+}
+
+.archive-home .home-hero-signoff {
+  z-index: 2;
+}
+
+@media (min-width: 900px) {
+  .archive-home .home-hero h1 {
+    font-size: clamp(58px, 5.4vw, 84px);
+  }
+}
+
+@media (max-width: 680px) {
+  .archive-home .home-hero {
+    min-height: 420px;
+  }
+
+  .archive-home .home-hero-overlay {
+    background: linear-gradient(
+      90deg,
+      rgba(8, 24, 27, 0.58),
+      rgba(8, 24, 27, 0.12) 70%,
+      transparent
+    ) !important;
+  }
+}
+
+/* Editorial: monitor and compact opinions side by side. */
+.archive-home .home-editorial-grid {
+  display:grid;
+  grid-template-columns:minmax(0, 0.43fr) minmax(0, 0.57fr);
+  gap:18px;
+  align-items:start;
+  padding-top:12px;
+}
+.archive-home .corridor-monitor,
+.archive-home .home-compact-opinions { min-width:0; }
+.archive-home .corridor-monitor {
+  font-family:Georgia,serif;
+  color:#20362f;
+  border-top:2px solid #a36a50;
+  padding:12px 3px 0;
+}
+.archive-home .monitor-kicker {font:700 10px/1.5 Arial,sans-serif;letter-spacing:.15em;color:#965b45;margin:0 0 8px;}
+.archive-home .monitor-heading h2 {font:normal clamp(23px,2.1vw,31px)/1.12 Georgia,serif;margin:0 0 7px;color:#16362f;}
+.archive-home .monitor-heading>p:last-child {font:12px/1.5 Arial,sans-serif;color:#67716b;margin:0 0 12px;}
+.archive-home .monitor-news-list {max-height:510px;overflow-y:auto;scrollbar-width:thin;padding-right:9px;}
+.archive-home .monitor-news-item {padding:11px 0;border-top:1px solid #d9d3c7;}
+.archive-home .monitor-meta {display:flex;flex-wrap:wrap;gap:5px 9px;margin:0 0 6px;font:11px/1.4 Arial,sans-serif;color:#62645d;}
+.archive-home .monitor-meta time {font-weight:700;color:#95563d;}
+.archive-home .monitor-news-item>p:last-child {font:13px/1.55 Georgia,serif;margin:0;color:#273d37;}
+.archive-home .monitor-note {font:11px/1.45 Arial,sans-serif;color:#7c786f;margin:10px 0 0;}
+.archive-home .home-compact-opinions .na-features.na-newsroom {padding:0 0 24px !important;}
+.archive-home .home-compact-opinions .na-features-shell {width:100% !important;max-width:none !important;margin:0 !important;}
+.archive-home .home-compact-opinions .na-features-heading h2 {font-size:clamp(23px,2.1vw,31px);}
+.archive-home .home-compact-opinions .na-stage-media {min-height:225px;}
+.archive-home .home-compact-opinions .na-stage-copy {padding:18px;}
+.archive-home .home-compact-opinions .na-stage-card {grid-template-columns:minmax(0,1fr);}
+@media(max-width:1260px) and (min-width:1081px) {
+ .archive-home .home-editorial-grid {grid-template-columns:minmax(0, 0.44fr) minmax(0, 0.56fr);gap:12px;}
+}
+@media(max-width:1080px) {
+ .archive-home .home-editorial-grid {grid-template-columns:minmax(0, 0.4fr) minmax(0, 0.6fr);}
+}
+@media(max-width:720px) {
+ .archive-home .home-editorial-grid {grid-template-columns:minmax(0,1fr);gap:20px;}
+ .archive-home .monitor-news-list {max-height:390px;}
+}
+
+
+ /* Final generated banner: preserve entire image and avoid duplicated headings. */
+ .archive-home .home-hero.home-hero-static {
+   display:block;position:relative;isolation:isolate;
+   padding:0;min-height:0;height:auto;overflow:hidden;
+   background:transparent;border-radius:16px;
+ }
+ .archive-home .home-hero-static .home-hero-banner {
+   display:block;width:100%;height:auto;object-fit:contain;
+ }
+ .archive-home .home-hero-static .home-hero-banner-link {
+   position:absolute;left:3.7%;top:70%;width:17%;height:13%;
+   z-index:3;border-radius:8px;
+ }
+ .archive-home .home-hero-static .home-hero-banner-link:focus-visible {
+   outline:3px solid #fff;outline-offset:3px;
+ }
+ @media(max-width:680px) {
+   .archive-home .home-hero.home-hero-static {
+     min-height:0;padding:0;border-radius:10px;
+   }
+   .archive-home .home-hero-static .home-hero-banner-link {
+     left:3.7%;top:70%;width:21%;height:13%;
+   }
+ }
+.archive-home .monitor-source{display:inline-block;margin-top:7px;font:700 11px/1.4 Arial,sans-serif;color:#1b4e47;text-decoration:underline;text-underline-offset:3px}
+.archive-home .monitor-source:hover{color:#975943}
+</style>
