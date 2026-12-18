@@ -7,6 +7,7 @@ import ArticleShowcase from '../components/ArticleShowcase.astro';
 import ConflictDecline from '../components/ConflictDecline.astro';
 import ConstrictingMapComparison from '../components/ConstrictingMapComparison.astro';
 import { getCollection } from 'astro:content';
+import { latestMonitorEntries } from '../data/redCorridorMonitor';
 
 // Latest first: date sorting is independent of the 'featured' flag.
 const articles=(await getCollection('articles')).sort((a,b)=>{
@@ -19,30 +20,42 @@ const articles=(await getCollection('articles')).sort((a,b)=>{
 });
 const BASE=import.meta.env.BASE_URL.replace(/\/+$/,'');
 const url=(s='')=>`${BASE}/${s.replace(/^\/+/, '')}`;
-const collage=[1,2,3,4,5,6].map(i=>url(`images/home/home-collage-${i}.webp`));
+const heroBanner=url('images/home/red-corridor-banner.png');
 ---
 <BaseLayout title="The Naxal Archive — The Red Corridor: Past, Present and Beyond" description="Research, data and documentation on the rise and decline of the Naxalite movement, its human impact and the transformation of affected communities.">
  <Header />
  <main id="main-content" class="archive-home">
-  <section class="home-hero" aria-labelledby="hero-title">
-    <div class="home-hero-photos" aria-hidden="true">
-      {collage.map((image,i)=><img src={image} alt="" loading={i<3?'eager':'lazy'} decoding="async" />)}
-    </div>
-    <div class="home-hero-overlay"></div>
-    <div class="home-hero-content">
-      <div class="home-hero-eyebrow">HISTORY · HUMAN IMPACT · DEVELOPMENT</div>
-      <h1 id="hero-title">The Red Corridor:<br class="hero-break" /> Past, Present and Beyond</h1>
-      <p>Tracing the evolution and decline of CPI (Maoist), its human consequences and the changing realities of erstwhile Left-Wing Extremism-affected regions.</p>
-      <a class="home-hero-button" href={url('history/#naxalbari')}>Explore the journey <span aria-hidden="true">→</span></a>
-    </div>
-  </section>
+   <section class="home-hero home-hero-static" aria-label="The Red Corridor: Past, Present & Beyond">
+     <img class="home-hero-banner" src={heroBanner} alt="The Naxal Archive. The Red Corridor: Past, Present & Beyond. Tracing the evolution and decline of CPI (Maoist), its human consequences and the changing realities of affected regions." fetchpriority="high" decoding="async" />
+     <a class="home-hero-banner-link" href={url('history/#naxalbari')} aria-label="Explore the journey through the history of the Red Corridor"></a>
+   </section>
   <div class="home-content-layout">
-    <div class="home-main-column">
-      <!-- Articles: latest published first. -->
-      <ArticleShowcase articles={articles} />
-      <ConflictDecline />
-      <ConstrictingMapComparison />
-    </div>
+      <div class="home-editorial-grid">
+        <section class="corridor-monitor" aria-labelledby="corridor-monitor-title">
+          <div class="monitor-heading">
+            <p class="monitor-kicker">LATEST DEVELOPMENTS</p>
+            <h2 id="corridor-monitor-title">The Red Corridor Monitor</h2>
+         
+          </div>
+          <div class="monitor-news-list">
+            {latestMonitorEntries.map(item => (
+              <article class="monitor-news-item">
+                <p class="monitor-meta"><time>{item.date}</time><span>{item.place}</span></p>
+                <p>{item.summary}</p>
+                <a class="monitor-source" href={item.source} target="_blank" rel="noopener noreferrer" aria-label={`Read source for ${item.place}, ${item.date}`}>Read original <span aria-hidden="true">↗</span></a>
+              </article>
+            ))}
+          </div>
+          <a class="monitor-view-all" href={url('red-corridor-monitor/')}>View all developments <span aria-hidden="true">↗</span></a>
+                 </section>
+        <div class="home-compact-opinions">
+          <ArticleShowcase articles={articles} />
+        </div>
+      </div>
+      <div class="home-main-column">
+        <ConflictDecline />
+        <ConstrictingMapComparison />
+      </div>
     <aside class="home-leadership-column" aria-label="CPI Maoist leadership attrition timeline">
       <div class="home-leadership-panel">
         <iframe
@@ -271,6 +284,322 @@ const collage=[1,2,3,4,5,6].map(i=>url(`images/home/home-collage-${i}.webp`));
       rgba(8, 24, 27, 0.12) 70%,
       transparent
     ) !important;
+  }
+}
+
+/* Editorial: monitor and compact opinions side by side. */
+.archive-home .home-editorial-grid {
+  display:grid;
+  grid-template-columns:minmax(0, 0.40fr) minmax(0, 0.60fr);
+  gap:18px;
+  align-items:start;
+  padding-top:12px;
+}
+.archive-home .corridor-monitor,
+.archive-home .home-compact-opinions { min-width:0; }
+.archive-home .corridor-monitor {
+  font-family:Georgia,serif;
+  color:#20362f;
+  border-top:2px solid #a36a50;
+  padding:12px 3px 0;
+}
+.archive-home .monitor-kicker {font:700 10px/1.5 Arial,sans-serif;letter-spacing:.15em;color:#965b45;margin:0 0 8px;}
+.archive-home .monitor-heading h2 {font:normal clamp(23px,2.1vw,31px)/1.12 Georgia,serif;margin:0 0 7px;color:#16362f;}
+.archive-home .monitor-heading>p:last-child {font:12px/1.5 Arial,sans-serif;color:#67716b;margin:0 0 12px;}
+.archive-home .monitor-news-list {height:540px;max-height:540px;overflow-y:auto;scrollbar-width:thin;padding-right:9px;}
+.archive-home .monitor-news-item {padding:11px 0;border-top:1px solid #d9d3c7;}
+.archive-home .monitor-meta {display:flex;flex-wrap:wrap;gap:5px 9px;margin:0 0 6px;font:11px/1.4 Arial,sans-serif;color:#62645d;}
+.archive-home .monitor-meta time {font-weight:700;color:#95563d;}
+.archive-home .monitor-news-item>p:last-child {font:13px/1.55 Georgia,serif;margin:0;color:#273d37;}
+.archive-home .monitor-note {font:11px/1.45 Arial,sans-serif;color:#7c786f;margin:10px 0 0;}
+.archive-home .home-compact-opinions .na-features.na-newsroom {padding:0 0 24px !important;}
+.archive-home .home-compact-opinions .na-features-shell {width:100% !important;max-width:none !important;margin:0 !important;}
+.archive-home .home-compact-opinions .na-features-heading h2 {font-size:clamp(23px,2.1vw,31px);}
+.archive-home .home-compact-opinions .na-stage-media {min-height:225px;}
+.archive-home .home-compact-opinions .na-stage-copy {padding:18px;}
+.archive-home .home-compact-opinions .na-stage-card {grid-template-columns:minmax(0,1fr);}
+@media(max-width:1260px) and (min-width:1081px) {
+ .archive-home .home-editorial-grid {grid-template-columns:minmax(0, 0.40fr) minmax(0, 0.60fr);gap:12px;}
+}
+@media(max-width:1080px) {
+ .archive-home .home-editorial-grid {grid-template-columns:minmax(0, 0.40fr) minmax(0, 0.60fr);}
+}
+@media(max-width:720px) {
+ .archive-home .home-editorial-grid {grid-template-columns:minmax(0,1fr);gap:20px;}
+ .archive-home .monitor-news-list {max-height:390px;}
+}
+
+
+ /* Final generated banner: preserve entire image and avoid duplicated headings. */
+ .archive-home .home-hero.home-hero-static {
+   display:block;position:relative;isolation:isolate;
+   padding:0;min-height:0;height:auto;overflow:hidden;
+   background:transparent;border-radius:16px;
+ }
+ .archive-home .home-hero-static .home-hero-banner {
+   display:block;width:100%;height:auto;object-fit:contain;
+ }
+ .archive-home .home-hero-static .home-hero-banner-link {
+   position:absolute;left:3.7%;top:70%;width:17%;height:13%;
+   z-index:3;border-radius:8px;
+ }
+ .archive-home .home-hero-static .home-hero-banner-link:focus-visible {
+   outline:3px solid #fff;outline-offset:3px;
+ }
+ @media(max-width:680px) {
+   .archive-home .home-hero.home-hero-static {
+     min-height:0;padding:0;border-radius:10px;
+   }
+   .archive-home .home-hero-static .home-hero-banner-link {
+     left:3.7%;top:70%;width:21%;height:13%;
+   }
+ }
+.archive-home .monitor-source{display:inline-block;margin-top:7px;font:700 11px/1.4 Arial,sans-serif;color:#1b4e47;text-decoration:underline;text-underline-offset:3px}
+.archive-home .monitor-source:hover{color:#975943}
+
+ /* HOMEPAGE FINAL: full-width editorial row, then data and leadership row. */
+ @media (min-width:1081px) {
+   .archive-home .home-content-layout {
+     display:grid;
+     grid-template-columns:minmax(0,1fr) minmax(300px,330px);
+     column-gap:24px;
+     row-gap:22px;
+     align-items:start;
+   }
+   .archive-home .home-editorial-grid {grid-column:1 / -1;grid-row:1;}
+   .archive-home .home-main-column {grid-column:1;grid-row:2;}
+   .archive-home .home-leadership-column {grid-column:2;grid-row:2;margin-top:0;align-self:stretch;}
+   .archive-home .home-main-column .decline-shell,
+   .archive-home .home-main-column .map-shell {width:100%;max-width:none;margin-left:0;margin-right:0;}
+   .archive-home .home-editorial-grid {grid-template-columns:minmax(0,0.35fr) minmax(0,0.65fr);gap:24px;padding-top:20px;align-items:stretch;}
+   .archive-home .monitor-news-list {height:520px;max-height:520px;}
+   .archive-home .home-compact-opinions .na-news-grid {min-height:520px;}
+   .archive-home .home-main-column .decline-shell {margin-top:0;}
+ }
+ @media (min-width:721px) and (max-width:1080px) {
+   .archive-home .home-content-layout {display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start;}
+   .archive-home .home-editorial-grid {grid-column:1 / -1;grid-row:1;grid-template-columns:minmax(0,.38fr) minmax(0,.62fr);}
+   .archive-home .home-main-column {grid-column:1;grid-row:2;min-width:0;}
+   .archive-home .home-leadership-column {grid-column:2;grid-row:2;width:100%;margin:0;align-self:stretch;display:flex;}
+   .archive-home .home-leadership-panel {height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;}
+   .archive-home .home-leadership-panel iframe {height:100%;min-height:620px;}
+ }
+ @media (max-width:720px) {
+   .archive-home .home-content-layout {display:flex;flex-direction:column;gap:18px;}
+   .archive-home .home-editorial-grid {display:grid;grid-template-columns:minmax(0,1fr);gap:18px;}
+   .archive-home .home-main-column,.archive-home .home-leadership-column {width:100%;min-width:0;margin:0;}
+   .archive-home .monitor-news-list {height:360px;max-height:360px;}
+   .archive-home .home-leadership-panel {height:auto;}
+   .archive-home .home-leadership-panel iframe {height:650px;}
+ }
+ .archive-home .monitor-news-item {padding:14px 0;}
+ .archive-home .monitor-news-item > p:not(.monitor-meta) {font:14px/1.6 Georgia,serif;margin:0;color:#273d37;}
+ .archive-home .monitor-heading h2 {letter-spacing:-.025em;}
+ .archive-home .home-editorial-grid .na-features-heading {margin-bottom:16px;}
+
+/* Refined editorial composition: consistent outer spacing and equal visual rhythm. */
+.archive-home .home-editorial-grid{gap:22px!important;padding-top:22px!important;align-items:stretch!important}
+.archive-home .corridor-monitor{padding:15px 18px 0!important;border:1px solid #ded8cc;border-top:3px solid #a56c50;border-radius:9px;background:#faf8f2;box-shadow:0 8px 24px #233b2c0a;overflow:hidden}
+.archive-home .monitor-heading h2{font-size:clamp(25px,2.35vw,34px)!important;line-height:1.15;margin-bottom:15px!important}
+.archive-home .monitor-news-list{height:500px!important;max-height:500px!important;padding-right:12px}
+.archive-home .monitor-news-item{padding:13px 0!important}
+.archive-home .monitor-news-item>p:not(.monitor-meta){font:14px/1.55 Georgia,serif!important}
+.archive-home .home-compact-opinions{min-width:0}
+.archive-home .home-compact-opinions .na-features{padding:0!important;background:transparent!important}
+.archive-home .home-compact-opinions .na-features-heading{min-height:96px;display:flex;align-items:center;margin-bottom:13px!important}
+.archive-home .home-compact-opinions .na-features-heading h2{font-size:clamp(27px,2.5vw,36px)!important;line-height:1.12}
+.archive-home .home-compact-opinions .na-news-grid{height:500px!important;min-height:0!important;box-shadow:0 8px 24px #233b2c10;border-radius:9px}
+.archive-home .home-compact-opinions .na-lead-image{height:245px!important}
+.archive-home .home-compact-opinions .na-lead-body{padding:15px 18px!important}
+.archive-home .home-compact-opinions .na-lead-body h3{font-size:clamp(22px,2vw,29px)!important}
+.archive-home .home-compact-opinions .na-headline-row{min-height:0}
+.archive-home .home-compact-opinions .na-headline-title{font-size:clamp(13px,1.3vw,16px)}
+.archive-home .home-main-column,.archive-home .home-leadership-column{min-width:0}
+@media(min-width:1081px){.archive-home .home-editorial-grid{grid-template-columns:minmax(0,.35fr) minmax(0,.65fr)!important}}
+@media(max-width:1080px) and (min-width:721px){.archive-home .home-editorial-grid{grid-template-columns:minmax(0,.38fr) minmax(0,.62fr)!important}.archive-home .home-compact-opinions .na-news-grid{height:auto!important;min-height:500px!important}}
+@media(max-width:720px){.archive-home .home-editorial-grid{grid-template-columns:minmax(0,1fr)!important;gap:22px!important}.archive-home .monitor-news-list{height:340px!important;max-height:340px!important}.archive-home .home-compact-opinions .na-news-grid{height:auto!important;min-height:0!important}.archive-home .home-compact-opinions .na-features-heading{min-height:0;display:block}.archive-home .home-compact-opinions .na-lead-image{height:230px!important}}
+</style>
+<style is:global>
+.archive-home .monitor-view-all{display:flex;justify-content:space-between;align-items:center;padding:12px 2px 14px;border-top:1px solid #d9d3c7;color:#1b4e47;font:700 12px/1.4 Arial,sans-serif;text-decoration:none}
+.archive-home .monitor-view-all:hover,.archive-home .monitor-view-all:focus-visible{text-decoration:underline;text-underline-offset:3px}
+</style>
+
+<style is:global>
+/* Homepage alignment refinements: keep the original content and components. */
+.archive-home .home-content-layout {
+  row-gap: 26px !important;
+  column-gap: 24px !important;
+}
+.archive-home .home-editorial-grid {
+  gap: 24px !important;
+  padding-top: 18px !important;
+  align-items: stretch !important;
+}
+.archive-home .corridor-monitor {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 15px 18px 0 !important;
+}
+.archive-home .monitor-heading { flex: none; }
+.archive-home .monitor-news-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto !important;
+  max-height: none !important;
+  overflow-y: auto;
+}
+.archive-home .monitor-view-all { flex: none; margin-top: auto; }
+.archive-home .home-compact-opinions { min-width: 0; }
+.archive-home .home-compact-opinions .na-features.na-newsroom {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+.archive-home .home-compact-opinions .na-features-heading {
+  min-height: 0 !important;
+  margin-bottom: 13px !important;
+}
+.archive-home .home-compact-opinions .na-news-grid {
+  height: 500px !important;
+  min-height: 500px !important;
+  overflow: hidden;
+}
+.archive-home .home-main-column { min-width: 0; }
+.archive-home .home-main-column .decline-shell { margin-top: 0 !important; }
+.archive-home .home-leadership-column {
+  margin-top: 0 !important;
+  align-self: stretch;
+}
+.archive-home .home-leadership-panel { min-width: 0; }
+@media (min-width: 1081px) {
+  .archive-home .home-editorial-grid { grid-template-columns: minmax(0, 0.35fr) minmax(0, 0.65fr) !important; }
+  .archive-home .corridor-monitor { height: 100%; }
+}
+@media (min-width: 721px) and (max-width: 1080px) {
+  .archive-home .home-editorial-grid { grid-template-columns: minmax(0, .38fr) minmax(0, .62fr) !important; }
+  .archive-home .corridor-monitor { height: 100%; }
+  .archive-home .home-compact-opinions .na-news-grid { height: 500px !important; }
+}
+@media (max-width: 720px) {
+  .archive-home .home-content-layout { gap: 22px !important; }
+  .archive-home .home-editorial-grid { grid-template-columns: minmax(0,1fr) !important; gap: 22px !important; }
+  .archive-home .corridor-monitor { height: auto; }
+  .archive-home .monitor-news-list { flex: none; height: 340px !important; max-height: 340px !important; }
+  .archive-home .home-compact-opinions .na-news-grid { height: auto !important; min-height: 0 !important; }
+  .archive-home .home-leadership-column { margin-top: 0 !important; }
+}
+</style>
+<style is:global>
+/* Final editorial alignment: wider monitor and matched lower edges. */
+@media (min-width: 721px) {
+  .archive-home .home-editorial-grid {
+    grid-template-columns: minmax(0, 40fr) minmax(0, 60fr) !important;
+    align-items: stretch !important;
+  }
+  .archive-home .corridor-monitor {
+    height: 100% !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    box-sizing: border-box;
+  }
+  .archive-home .monitor-news-list {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    height: 0 !important;
+    max-height: none !important;
+    overflow-y: auto;
+  }
+  .archive-home .monitor-view-all { flex: 0 0 auto !important; }
+  .archive-home .home-compact-opinions .na-features.na-newsroom {
+    padding-bottom: 0 !important;
+    margin-bottom: 0 !important;
+  }
+  .archive-home .home-compact-opinions .na-news-grid {
+    margin-bottom: 0 !important;
+  }
+}
+@media (max-width: 720px) {
+  .archive-home .home-editorial-grid { grid-template-columns: minmax(0,1fr) !important; }
+  .archive-home .monitor-news-list { height: 340px !important; max-height: 340px !important; flex: none !important; }
+}
+</style>
+
+<style is:global>
+/* Editorial row: remove residual bottom gap caused by component margins/padding. */
+@media (min-width: 721px) {
+  .archive-home .home-editorial-grid {
+    grid-template-columns: minmax(0, 40fr) minmax(0, 60fr) !important;
+    align-items: stretch !important;
+    gap: 22px !important;
+  }
+  .archive-home .home-editorial-grid > * {
+    min-width: 0;
+    margin-block: 0 !important;
+    align-self: stretch !important;
+  }
+  .archive-home .home-compact-opinions .na-features.na-newsroom {
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .archive-home .home-compact-opinions .na-features-shell {
+    width: 100% !important;
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .archive-home .home-compact-opinions .na-news-grid {
+    flex: 1 1 auto !important;
+    height: 500px !important;
+    min-height: 500px !important;
+    margin: 0 !important;
+  }
+  .archive-home .corridor-monitor {
+    height: 100% !important;
+    margin: 0 !important;
+    padding-bottom: 0 !important;
+  }
+  .archive-home .home-content-layout {
+    row-gap: 24px !important;
+  }
+}
+</style>
+
+<style is:global>
+/* Monitor: keep archive link visible and match the Opinions panel bottom edge. */
+@media (min-width: 721px) {
+  .archive-home .home-editorial-grid {
+    align-items: stretch !important;
+  }
+  .archive-home .corridor-monitor {
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    max-height: 610px !important;
+    overflow: hidden !important;
+  }
+  .archive-home .monitor-heading {
+    flex: 0 0 auto !important;
+  }
+  .archive-home .monitor-news-list {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+  }
+  .archive-home .monitor-view-all {
+    flex: 0 0 auto !important;
+    margin-top: 0 !important;
+    padding: 12px 2px 14px !important;
+    background: #faf8f2;
   }
 }
 </style>

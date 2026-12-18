@@ -308,6 +308,7 @@ const localSchemeImages: Record<string, string> = {
   'Super Specialty Hospital, Jagdalpur': 'specialty-hospital.jpg',
   'Mobile Connectivity Expansion': 'mobile-tower.jpg',
   'Shaheed Veer Gunda Dhur Seva Dera': 'shaheed-veer.jpg',
+  'Koppaguda CRPF Camp Marks First Anniversary with Temple and Barracks Opening': 'koppaguda-camp.jpg',
 };
 
 const localImageSlug = (title: string) => title
@@ -430,7 +431,7 @@ const youtubeThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault
               <article class="nb-video-card nb-article-card nb-text-article">
                 <a class="nb-article-cover" href={report.url} target="_blank" rel="noopener noreferrer" aria-label={`Read ${report.title}`}>
                   <span class="nb-cover-fallback" aria-hidden="true"><span>THE NAXAL ARCHIVE</span><strong>{report.publisher}</strong><small>NEWS &amp; REPORTING</small></span>
-                  {report.image && <img src={imageSrc(reportPhoto(report)!)} alt={`Photograph accompanying ${report.title}`} loading="lazy" decoding="async" data-nb-article-image data-nb-featured-image />}
+                  {reportPhoto(report) && <img src={imageSrc(reportPhoto(report)!)} alt={`Photograph accompanying ${report.title}`} loading="lazy" decoding="async" data-nb-article-image data-nb-featured-image />}
                 </a>
                 <div class="nb-video-body">
                   <p class="nb-context">{report.launched} / {report.publisher.toUpperCase()}</p>
@@ -538,7 +539,7 @@ const youtubeThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault
               <article class="nb-video-card nb-article-card nb-text-article">
                 <a class="nb-article-cover" href={report.url} target="_blank" rel="noopener noreferrer" aria-label={`Read ${report.title}`}>
                   <span class="nb-cover-fallback" aria-hidden="true"><span>THE NAXAL ARCHIVE</span><strong>{report.publisher}</strong><small>NEWS &amp; REPORTING</small></span>
-                  {report.image && <img src={imageSrc(reportPhoto(report)!)} alt={`Photograph accompanying ${report.title}`} loading="lazy" decoding="async" data-nb-article-image data-nb-featured-image />}
+                  {reportPhoto(report) && <img src={imageSrc(reportPhoto(report)!)} alt={`Photograph accompanying ${report.title}`} loading="lazy" decoding="async" data-nb-article-image data-nb-featured-image />}
                 </a>
                 <div class="nb-video-body">
                   <p class="nb-context">{report.launched} / {report.publisher.toUpperCase()}</p>
