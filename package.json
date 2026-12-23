@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "npm run validate:data && astro build",
+    "build": "npm run validate:data && astro build && pagefind --site dist",
     "preview": "astro preview",
     "validate:data": "node scripts/validate-data.mjs",
     "sync:data": "node scripts/sync-public-data.mjs"
@@ -18,5 +18,8 @@
     "maplibre-gl": "^5.0.0",
     "papaparse": "^5.5.0",
     "typescript": "^5.7.2"
+  },
+  "devDependencies": {
+    "pagefind": "^1.6.0"
   }
 }

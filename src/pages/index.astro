@@ -656,8 +656,17 @@ const heroBanner=url('images/home/red-corridor-banner.png');
     height: 100% !important;
     min-height: 0 !important;
   }
+  /* Trim the excess space above the conflict-decline heading. */
+  .archive-home .home-main-column > :first-child {
+    padding-top: 12px !important;
+    margin-top: 0 !important;
+  }
   .archive-home .home-main-column .decline-shell {
+    margin-top: 0 !important;
     margin-bottom: 0 !important;
+  }
+  .archive-home .home-main-column .decline-shell > :first-child {
+    margin-top: 0 !important;
   }
   .archive-home .home-main-column .map-shell {
     margin-top: 0 !important;
@@ -665,5 +674,25 @@ const heroBanner=url('images/home/red-corridor-banner.png');
 }
 @media (max-width: 720px) {
   .archive-home .home-leadership-column { padding-top: 0 !important; }
+}
+</style>
+
+<style is:global>
+/* Pull the data row closer to the editorial cards without changing either card.
+   Move the timeline by the same amount to preserve chart-card alignment. */
+@media (min-width: 721px) {
+  .archive-home .home-main-column {
+    position: relative;
+    margin-top: -42px !important;
+  }
+  .archive-home .home-leadership-column {
+    position: relative;
+    margin-top: -42px !important;
+    padding-top: 92px !important;
+  }
+  .archive-home .home-content-layout { row-gap: 0 !important; }
+}
+@media (max-width: 720px) {
+  .archive-home .home-main-column { margin-top: -12px !important; }
 }
 </style>

@@ -18,6 +18,121 @@ const {
   </head>
   <body>
     <slot />
+    <div id="archive-search" class="archive-search" hidden>
+      <div class="archive-search-backdrop" data-search-close></div>
+      <section class="archive-search-dialog" role="dialog" aria-modal="true" aria-label="Search the archive">
+        <div class="archive-search-top">
+          <label for="archive-search-input">Search the archive</label>
+          <button type="button" class="archive-search-close" data-search-close aria-label="Close search">✕</button>
+        </div>
+        <div class="archive-search-input-wrap">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.1"/><path d="m16 16 5 5"/></svg>
+          <input id="archive-search-input" type="search" autocomplete="off" placeholder="Search history, incidents, articles..." />
+        </div>
+        <p id="archive-search-status" class="archive-search-status" aria-live="polite">Start typing to search the archive.</p>
+        <div id="archive-search-results" class="archive-search-results"></div>
+      </section>
+    </div>
+    <style is:global>
+      .archive-search-trigger{display:inline-flex;align-items:center;gap:7px;background:transparent;border:0;color:inherit;font:inherit;cursor:pointer;padding:8px 10px;white-space:nowrap}
+      .archive-search-trigger svg,.archive-search-input-wrap svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+      .archive-search-trigger:hover,.archive-search-trigger:focus-visible{opacity:.75}
+      .archive-search[hidden]{display:none!important}
+      .archive-search{position:fixed;inset:0;z-index:99999;display:flex;justify-content:center;align-items:flex-start;padding:clamp(55px,11vh,115px) 16px 20px}
+      .archive-search-backdrop{position:absolute;inset:0;background:rgba(15,28,27,.65)}
+      .archive-search-dialog{position:relative;z-index:1;width:min(760px,100%);max-height:80vh;overflow:auto;background:#f8f6f0;color:#243b38;border-radius:12px;box-shadow:0 20px 70px #0005;padding:22px}
+      .archive-search-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}
+      .archive-search-top label{font-weight:700;font-size:1.15rem}
+      .archive-search-close{border:0;background:transparent;font-size:22px;cursor:pointer;color:inherit;padding:5px}
+      .archive-search-input-wrap{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #c7cfc7;border-radius:7px;padding:12px 14px}
+      .archive-search-input-wrap input{border:0;outline:0;width:100%;min-width:0;font:inherit;background:transparent;color:#243b38}
+      .archive-search-status{font-size:.88rem;color:#596b64;margin:14px 0}
+      .archive-search-results{display:grid;gap:0}
+      .archive-search-result{display:block;padding:14px 3px;border-top:1px solid #dedfd8;text-decoration:none;color:inherit}
+      .archive-search-result:hover .archive-search-result-title{text-decoration:underline}
+      .archive-search-result-title{display:block;font-weight:700;margin-bottom:5px}
+      .archive-search-result-excerpt{display:block;font-size:.9rem;line-height:1.5;color:#53625b}
+      .archive-search-result-excerpt mark{background:#f3dba4;color:#1e2d28}
+      body.archive-search-open{overflow:hidden}
+      @media(max-width:650px){.archive-search-dialog{padding:16px}.archive-search{padding-top:50px}.archive-search-trigger{padding:7px}}
+    </style>
+    <script is:inline>
+      (() => {
+        const panel = document.getElementById('archive-search');
+        const input = document.getElementById('archive-search-input');
+        const results = document.getElementById('archive-search-results');
+        const status = document.getElementById('archive-search-status');
+        if (!panel || !input || !results || !status) return;
+        const icon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.1"/><path d="m16 16 5 5"/></svg>';
+        let trigger = null;
+        let searchApi = null;
+        let timer;
+        let requestId = 0;
+        const escapeHTML = (str) => String(str).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        const close = () => {panel.hidden = true;document.body.classList.remove('archive-search-open');trigger?.focus();};
+        const open = () => {panel.hidden = false;document.body.classList.add('archive-search-open');input.focus();};
+        const install = () => {
+          if (document.querySelector('.archive-search-trigger')) return true;
+          const nav = document.querySelector('.site-header .main-nav');
+          const header = document.querySelector('.site-header');
+          if (!nav && !header) return false;
+          trigger = document.createElement('button');
+          trigger.type = 'button';
+          trigger.className = 'archive-search-trigger';
+          trigger.setAttribute('aria-label','Search the entire archive');
+          trigger.innerHTML = icon + '<span>Search</span>';
+          trigger.addEventListener('click', open);
+          // Keep search as the first navigation action, before the existing links.
+          (nav || header).prepend(trigger);
+          return true;
+        };
+        install();
+        if (!trigger) document.addEventListener('DOMContentLoaded',install,{once:true});
+        panel.querySelectorAll('[data-search-close]').forEach(el=>el.addEventListener('click',close));
+        document.addEventListener('keydown',(e)=>{
+          if (e.key === 'Escape' && !panel.hidden) close();
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {e.preventDefault();open();}
+        });
+        async function runSearch(q) {
+          const id = ++requestId;
+          if (!q.trim()) {results.replaceChildren();status.textContent='Start typing to search the archive.';return;}
+          status.textContent='Searching…';
+          try {
+            if (!searchApi) {
+              const base = window.location.pathname.startsWith('/PilotLWE/') ? '/PilotLWE/' : '/';
+              // Pagefind index is generated after the Astro production build.
+              searchApi = await import(/* @vite-ignore */ `${base.replace(/\/$/,'')}/pagefind/pagefind.js`);
+            }
+            const matches = await searchApi.search(q);
+            const items = await Promise.all(matches.results.slice(0,25).map(x=>x.data()));
+            if (id !== requestId) return;
+            results.replaceChildren();
+            status.textContent = `${matches.results.length} matching result${matches.results.length===1?'':'s'}${matches.results.length>25?' (showing first 25)':''}`;
+            for (const item of items) {
+              const a=document.createElement('a');
+              a.className='archive-search-result';
+              a.href=item.url;
+              const title=document.createElement('span');
+              title.className='archive-search-result-title';
+              title.textContent=item.meta?.title || item.url;
+              const excerpt=document.createElement('span');
+              excerpt.className='archive-search-result-excerpt';
+              // Pagefind excerpts include safe, generated highlight markup.
+              excerpt.innerHTML=item.excerpt || '';
+              a.append(title,excerpt);
+              results.append(a);
+            }
+          } catch(err) {
+            if (id !== requestId) return;
+            results.replaceChildren();
+            status.textContent='Search index is not available yet. Run the production build with Pagefind indexing.';
+            console.warn('Archive search:',err);
+            searchApi=null;
+          }
+        }
+        input.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(()=>runSearch(input.value),220);});
+      })();
+    </script>
     <script is:inline>
       (() => {
         const nav = document.querySelector('.site-header .main-nav');

@@ -5,7 +5,11 @@ interface Props { articles: CollectionEntry<'articles'>[]; }
 const { articles } = Astro.props;
 // The parent Homepage orders all published articles newest-first.
 // Show a rolling window of only the latest five; never manual feature lists.
-const items = articles.slice(0, 5);
+// Keep the newly published rehabilitation article in the five-story rotation.
+// Remaining positions retain the homepage's newest-first ordering.
+const priorityId = 'the-unequal-peace-when-surrender-does-not-mean-freedom';
+const featured = articles.find(item => item.id === priorityId);
+const items = (featured ? [featured, ...articles.filter(item => item.id !== priorityId)] : articles).slice(0, 5);
 const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
 const url = (s: string) => `${base}/${s.replace(/^\/+/, '')}`;
 const asset = (s: string) => {
@@ -15,6 +19,7 @@ const asset = (s: string) => {
   return '/' + (prefix && !clean.startsWith(prefix + '/') ? prefix + '/' : '') + clean;
 };
 const naArticleCover = (id: string) => {
+  if (id === 'the-unequal-peace-when-surrender-does-not-mean-freedom') return '/images/articles/the-unequal-peace.webp';
   if (id === 'whose-liberation-after-all') return '/images/articles/whose-liberation.webp';
   if (id === 'who-stole-their-childhoods') return '/images/articles/children-of-maoists.webp';
   return '';

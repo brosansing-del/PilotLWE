@@ -603,3 +603,67 @@ const heroBanner=url('images/home/red-corridor-banner.png');
   }
 }
 </style>
+
+<!-- Leadership timeline spans the full data section, independently scrollable. -->
+<style is:global>
+@media (min-width: 721px) {
+  .archive-home .home-content-layout { row-gap: 12px !important; align-items: stretch !important; }
+  .archive-home .home-main-column { min-width: 0; align-self: stretch; }
+  .archive-home .home-leadership-column {
+    align-self: stretch !important;
+    display: flex !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+  }
+  .archive-home .home-leadership-panel {
+    flex: 1 1 auto;
+    width: 100%;
+    height: 100% !important;
+    min-height: 0 !important;
+    display: grid !important;
+    grid-template-rows: minmax(0, 1fr) auto !important;
+  }
+  .archive-home .home-leadership-panel iframe {
+    height: 100% !important;
+    min-height: 0 !important;
+    width: 100%;
+    display: block;
+  }
+  .archive-home .home-leadership-footer { padding: 11px 16px !important; }
+  .archive-home .home-main-column .decline-shell { margin-top: 0 !important; }
+}
+@media (max-width: 720px) {
+  .archive-home .home-leadership-column { height: auto !important; margin: 0 !important; }
+  .archive-home .home-leadership-panel { height: auto !important; }
+  .archive-home .home-leadership-panel iframe { height: 650px !important; min-height: 0 !important; }
+}
+</style>
+
+<style is:global>
+/* Align the leadership card with the chart card, not the section title.
+   Keep both sections independent and extend the timeline to the bottom of
+   the data/maps column. */
+@media (min-width: 721px) {
+  .archive-home .home-leadership-column {
+    padding-top: 92px !important;
+    box-sizing: border-box;
+    margin-top: 0 !important;
+    align-self: stretch !important;
+    min-height: 0 !important;
+  }
+  .archive-home .home-leadership-panel {
+    height: 100% !important;
+    min-height: 0 !important;
+  }
+  .archive-home .home-main-column .decline-shell {
+    margin-bottom: 0 !important;
+  }
+  .archive-home .home-main-column .map-shell {
+    margin-top: 0 !important;
+  }
+}
+@media (max-width: 720px) {
+  .archive-home .home-leadership-column { padding-top: 0 !important; }
+}
+</style>
