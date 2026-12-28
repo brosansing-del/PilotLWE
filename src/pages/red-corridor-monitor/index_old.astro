@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import { monitorEntries } from '../../data/redCorridorMonitor';
+const entries = [...monitorEntries].sort((a,b)=>b.sortDate.localeCompare(a.sortDate));
+const years = [...new Set(entries.map(e=>e.sortDate.slice(0,4)))].sort().reverse();
+const categories = [...new Set(entries.map(e=>e.category))].sort();
+const BASE=import.meta.env.BASE_URL.replace(/\/+$/,'');
+const home=BASE+'/' ;
+---
+<BaseLayout title="The Red Corridor Monitor | The Naxal Archive" description="Archive of news and public statements relating to the Red Corridor, with links to original sources.">
+  <Header />
+  <main class="monitor-archive" id="main-content">
+    <nav class="archive-breadcrumb" aria-label="Breadcrumb"><a href={home}>Home</a><span aria-hidden="true">/</span><span>The Red Corridor Monitor</span></nav>
+    <header class="archive-intro"><p class="eyebrow">LATEST DEVELOPMENTS / ARCHIVE</p><h1>The Red Corridor Monitor</h1><p>News, public statements and developments. Browse earlier entries and open the original reports.</p></header>
+    <div class="archive-toolbar">
+      <label>Year<select id="monitor-year"><option value="all">All years</option>{years.map(y=><option value={y}>{y}</option>)}</select></label>
+      <label>Month<select id="monitor-month"><option value="all">All months</option>{Array.from({length:12},(_,i)=>i+1).map(m=><option value={String(m).padStart(2,'0')}>{new Date(2026,m-1,1).toLocaleString('en',{month:'long'})}</option>)}</select></label>
+      <label>Category<select id="monitor-category"><option value="all">All topics</option>{categories.map(c=><option value={c}>{c}</option>)}</select></label>
+      <label class="archive-search">Search<input id="monitor-search" type="search" placeholder="Search news, location or organisation" /></label>
+    </div>
+    <p id="monitor-count" class="result-count" aria-live="polite">{entries.length} developments</p>
+    <div class="archive-results" id="monitor-results">
+      {entries.map(e=><article class="archive-entry" data-year={e.sortDate.slice(0,4)} data-month={e.sortDate.slice(5,7)} data-category={e.category} data-search={`${e.summary} ${e.place} ${e.category}`.toLowerCase()}>
+        <div class="entry-meta"><time datetime={e.sortDate}>{e.date}</time><span>{e.place}</span><span class="entry-category">{e.category}</span></div>
+        <p>{e.summary}</p>
+        <a href={e.source} target="_blank" rel="noopener noreferrer">Read original <span aria-hidden="true">↗</span></a>
+      </article>)}
+    </div>
+    <p id="monitor-empty" class="empty-message" hidden>No developments match these filters.</p>
+    <p class="source-note">Summaries describe statements and reports attributed to their sources. Source links should be checked before publication.</p>
+  </main>
+  <Footer />
+</BaseLayout>
+<script>
+ const year=document.querySelector<HTMLSelectElement>('#monitor-year');
+ const month=document.querySelector<HTMLSelectElement>('#monitor-month');
+ const category=document.querySelector<HTMLSelectElement>('#monitor-category');
+ const search=document.querySelector<HTMLInputElement>('#monitor-search');
+ const items=[...document.querySelectorAll<HTMLElement>('.archive-entry')];
+ const count=document.querySelector<HTMLElement>('#monitor-count');
+ const empty=document.querySelector<HTMLElement>('#monitor-empty');
+ function filter(){let n=0;for(const el of items){const ok=(!year||year.value==='all'||el.dataset.year===year.value)&&(!month||month.value==='all'||el.dataset.month===month.value)&&(!category||category.value==='all'||el.dataset.category===category.value)&&(!search||el.dataset.search?.includes(search.value.trim().toLowerCase()));el.hidden=!ok;if(ok)n++}if(count)count.textContent=`${n} development${n===1?'':'s'}`;if(empty)empty.hidden=n!==0;}
+ for(const el of [year,month,category,search])el?.addEventListener('input',filter);
+</script>
+<style>
+ .monitor-archive{width:min(1160px,calc(100% - 36px));margin:32px auto 85px;color:#19372f}
+ .archive-breadcrumb{display:flex;gap:10px;font:12px Arial,sans-serif;color:#777268;margin-bottom:30px}.archive-breadcrumb a{color:#26554b}
+ .archive-intro{padding:0 0 25px;border-bottom:1px solid #d9d2c4}.eyebrow{font:700 10px Arial,sans-serif;letter-spacing:.18em;color:#985c46}.archive-intro h1{font:normal clamp(34px,4vw,56px)/1.12 Georgia,serif;margin:12px 0}.archive-intro>p:last-child{font:15px/1.7 Georgia,serif;color:#56665e;max-width:740px}
+ .archive-toolbar{display:grid;grid-template-columns:1fr 1fr 1.2fr 2fr;gap:12px;margin:25px 0 15px}.archive-toolbar label{display:flex;flex-direction:column;gap:7px;font:700 11px Arial,sans-serif;color:#6f5548;letter-spacing:.03em}.archive-toolbar select,.archive-toolbar input{width:100%;padding:12px 13px;border:1px solid #d5cfc3;background:#fffdfa;border-radius:7px;font:14px Arial,sans-serif;color:#213c33;min-width:0}
+ .result-count{font:12px Arial,sans-serif;color:#6b716c;margin:15px 0}.archive-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.archive-entry{border:1px solid #ded8ce;background:#fffdf9;border-radius:11px;padding:22px;box-shadow:0 5px 20px #152c2010;display:flex;flex-direction:column;gap:14px}.archive-entry[hidden]{display:none}.entry-meta{display:flex;gap:8px 13px;align-items:center;flex-wrap:wrap;font:11px Arial,sans-serif;color:#69726b}.entry-meta time{font-weight:700;color:#995c43}.entry-category{background:#f2ede3;border-radius:99px;padding:5px 9px;color:#705747}.archive-entry p{font:16px/1.65 Georgia,serif;margin:0;flex:1}.archive-entry a{font:700 12px Arial,sans-serif;color:#1b4e47;text-decoration:underline;text-underline-offset:3px;align-self:flex-start}.archive-entry a:hover{color:#995c43}.empty-message{padding:30px;text-align:center}.source-note{font:12px/1.6 Arial,sans-serif;color:#777268;margin-top:28px}
+ @media(max-width:800px){.archive-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}.archive-results{grid-template-columns:1fr}}
+ @media(max-width:480px){.archive-toolbar{grid-template-columns:1fr}.monitor-archive{width:calc(100% - 28px)}.archive-entry{padding:18px}}
+</style>

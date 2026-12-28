@@ -76,3 +76,4 @@ The dismantling of the Maoist organisation represents a major achievement in Ind
 The senior leadership has largely reclaimed its voice. It is now time for the forgotten ranks to reclaim their lives.
 
 India's victory over armed Maoism will remain incomplete if those who have surrendered continue to live as outsiders in the very society they were promised they could return to.
+

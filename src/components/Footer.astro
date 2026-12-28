@@ -1,16 +1,39 @@
 ---
-const base = import.meta.env.BASE_URL;
+const BASE = import.meta.env.BASE_URL.replace(/\/+$/, '');
+const year = new Date().getFullYear();
+const links = [
+  { label: 'Home', path: '/' },
+  { label: 'History', path: '/history/' },
+  { label: 'Data & Visuals', path: '/data-visuals/' },
+  { label: 'Opinions', path: '/articles/' },
+  { label: 'Victims’ Corner', path: '/victims-corner/' },
+  { label: 'New Beginnings', path: '/new-beginnings/' },
+  { label: 'About Us', path: '/about/' },
+];
 ---
-<footer class="site-footer">
-  <div class="shell footer-grid">
-    <div>
-      <strong>The Naxal Archive</strong>
-      <p>Source-led, versioned and continuously updated.</p>
+<footer class="archive-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a class="footer-name" href={`${BASE}/`}>The Naxal Archive</a>
+      <p class="footer-tagline">The Red Corridor: Past, Present &amp; Beyond</p>
+      <p class="footer-description">Documenting the history of Left-Wing Extremism in India through historical records, major incidents, personal accounts and stories of change.</p>
     </div>
-    <div>
-      <a href={`${base}methodology/`}>Methodology</a><br />
-      <a href={`${base}data/`}>Download data</a><br />
-      <a href={`${base}revisions/`}>Revision log</a>
-    </div>
+    <nav class="footer-nav" aria-label="Footer navigation">
+      {links.map((link) => <a href={`${BASE}${link.path}`}>{link.label}</a>)}
+    </nav>
+    <div class="footer-bottom">© {year} The Naxal Archive. All rights reserved.</div>
   </div>
 </footer>
+<style>
+  .archive-footer{background:#19332e;color:#f4f0e7;padding:43px 22px 20px}
+  .footer-inner{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,420px);column-gap:65px;row-gap:26px}
+  .footer-name{font:700 24px/1.2 Georgia,serif;color:#fff;text-decoration:none}
+  .footer-name:hover{text-decoration:underline;text-underline-offset:4px}
+  .footer-tagline{margin:8px 0 13px;color:#d8c9aa;font:italic 15px/1.4 Georgia,serif}
+  .footer-description{max-width:540px;margin:0;color:#d5dfd8;font:14px/1.7 system-ui,sans-serif}
+  .footer-nav{display:flex;flex-wrap:wrap;align-content:start;gap:12px 23px;padding-top:5px}
+  .footer-nav a{font:500 13px/1.5 system-ui,sans-serif;color:#f4f0e7;text-decoration:none}
+  .footer-nav a:hover{text-decoration:underline;text-underline-offset:4px}
+  .footer-bottom{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.2);padding-top:17px;color:#becbc3;font:12px/1.5 system-ui,sans-serif}
+  @media(max-width:700px){.archive-footer{padding:33px 19px 18px}.footer-inner{grid-template-columns:1fr;row-gap:23px}.footer-nav{gap:12px 18px}.footer-bottom{grid-column:1}}
+</style>

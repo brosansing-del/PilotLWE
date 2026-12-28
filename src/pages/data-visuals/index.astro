@@ -1,748 +1,304 @@
 ---
-import '../../styles/naxal-section-headings.css';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
+import ArchiveVideoCollection from '../../components/ArchiveVideoCollection.astro';
+import { getCollection } from 'astro:content';
 
-const BASE = import.meta.env.BASE_URL.replace(/\/+$/, '');
+// Every article appears once in the same compact grid, including featured stories.
+const articles = (await getCollection('articles')).sort((a, b) => {
+  const featuredDifference = Number(Boolean(b.data.featured)) - Number(Boolean(a.data.featured));
+  if (featuredDifference) return featuredDifference;
+  return new Date(b.data.published).valueOf() - new Date(a.data.published).valueOf();
+});
 
-const pageUrl = (path: string) =>
-  `${BASE}/${path.replace(/^\/+/, '')}`;
+type Article = (typeof articles)[number];
+const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
+const url = (path: string) => `${base}/${path.replace(/^\/+/, '')}`;
+const asset = (path: string) => /^(https?:)?\/\//.test(path) || path.startsWith('data:') ? path : url(path);
+const data = (item: Article) => item.data as Record<string, any>;
+// Keep the original artwork visible even if article metadata omits a cover field.
+// Other articles continue to use their existing cover/image/heroImage values.
+const opinionsCoverImages: Record<string, string> = {
+  'who-stole-their-childhoods': '/images/articles/children-of-maoists.webp',
+  'whose-liberation-after-all': '/images/articles/sameela-mother-child.webp',
+};
+const imageFor = (item: Article) => {
+  const image = opinionsCoverImages[item.id] || data(item).cover || data(item).image || data(item).heroImage || '';
+  return typeof image === 'string' ? (image ? asset(image) : '') : image?.src || '';
+};
+const descriptionFor = (item: Article) => String(data(item).dek || data(item).description || data(item).excerpt || '');
+const categoryFor = (item: Article) => String(data(item).section || 'Opinions');
+const dateFor = (item: Article) => new Date(data(item).published).toLocaleDateString('en-IN', {
+  day: 'numeric', month: 'short', year: 'numeric'
+});
+const categories = [...new Set(articles.map(categoryFor))].sort((a, b) => {
+  if (a === 'Opinions') return -1;
+  if (b === 'Opinions') return 1;
+  return a.localeCompare(b);
+});
+
+// The quoted testimony comes from the existing article's own Markdown body.
+// No changes to the article text, frontmatter or content schema are required.
+const quoteFor = (item: Article) => {
+  // Quote cards read the existing Markdown; Sameela's card shows a short excerpt.
+  const id = item.id;
+  if (id !== 'who-stole-their-childhoods' && id !== 'whose-liberation-after-all') return null;
+
+  const body = String((item as any).body || '');
+  const quotedLine = body.split(/\r?\n/).find(line => /^\s*>\s*[“"‘']/.test(line));
+  if (quotedLine) {
+    const raw = quotedLine.replace(/^\s*>\s*/, '').trim();
+    const separator = raw.lastIndexOf(' — ');
+    if (separator > -1) {
+      const words = raw.slice(0, separator).trim();
+      const credit = raw.slice(separator + 3)
+        .replace(/,?\s*as quoted in (?:the )?(?:supplied )?article\.?$/i, '')
+        .trim();
+
+      if (id === 'whose-liberation-after-all') {
+        const excerpt = words.match(/I wanted to keep the child, but that was not my decision to make/i);
+        if (excerpt) return { words: '“' + excerpt[0] + '…”', credit: credit || 'Sameela, Narayanpur' };
+      }
+      return { words, credit };
+    }
+  }
+
+  // Fallbacks are taken from the previously supplied article text.
+  if (id === 'whose-liberation-after-all') {
+    return {
+      words: '“I wanted to keep the child, but that was not my decision to make…”',
+      credit: 'Sameela, Narayanpur'
+    };
+  }
+  return {
+    words: '“I was 12 when I heard my ma was killed in an encounter. I never saw her. And I never understood why she left.”',
+    credit: 'Badru'
+  };
+};
+// Only images directly traceable to the cited original reports are displayed.
+// If a source image cannot be verified, the card uses a text placeholder.
+const surrenderVoices = [
+  { name: 'Samir Mahto', rank: 'SZCM · West Bengal', date: '23 Oct 2026', title: 'Why Armed Struggle Cannot Change Society', description: 'After years in the forests of Jharkhand, Mahto surrendered with his wife Malati and publicly questioned the use of weapons to bring about social change.', medium: 'Press briefing', image: asset('/images/interviews/samir-mahto.webp'), credit: 'ETV Bharat', links: [{label:'Read Original',href:'https://www.etvbharat.com/en/bharat/maoist-leaders-from-jharkhand-surrender-at-lalbazar-with-large-quantities-of-firearms-and-ammunition-enn26102303069'}] },
+  { name: 'Nine Former Women Cadres', rank: 'Rekha Munda, Basumati Jerai and seven others', date: '23 May 2026', title: 'Women Cadres Recount Life Inside the Movement', description: 'A group interview describes the women’s experiences in the forests, the circumstances that led them into the movement and their reasons for leaving.', medium: 'Group interview', image: asset('/images/interviews/women-cadres.webp'), credit: 'ETV Bharat', links: [{label:'Read Original',href:'https://www.etvbharat.com/en/offbeat/women-naxalites-who-surrendered-before-the-police-in-jharkhand-recollect-their-life-in-the-jungles-enn26052302446'}] },
+  { name: 'Sunita Murmu', rank: 'Former cadre · Jharkhand', date: '28 Apr 2025', title: 'A Journey Out of Coercion', description: 'Murmu told reporters that she had been taken away from home under a false pretext and later attempted to escape after realising she had been misled.', medium: 'Media statement', image: asset('/images/interviews/sunita-murmu.webp'), credit: 'Ommcom News', links: [{label:'Read Original',href:'https://ommcomnews.com/india-news/absconding-woman-maoist-in-jharkhand-surrenders-two-more-ultras-arrested/'}] },
+  { name: 'Rampado Lohra', rank: 'Former cadre · Jharkhand', date: '28 Feb 2021', title: 'From Maoist Uniforms to a New Livelihood', description: 'Lohra described rebuilding his life through rehabilitation and moving from stitching Maoist uniforms to making uniforms for police personnel.', medium: 'Feature interview', image: 'https://cf-images.assettype.com/TNIE%2Fimport%2F2021%2F2%2F28%2Foriginal%2FGIVING_NAI_DISHA.jpg?auto=format%2Ccompress&fit=max&w=960', credit: 'The New Indian Express', links: [{label:'Read Original',href:'https://www.newindianexpress.com/good-news/2021/Feb/28/giving-naidisha-to-maoists-in-jharkhand-who-shun-violence-2269906.html'}] },
+  { name: 'Kundan Pahan', rank: 'Former JRC member · Jharkhand', date: '15 May 2017', title: 'Two Decades Lost to Armed Struggle', description: 'At surrender, Pahan reportedly said he had wasted 20 years, criticised the movement’s direction and encouraged cadres to work with the government.', medium: 'Media interaction', image: asset('/images/interviews/kundan-pahan.webp'), credit: 'Scroll / Hindustan Times', links: [{label:'Read Telegraph',href:'https://www.telegraphindia.com/india/outrage-over-rebel-surrender/cid/1500044'},{label:'Read Scroll',href:'https://scroll.in/latest/837637/top-maoist-commander-kundan-pahan-surrenders-before-jharkhand-police'}] },
+];
+
 ---
-
-<BaseLayout
-  title="Data & Visuals — The Naxal Archive"
-  description="Interactive datasets, maps and visual records on Left Wing Extremism in India."
->
+<BaseLayout>
   <Header />
+  <main class="na-library" id="main-content">
+    <div class="na-library-shell">
+      <nav class="na-library-breadcrumb" aria-label="Breadcrumb">
+        <a href={url('')}>Home</a><span aria-hidden="true">/</span><span aria-current="page">Opinions</span>
+      </nav>
 
-  <main class="dv-index shell">
+      <header class="na-library-intro">
+        <span class="na-kicker">THE NAXAL ARCHIVE / EDITORIAL</span>
+        <h1>Perspectives <em>&amp; Voices.</em></h1>
+        <p>Analysis, opinions and interviews exploring the history, ideas and human experiences behind Left-Wing Extremism.</p>
+      </header>
 
-    <!-- INTRO -->
-    <section class="intro">
-      <span class="eyebrow">Data & Visuals</span>
+      <ArchiveVideoCollection mode="interviews" />
 
-      <h1 data-na-section-heading="long">
-        Explore the archive
-        through data.
-      </h1>
+      <section class="na-voices-section" aria-labelledby="na-voices-title">
+        <div class="na-voices-heading">
+          <span class="na-kicker" id="na-voices-title">RELATED ARTICLES</span>
+        </div>
+        <div class="na-voices-grid">
+          {surrenderVoices.map(voice => (
+            <article class="na-voice-card">
+              <div class="na-voice-cover">
+                <span class="na-voice-image-fallback" aria-hidden="true">THE NAXAL ARCHIVE<br />PUBLIC TESTIMONY</span>
+                {voice.image && <img src={voice.image} alt={`Source photograph accompanying ${voice.name}'s report`} loading="lazy" decoding="async" onerror="this.style.display='none'" />}
+              </div>
+              <div class="na-voice-content">
+                <div class="na-voice-meta"><span>{voice.medium}</span><span>·</span><time>{voice.date}</time></div>
+                <h3>{voice.title}</h3>
+                <p class="na-voice-person">{voice.name} <span>— {voice.rank}</span></p>
+                <p class="na-voice-description">{voice.description}</p>
+                <div class="na-voice-footer">
+                  <span class="na-voice-credit">Courtesy: {voice.credit}</span>
+                  <div class="na-voice-links">
+                  {voice.links.map(link => <a href={link.href} target="_blank" rel="noopener noreferrer">{link.label} <span aria-hidden="true">↗</span></a>)}
+                  </div>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
 
-      <p>
-        Structured records, source-led tables and visual summaries covering leadership, major incidents and the human cost of conflict.
-      </p>
-    </section>
-    <section class="entry-grid">
+      </section>
 
 
-
-
-      <!-- DATASET 02: COMPLETE COLOUR-CODED LEADERSHIP TIMELINE -->
-      <a class="entry-card" href={pageUrl('data-visuals/leadership-attrition-timeline/')}>
-        <div class="attrition-preview" aria-hidden="true">
-          <div class="attrition-preview-top">LEADERSHIP ATTRITION · 2019–2026</div>
-          <div class="attrition-preview-metrics">
-            <strong>35</strong><span>recorded developments</span>
+      <section id="articles" class="na-library-collection" aria-label="Browse opinions and editorial articles">
+        <div class="na-library-toolbar">
+          <h2 class="na-articles-heading">Articles &amp; Analysis</h2>
+          <div class="na-library-filter" data-na-article-filters aria-label="Filter articles by category">
+            <button type="button" data-na-category="all" class="is-selected" aria-pressed="true">All</button>
+            {categories.map(category => (
+              <button type="button" data-na-category={category} aria-pressed="false">{category}</button>
+            ))}
           </div>
-          <div class="attrition-preview-chart">
-            <span><i style="height:12.5%"></i><small>19</small></span>
-            <span><i style="height:0%"></i><small>20</small></span>
-            <span><i style="height:37.5%"></i><small>21</small></span>
-            <span><i style="height:18.75%"></i><small>22</small></span>
-            <span><i style="height:18.75%"></i><small>23</small></span>
-            <span><i style="height:6.25%"></i><small>24</small></span>
-            <span><i style="height:100%"></i><small>25</small></span>
-            <span><i style="height:25%"></i><small>26</small></span>
+        </div>
+
+        {articles.length > 0 ? (
+          <div class="na-library-grid">
+            {articles.map(item => {
+              const quote = quoteFor(item);
+              return (
+                <article class="na-article-tile" data-na-tile data-na-section={categoryFor(item)}>
+                  <a class="na-tile-image" href={url(`articles/${item.id}/`)} aria-label={`Read ${data(item).title}`}>
+                    {imageFor(item) ? (
+                      <img src={imageFor(item)} alt={`Cover image for ${data(item).title}`} loading="lazy" decoding="async" />
+                    ) : (
+                      <span class="na-placeholder">THE NAXAL ARCHIVE</span>
+                    )}
+                  </a>
+                  <div class="na-tile-text">
+                    <div class="na-tile-meta">
+                      <span>{categoryFor(item)}</span><span aria-hidden="true">·</span><time>{dateFor(item)}</time>
+                    </div>
+                    <h2><a href={url(`articles/${item.id}/`)}>{data(item).title}</a></h2>
+                    {quote ? (
+                      <blockquote class="na-tile-quote">
+                        <p>{quote.words}</p>
+                        <cite>— {quote.credit}</cite>
+                      </blockquote>
+                    ) : (
+                      <p class="na-tile-description">{descriptionFor(item)}</p>
+                    )}
+                    <a class="na-tile-link" href={url(`articles/${item.id}/`)}>
+                      Read article <span aria-hidden="true">↗</span>
+                    </a>
+                  </div>
+                </article>
+              );
+            })}
           </div>
-          <div class="attrition-preview-bottom"><b>7 PBMs</b><span>28 other CCMs</span></div>
-        </div>
-        <div class="entry-copy">
-          <span class="entry-kicker">Leadership · Timeline · 2019–2026</span>
-          <h2>CPI (Maoist) Leadership Attrition Timeline</h2>
-          <p>Explore the colour-coded chronology of 35 leadership developments, with annual PBM and CCM counts, portraits, searchable records and source links.</p>
-          <strong class="explore-link">Explore timeline →</strong>
-        </div>
-      </a>
-
-
-
-      <!-- NEW: USER-SUPPLIED HORIZONTAL INCIDENT TIMELINE (2004–2026) -->
-      <a class="entry-card" href={pageUrl('data-visuals/incident-timeline/')}>
-        <div class="incident-timeline-preview" aria-hidden="true">
-          <span class="incident-preview-eyebrow">LEFT-WING EXTREMISM IN INDIA</span>
-          <strong class="incident-preview-headline">Major<br />incidents.</strong>
-          <div class="incident-preview-rule"><i></i><i></i><i></i><i></i><i></i></div>
-          <div class="incident-preview-footer"><span>INTERACTIVE CHRONOLOGY</span><b>2004 — 2026</b></div>
-        </div>
-        <div class="entry-copy">
-          <span class="entry-kicker">Major incidents · Interactive timeline · 2004–2026</span>
-          <h2>LWE Incident Timeline (2004–2026)</h2>
-          <p>Browse the supplied chronological incident cards with photographs, locations and casualty figures. Navigate by year or move between incidents.</p>
-          <strong class="explore-link">Explore timeline →</strong>
-        </div>
-      </a>
-
-      <!-- DATASET 04 -->
-
-      <a
-        class="entry-card"
-        href={pageUrl('data-visuals/major-incidents/')}
-      >
-
-        <div class="visual-preview fatalities-preview">
-          <span>Major incidents · conflict record</span>
-
-          <div class="fatality-lines" aria-hidden="true">
-            <i style="height:35%"></i>
-            <i style="height:49%"></i>
-            <i style="height:72%"></i>
-            <i style="height:100%"></i>
-            <i style="height:61%"></i>
-            <i style="height:31%"></i>
-            <i style="height:16%"></i>
-          </div>
-
-          <strong>2000 → 2026</strong>
-        </div>
-
-        <div class="entry-copy">
-          <span class="entry-kicker">Major incidents · 2000–2026</span>
-
-          <h2>Major LWE Incidents (2000–2026)</h2>
-
-          <p>
-            Explore major LWE incidents, annual trends and casualty breakdowns
-            across the recorded period.
-          </p>
-
-          <strong class="explore-link">Explore data →</strong>
-        </div>
-
-      </a>
-
-      <!-- DATASET 04: USER-SUPPLIED SECURITY PERSONNEL DEATHS INFOGRAPHIC -->
-      <a class="entry-card" href={pageUrl('data-visuals/security-personnel-deaths/')}>
-        <div class="deaths-picture-preview">
-          <img src={`${BASE}/images/data/security-personnel-deaths-preview.webp`}
-               alt="Security Personnel Deaths in LWE Violence infographic, 2004 to 2026"
-               loading="lazy" />
-        </div>
-        <div class="entry-copy">
-          <span class="entry-kicker">Human cost · Security forces</span>
-          <h2>Security Personnel Deaths (2004–2026)</h2>
-          <p>View the supplied animated infographic showing annual security personnel fatalities linked to LWE violence.</p>
-          <strong class="explore-link">Explore visual →</strong>
-        </div>
-      </a>
-
-      <!-- DATASET 05: SATP-SOURCED CIVILIAN FATALITIES -->
-      <a class="entry-card" href={pageUrl('data-visuals/civilian-deaths/')}>
-        <div class="civilian-preview" aria-hidden="true">
-          <span class="civilian-preview-kicker">Civilian fatalities · Annual trend</span>
-          <div class="civilian-preview-bars">
-            <i style="height:41%"></i><i style="height:27%"></i>
-            <i style="height:54%"></i><i style="height:100%"></i>
-            <i style="height:39%"></i><i style="height:22%"></i>
-            <i style="height:14%"></i><i style="height:9%"></i>
-          </div>
-          <div class="civilian-preview-caption"><strong>2004</strong><span>Lives behind the numbers</span><strong>2026*</strong></div>
-        </div>
-        <div class="entry-copy">
-          <span class="entry-kicker">Human cost · Civilians</span>
-          <h2>Civilian Deaths in LWE Violence (2004–2026)</h2>
-          <p>Explore year-wise civilian fatalities using provisional South Asia Terrorism Portal records, with 2026 marked as partial.</p>
-          <strong class="explore-link">Explore visual →</strong>
-        </div>
-      </a>
-
-    </section>
-
+        ) : (
+          <p class="na-library-empty">Articles and perspectives will appear here as they are published.</p>
+        )}
+        <p class="na-library-empty" data-na-no-match hidden>No articles in this category yet. Select All to see the full collection.</p>
+      </section>
+    </div>
   </main>
-
   <Footer />
 </BaseLayout>
 
+<script>
+  document.querySelectorAll<HTMLImageElement>('[data-voice-image]').forEach(img => {
+    img.addEventListener('error', () => { img.hidden = true; });
+    if (img.complete && img.naturalWidth === 0) img.hidden = true;
+  });
+  const toolbar = document.querySelector<HTMLElement>('[data-na-article-filters]');
+  if (toolbar) {
+    const buttons = Array.from(toolbar.querySelectorAll<HTMLButtonElement>('[data-na-category]'));
+    const tiles = Array.from(document.querySelectorAll<HTMLElement>('[data-na-tile]'));
+    const empty = document.querySelector<HTMLElement>('[data-na-no-match]');
+    buttons.forEach(button => button.addEventListener('click', () => {
+      const value = button.dataset.naCategory || 'all';
+      buttons.forEach(other => {
+        const selected = other === button;
+        other.classList.toggle('is-selected', selected);
+        other.setAttribute('aria-pressed', String(selected));
+      });
+      let visible = 0;
+      tiles.forEach(tile => {
+        const match = value === 'all' || tile.dataset.naSection === value;
+        tile.hidden = !match;
+        if (match) visible++;
+      });
+      if (empty) empty.hidden = visible !== 0 || tiles.length === 0;
+    }));
+  }
+</script>
 
 <style>
-
-  .dv-index {
-    padding-top: 54px;
-    padding-bottom: 80px;
-  }
-
-
-  /* INTRO */
-
-  .intro {
-    max-width: 780px;
-    margin-bottom: 42px;
-  }
-
-  .eyebrow {
-    display: block;
-
-    font-family: system-ui, sans-serif;
-    font-size: 10px;
-    font-weight: 800;
-
-    letter-spacing: .12em;
-    text-transform: uppercase;
-
-    color: #9c4f37;
-  }
-
-  .intro h1 {
-    margin: 9px 0 18px;
-
-    font-family: Georgia, serif;
-    font-size: clamp(42px, 6vw, 70px);
-    font-weight: 700;
-    line-height: .98;
-
-    letter-spacing: -.035em;
-
-    color: #111b20;
-  }
-
-  .intro p {
-    margin: 0;
-
-    font-family: Georgia, serif;
-    font-size: 18px;
-    line-height: 1.55;
-
-    color: #596268;
-  }
-
-
-  /* DATASET GRID */
-
-  .entry-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-
-    gap: 22px;
-  }
-
-
-  /* CARD */
-
-  .entry-card {
-    min-width: 0;
-
-    display: flex;
-    flex-direction: column;
-
-    overflow: hidden;
-
-    background: #fffdf8;
-
-    border: 1px solid #d8d0c3;
-
-    color: #111b20;
-    text-decoration: none;
-
-    transition:
-      transform .2s ease,
-      border-color .2s ease;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-
-    .entry-card:hover {
-      transform: translateY(-3px);
-      border-color: #9c765e;
-    }
-
-  }
-
-
-  /* LEADERSHIP IMAGE */
-
-  .entry-image {
-    width: 100%;
-    height: 330px;
-
-    overflow: hidden;
-
-    background: #172127;
-  }
-
-  .entry-image img {
-    width: 100%;
-    height: 100%;
-
-    display: block;
-
-    object-fit: contain;
-    object-position: center;
-
-    filter: grayscale(100%);
-  }
-
-
-  /* CONTENT */
-
-  .entry-copy {
-    flex: 1;
-
-    display: flex;
-    flex-direction: column;
-
-    padding: 34px 34px 30px;
-  }
-
-  .entry-kicker {
-    margin-bottom: 18px;
-
-    font-family: system-ui, sans-serif;
-    font-size: 10px;
-    font-weight: 800;
-
-    letter-spacing: .11em;
-    text-transform: uppercase;
-
-    color: #9c4f37;
-  }
-
-  .entry-copy h2 {
-    margin: 0 0 18px;
-
-    font-family: Georgia, serif;
-    font-size: clamp(28px, 3vw, 39px);
-    font-weight: 700;
-    line-height: 1.04;
-
-    letter-spacing: -.025em;
-
-    color: #111b20;
-  }
-
-  .entry-copy p {
-    margin: 0 0 30px;
-
-    font-family: Georgia, serif;
-    font-size: 17px;
-    line-height: 1.55;
-
-    color: #65645f;
-  }
-
-  .explore-link {
-    margin-top: auto;
-
-    font-family: Georgia, serif;
-    font-size: 18px;
-
-    color: #111b20;
-  }
-
-
-  /* VISUAL PREVIEWS */
-
-  .visual-preview {
-    height: 330px;
-
-    padding: 32px;
-
-    display: flex;
-    flex-direction: column;
-
-    background: #ebe5d9;
-
-    border-bottom: 1px solid #d8d0c3;
-  }
-
-  .visual-preview > span {
-    font-family: system-ui, sans-serif;
-    font-size: 10px;
-    font-weight: 800;
-
-    letter-spacing: .12em;
-    text-transform: uppercase;
-
-    color: #8d4935;
-  }
-
-
-  /* INFRASTRUCTURE PREVIEW */
-
-  .preview-bars {
-    flex: 1;
-
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-around;
-
-    gap: 18px;
-
-    padding: 38px 12px 12px;
-  }
-
-  .preview-bars i {
-    width: 38px;
-
-    display: block;
-
-    background: #b78668;
-
-    border-radius: 2px 2px 0 0;
-  }
-
-  .preview-years {
-    display: flex;
-    justify-content: space-around;
-
-    padding: 0 8px;
-  }
-
-  .preview-years small {
-    font-family: system-ui, sans-serif;
-    font-size: 9px;
-    font-weight: 700;
-
-    color: #59544e;
-  }
-
-
-  /* SURRENDER PREVIEW */
-
-  .surrender-preview {
-    justify-content: space-between;
-
-    background: #182326;
-
-    color: #fffdf8;
-  }
-
-  .surrender-preview > span {
-    color: #d4a88a;
-  }
-
-  .surrender-preview > strong {
-    font-family: Georgia, serif;
-    font-size: 31px;
-    font-weight: 700;
-  }
-
-  .trend-line {
-    height: 120px;
-
-    display: flex;
-    align-items: flex-end;
-    gap: 9px;
-  }
-
-  .trend-line i {
-    flex: 1;
-
-    min-width: 8px;
-
-    background: #c4a284;
-  }
-
-  .trend-line i:nth-child(1) {
-    height: 26%;
-  }
-
-  .trend-line i:nth-child(2) {
-    height: 56%;
-  }
-
-  .trend-line i:nth-child(3) {
-    height: 39%;
-  }
-
-  .trend-line i:nth-child(4) {
-    height: 62%;
-  }
-
-  .trend-line i:nth-child(5) {
-    height: 100%;
-  }
-
-  .trend-line i:nth-child(6) {
-    height: 34%;
-  }
-
-
-  /* SECURITY-FORCE CAMPS PREVIEW */
-
-  .camps-preview {
-    justify-content: space-between;
-    background: #e3ebe7;
-  }
-
-  .camp-lines {
-    display: grid;
-    gap: 13px;
-    margin: 30px 0;
-  }
-
-  .camp-lines i {
-    display: block;
-    height: 8px;
-    background: #416e62;
-  }
-
-  .camps-preview > strong,
-  .fatalities-preview > strong {
-    font-family: Georgia, serif;
-    font-size: 31px;
-    font-weight: 700;
-  }
-
-
-  /* FATALITIES PREVIEW */
-
-  .fatalities-preview {
-    justify-content: space-between;
-    background: #2a2020;
-    color: #fffdf8;
-  }
-
-  .fatalities-preview > span {
-    color: #dfa181;
-  }
-
-  .fatality-lines {
-    height: 120px;
-    display: flex;
-    align-items: flex-end;
-    gap: 10px;
-  }
-
-  .fatality-lines i {
-    flex: 1;
-    min-width: 8px;
-    background: #b86548;
-  }
-
-
-  /*
-    TABLET / iPAD
-  */
-
-  @media (max-width: 900px) {
-
-    .entry-grid {
-      grid-template-columns: 1fr;
-    }
-
-    .entry-card {
-      max-width: 720px;
-    }
-
-  }
-
-
-  /*
-    iPHONE / SMALL MOBILE
-  */
-
-  @media (max-width: 600px) {
-
-    .dv-index {
-      padding-top: 30px;
-      padding-bottom: 55px;
-    }
-
-    .intro {
-      margin-bottom: 30px;
-    }
-
-    .intro h1 {
-      font-size: 45px;
-      line-height: .98;
-    }
-
-    .intro p {
-      font-size: 16px;
-      line-height: 1.5;
-    }
-
-
-    /*
-      Critical iOS fix:
-      do not let Safari stretch/crop portrait images.
-    */
-
-    .entry-image {
-      height: 245px;
-    }
-
-    .entry-image img {
-      width: 100%;
-      height: 100%;
-
-      object-fit: contain;
-      object-position: center;
-
-      display: block;
-    }
-
-
-    .visual-preview {
-      height: 245px;
-      padding: 24px;
-    }
-
-
-    .entry-copy {
-      padding: 26px 26px 28px;
-    }
-
-    .entry-copy h2 {
-      font-size: 32px;
-      line-height: 1.05;
-    }
-
-    .entry-copy p {
-      font-size: 16px;
-      line-height: 1.52;
-      margin-bottom: 25px;
-    }
-
-    .explore-link {
-      font-size: 17px;
-    }
-
-
-    .preview-bars {
-      gap: 8px;
-      padding-top: 28px;
-    }
-
-    .preview-bars i {
-      width: 26px;
-    }
-
-  }
-
-
-  /*
-    VERY SMALL iPHONES
-  */
-
-  @media (max-width: 390px) {
-
-    .intro h1 {
-      font-size: 40px;
-    }
-
-    .entry-copy h2 {
-      font-size: 29px;
-    }
-
-    .entry-image,
-    .visual-preview {
-      height: 220px;
-    }
-
-  }
-
-
-  /* Human cost previews */
-  .deaths-picture-preview, .civilian-preview {
-    height: 330px;
-    overflow: hidden;
-    border-bottom: 1px solid #d8d0c3;
-  }
-  .deaths-picture-preview { background: #14100e; }
-  .deaths-picture-preview img { display: block; width: 100%; height: 100%; object-fit: contain; }
-  .civilian-preview {
-    background: linear-gradient(145deg, #2d1719 0%, #171719 86%);
-    color: #fff7ee;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 28px 28px 22px;
-  }
-  .civilian-preview-kicker { font: 800 11px system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #e0a59c; }
-  .civilian-preview-bars { display: flex; align-items: flex-end; gap: 10px; height: 172px; border-bottom: 1px solid #ab7873; padding: 0 14px; }
-  .civilian-preview-bars i { flex: 1; min-width: 8px; display: block; background: linear-gradient(#ff7968,#9c332f); }
-  .civilian-preview-caption { display: flex; justify-content: space-between; align-items: center; gap: 12px; font: 700 12px system-ui,sans-serif; }
-  .civilian-preview-caption span { font: italic 15px Georgia,serif; color:#e6d4cb; }
-  @media (max-width:600px) {
-    .deaths-picture-preview,.civilian-preview { height:245px; }
-    .civilian-preview { padding:20px; }
-    .civilian-preview-bars { height:112px; }
-    .civilian-preview-caption span { font-size: 12px; }
-  }
-  @media (max-width:390px) { .deaths-picture-preview,.civilian-preview { height:220px; } }
-
-  /* SUPPLIED COLOUR-CODED LEADERSHIP TIMELINE PREVIEW */
-  .attrition-preview {
-    height: 330px;
-    background: #1a2e41;
-    border-bottom: 1px solid #31485c;
-    color: #f5f4ef;
-    display: flex;
-    flex-direction: column;
-    padding: 28px 30px 22px;
-    font-family: system-ui, sans-serif;
-  }
-  .attrition-preview-top {
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: .12em;
-    color: #d6b37d;
-  }
-  .attrition-preview-metrics {
-    display: flex;
-    gap: 12px;
-    align-items: baseline;
-    margin: 15px 0 8px;
-  }
-  .attrition-preview-metrics strong { font-size: 58px; line-height: 1; font-weight: 750; }
-  .attrition-preview-metrics span { font-size: 12px; color: #d1dbe2; }
-  .attrition-preview-chart {
-    display: flex;
-    flex: 1;
-    min-height: 0;
-    gap: 12px;
-    align-items: flex-end;
-    border-bottom: 1px solid #8193a3;
-    padding: 8px 8px 0;
-  }
-  .attrition-preview-chart span {
-    flex: 1;
-    display: flex;
-    height: 100%;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 6px;
-    min-width: 0;
-  }
-  .attrition-preview-chart i {
-    display: block;
-    width: min(100%, 36px);
-    background: linear-gradient(#c8a26a,#8e6141);
-    min-height: 0;
-  }
-  .attrition-preview-chart small { font-size: 10px; font-weight: 700; color: #d9d9d2; }
-  .attrition-preview-bottom { display: flex; gap: 14px; font-size: 12px; margin-top: 18px; }
-  .attrition-preview-bottom b { color: #f2cd8a; }
-  .attrition-preview-bottom span { color: #d5e1eb; }
-  @media (max-width: 600px) {
-    .attrition-preview { height: 245px; padding: 20px; }
-    .attrition-preview-metrics strong { font-size: 38px; }
-    .attrition-preview-metrics { margin: 10px 0 6px; }
-    .attrition-preview-bottom { margin-top: 11px; }
-    .attrition-preview-chart { gap: 7px; }
-  }
-  @media (max-width: 390px) {
-    .attrition-preview { height: 220px; }
-  }
-
-  /* New horizontal incident timeline card: matches the site's editorial palette. */
-  .incident-timeline-preview { display:flex;flex-direction:column;justify-content:space-between;height:330px;overflow:hidden;padding:25px 28px 20px;color:#fff9ed;background:radial-gradient(circle at 85% 10%,#456166 0%,transparent 52%),linear-gradient(145deg,#1d363a,#12262b);border-bottom:1px solid #d2beb0; }
-  .incident-preview-eyebrow { font:800 10px/1.5 system-ui,sans-serif;letter-spacing:.18em;color:#d6c3a1; }
-  .incident-preview-headline {font:400 clamp(40px,4vw,58px)/.95 Georgia,serif;letter-spacing:-.045em;color:#fff9ed;}
-  .incident-preview-rule {display:flex;gap:6px;align-items:center;justify-content:space-between;position:relative;margin:0 0 6px;}
-  .incident-preview-rule:before {content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#c49c7c;}
-  .incident-preview-rule i {width:11px;height:11px;border-radius:50%;background:#c5875f;z-index:1;border:2px solid #fff3db;}
-  .incident-preview-footer {display:flex;justify-content:space-between;gap:12px;align-items:center;font:700 10px/1.4 system-ui,sans-serif;letter-spacing:.08em;color:#e2c7a5;}
-  .incident-preview-footer b {color:#fff9ed;font-weight:700;font-size:12px;white-space:nowrap;}
-  @media(max-width:600px){.incident-timeline-preview{height:245px;padding:19px 20px 16px;}}
+  .na-library{background:#f3efe6;color:#1c3028;min-height:80vh;padding:18px 0 68px;}
+  .na-library *{box-sizing:border-box;}
+  .na-library-shell{width:min(1180px,calc(100% - 48px));margin:0 auto;}
+  .na-library-breadcrumb{display:flex;gap:12px;align-items:center;font:650 11px/1.4 system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#849087;}
+  .na-library-breadcrumb a{color:#48665a;text-decoration:none;}
+  .na-library-breadcrumb a:hover{color:#a95a3d;}
+  .na-kicker{font:800 10px/1.5 system-ui,sans-serif;letter-spacing:.16em;color:#ac5a3c;}
+  .na-library-intro{padding:43px 0 31px;max-width:1000px;}
+  .na-library-intro h1{font:500 clamp(42px,5vw,66px)/1.06 Georgia,'Times New Roman',serif;letter-spacing:-.045em;margin:11px 0 15px;text-wrap:balance;}
+  .na-library-intro h1 em{color:#a65b41;font-weight:400;}
+  .na-library-intro p{color:#59685f;font:17px/1.6 Georgia,serif;max-width:760px;margin:0;}
+  .na-library-toolbar{border-top:1px solid #d4cbbf;border-bottom:1px solid #d4cbbf;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:13px 0;margin-bottom:20px;}
+  .na-toolbar-label{font:800 10px/1.4 system-ui,sans-serif;letter-spacing:.13em;color:#a65b41;}
+  .na-library-filter{display:flex;align-items:center;flex-wrap:wrap;gap:7px;}
+  .na-library-filter button{border:1px solid #cbc8bd;border-radius:99px;background:transparent;color:#405b4f;padding:8px 14px;font:700 11px/1.2 system-ui,sans-serif;cursor:pointer;transition:background .2s,color .2s,border-color .2s;}
+  .na-library-filter button.is-selected,.na-library-filter button:hover{background:#204437;border-color:#204437;color:#fff;}
+  .na-library-filter button:focus-visible{outline:3px solid #ba785e;outline-offset:3px;}
+  .na-library-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch;}
+  .na-article-tile{min-width:0;display:flex;flex-direction:column;overflow:hidden;background:#fffcf6;border:1px solid #ddd4c7;box-shadow:0 5px 15px rgba(28,41,31,.025);transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;}
+  .na-article-tile[hidden]{display:none!important;}
+  .na-article-tile:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgba(28,41,31,.095);border-color:#c7ae99;}
+  .na-tile-image{display:block;aspect-ratio:16/10;overflow:hidden;background:#25483c;position:relative;}
+  .na-tile-image img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s ease;}
+  .na-tile-image:hover img{transform:scale(1.04);}
+  .na-placeholder{display:grid;place-items:center;height:100%;color:#f5ede0;font:800 11px system-ui,sans-serif;letter-spacing:.12em;}
+  .na-tile-text{padding:22px 23px 20px;display:flex;flex:1;flex-direction:column;min-width:0;}
+  .na-tile-meta{display:flex;flex-wrap:wrap;gap:9px;align-items:center;color:#a85b40;font:800 10px/1.5 system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;}
+  .na-tile-meta time{color:#7d8177;font-weight:600;letter-spacing:.02em;text-transform:none;}
+  .na-tile-text h2{font:500 clamp(23px,2.05vw,28px)/1.18 Georgia,serif;letter-spacing:-.025em;margin:13px 0 13px;overflow-wrap:break-word;}
+  .na-tile-text h2 a{color:#1b3128;text-decoration:none;}
+  .na-tile-text h2 a:hover{color:#a85b40;}
+  .na-tile-description{font:15px/1.65 Georgia,serif;color:#606d62;margin:0 0 22px;}
+  .na-tile-quote{margin:0 0 22px;padding:0 0 0 14px;border-left:3px solid #b66a4a;color:#526458;}
+  .na-tile-quote p{font:italic 15px/1.55 Georgia,serif;margin:0 0 8px;}
+  .na-tile-quote cite{display:block;font:600 10px/1.5 system-ui,sans-serif;color:#a05a42;font-style:normal;}
+  .na-tile-link{margin-top:auto;padding-top:14px;border-top:1px solid #e2dcd1;display:flex;align-items:center;justify-content:space-between;color:#245044;font:800 12px/1.3 system-ui,sans-serif;text-decoration:none;}
+  .na-tile-link span{font-size:16px;color:#a75a40;}
+  .na-tile-link:hover{color:#a85b40;}
+  .na-library-empty{padding:24px 18px;color:#5e6e62;background:#fffcf6;border:1px solid #ddd4c7;font:15px/1.6 Georgia,serif;}
+  .na-library-empty[hidden]{display:none!important;}
+  @media(max-width:960px){.na-library-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.na-library-intro{padding-top:38px;}}
+  @media(max-width:640px){.na-library{padding:16px 0 48px;}.na-library-shell{width:calc(100% - 32px);}.na-library-intro{padding:29px 0 25px;}.na-library-intro h1{font-size:clamp(39px,9vw,52px);}.na-library-intro p{font-size:16px;}.na-library-toolbar{align-items:flex-start;flex-direction:column;gap:12px;}.na-library-grid{grid-template-columns:1fr;gap:16px;}.na-tile-text{padding:20px;}.na-tile-text h2{font-size:25px;}}
+  @media(prefers-reduced-motion:reduce){.na-article-tile,.na-tile-image img,.na-library-filter button{transition:none;}}
+
+  /* OPINIONS INTERVIEWS FIRST: LOCAL LAYOUT */
+  .na-articles-heading{margin:0;color:#1c3028;font:500 clamp(27px,2.7vw,36px)/1.15 Georgia,serif;letter-spacing:-.035em;}
+  .na-library-collection{scroll-margin-top:24px;}
+  :global(.na-library .na-library-shell .av-interviews){background:transparent;border-top:0;padding:0 0 38px;scroll-margin-top:24px;}
+  :global(.na-library .na-library-shell .av-interviews .av-shell){width:100%;max-width:none;margin:0;}
+  :global(.na-library .na-library-shell .av-interviews .av-grid){grid-template-columns:repeat(3,minmax(0,1fr));}
+  :global(.na-library .na-library-shell .av-interviews .av-section-head){margin-bottom:22px;}
+  @media(max-width:960px){:global(.na-library .na-library-shell .av-interviews .av-grid){grid-template-columns:repeat(2,minmax(0,1fr));}}
+  @media(max-width:700px){:global(.na-library .na-library-shell .av-interviews .av-grid){grid-template-columns:1fr;}:global(.na-library .na-library-shell .av-interviews){padding-bottom:26px;}}
+
+  /* Former-cadre public testimony: matching the existing editorial cards */
+  .na-voices-section{padding:12px 0 48px;scroll-margin-top:24px;}
+  .na-voices-heading{border-top:1px solid #d4cbbf;padding:20px 0 17px;}
+  .na-voices-heading h2{font:500 clamp(29px,3vw,39px)/1.13 Georgia,serif;letter-spacing:-.035em;margin:8px 0 10px;color:#1c3028;}
+  .na-voices-heading p{max-width:790px;color:#59685f;font:15px/1.6 Georgia,serif;margin:0;}
+  .na-voices-count{white-space:nowrap;color:#a65b41;font:800 11px system-ui,sans-serif;letter-spacing:.12em;}
+  .na-voices-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;}
+  .na-voice-card{display:flex;flex-direction:column;min-width:0;background:#fffcf6;border:1px solid #ddd4c7;overflow:hidden;transition:transform .2s,box-shadow .2s;}
+  .na-voice-card:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgba(28,41,31,.09);}
+  .na-voice-footer{margin-top:auto;padding-top:14px;border-top:1px solid #ded8cf;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+  .na-voice-credit{font:11px/1.5 Georgia,serif;color:#58645b;}
+  .na-voice-footer .na-voice-links{margin:0;padding:0;border:0;}
+  .na-voice-cover{aspect-ratio:16/10;position:relative;overflow:hidden;background:linear-gradient(135deg,#244639,#496457);}
+  .na-voice-image-fallback{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:6px;color:#e9e1d4;font:800 12px/1.9 system-ui,sans-serif;letter-spacing:.15em;}
+  .na-voice-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+  .na-voice-cover img[hidden]{display:none;}
+  .na-voice-content{padding:21px 22px 19px;display:flex;flex:1;flex-direction:column;}
+  .na-voice-meta{display:flex;flex-wrap:wrap;gap:8px;color:#a65b41;font:800 10px/1.5 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;}
+  .na-voice-meta time{color:#7d8177;}
+  .na-voice-content h3{font:500 25px/1.2 Georgia,serif;letter-spacing:-.025em;margin:12px 0;color:#1b3128;}
+  .na-voice-person{font:700 12px/1.5 system-ui,sans-serif;color:#315445;margin:0 0 12px;}
+  .na-voice-person span{font-weight:500;color:#67746a;}
+  .na-voice-description{font:15px/1.65 Georgia,serif;color:#606d62;margin:0 0 21px;}
+  .na-voice-links{margin-top:auto;border-top:1px solid #e2dcd1;padding-top:13px;display:flex;flex-wrap:wrap;gap:12px;}
+  .na-voice-links a{color:#245044;text-decoration:none;font:800 12px/1.4 system-ui,sans-serif;}
+  .na-voice-links a:hover{color:#a85b40;}
+  .na-voices-note{font:12px/1.6 system-ui,sans-serif;color:#748075;margin:14px 0 0;}
+  @media(max-width:960px){.na-voices-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+  @media(max-width:640px){.na-voices-grid{grid-template-columns:1fr;gap:16px;}.na-voices-heading{align-items:flex-start;flex-direction:column;gap:10px;}.na-voice-content h3{font-size:24px;}}
+  @media(prefers-reduced-motion:reduce){.na-voice-card{transition:none;}}
 </style>

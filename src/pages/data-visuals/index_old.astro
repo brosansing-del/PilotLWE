@@ -2,611 +2,70 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
-
 const BASE = import.meta.env.BASE_URL.replace(/\/+$/, '');
-
-const pageUrl = (path: string) =>
-  `${BASE}/${path.replace(/^\/+/, '')}`;
+const url = (path) => `${BASE}${path}`;
 ---
-
-<BaseLayout
-  title="Data & Visuals — The Naxal Archive"
-  description="Interactive datasets, maps and visual records on Left Wing Extremism in India."
->
+<BaseLayout title="Data & Visuals — The Naxal Archive" description="Explore historical data on CPI (Maoist) leadership, major incidents and the human cost of Left-Wing Extremism in India.">
   <Header />
-
-  <main class="dv-index shell">
-
-    <!-- INTRO -->
-    <section class="intro">
-      <span class="eyebrow">Data & Visuals</span>
-
-      <h1>
-        Explore the archive
-        through data.
-      </h1>
-
-      <p>
-        Structured records, source-led tables and visual summaries covering
-        geography, leadership, infrastructure and long-term change.
-      </p>
-    </section>
-
-
-    <!-- DATASET 01 -->
-    <section class="entry-grid">
-
-      <a
-        class="entry-card"
-        href={pageUrl('data-visuals/senior-leadership-exits/')}
-      >
-
-        <div class="entry-image leadership-image">
-          <img
-            src={`${BASE}/images/data/leadership/02.jpg`}
-            alt="Senior CPI (Maoist) leadership record"
-            loading="eager"
-          />
-        </div>
-
-        <div class="entry-copy">
-
-          <span class="entry-kicker">
-            Leadership · Jan 2025–Feb 2026
-          </span>
-
-          <h2>
-            Senior CPI (Maoist) Leadership
-            Attrition & Surrenders
-          </h2>
-
-          <p>
-            A searchable visual record of PBM and CCM-level exits
-            listed in the source dataset.
-          </p>
-
-          <strong class="explore-link">
-            Explore data →
-          </strong>
-
-        </div>
-
-      </a>
-
-
-      <!-- DATASET 02 -->
-
-      <a
-        class="entry-card"
-        href={pageUrl('data-visuals/infrastructure-targeting/')}
-      >
-
-        <div class="visual-preview infrastructure-preview">
-
-          <span>Infrastructure targeting</span>
-
-          <div class="preview-bars">
-            <i style="height:100%"></i>
-            <i style="height:95%"></i>
-            <i style="height:93%"></i>
-            <i style="height:57%"></i>
-            <i style="height:25%"></i>
+  <main class="data-page">
+    <div class="shell data-container">
+      <header class="intro">
+        <p class="eyebrow">THE NAXAL ARCHIVE <span>/</span> DATA &amp; VISUALS</p>
+        <h1>Data &amp; Visuals</h1>
+        <p class="lead">Explore the conflict through historical timelines, documented incidents and data on its human impact.</p>
+      </header>
+      <section class="featured" aria-label="Explore data and visualisations">
+        <a class="feature-card leadership" href={url('/data-visuals/leadership-attrition/')}>
+          <div class="card-visual visual-leadership" aria-hidden="true">
+            <div class="visual-top"><span>LEADERSHIP ATTRITION</span><span>2019–2026</span></div>
+            <div class="bars"><i style="--h:24%"></i><i style="--h:10%"></i><i style="--h:47%"></i><i style="--h:29%"></i><i style="--h:28%"></i><i style="--h:18%"></i><i style="--h:82%"></i><i style="--h:43%"></i></div>
+            <div class="bar-line"></div>
           </div>
-
-          <div class="preview-years">
-            <small>2021</small>
-            <small>2022</small>
-            <small>2023</small>
-            <small>2024</small>
-            <small>2025</small>
+          <div class="card-content"><p class="category">ORGANISATION · TIMELINE</p><div class="card-title-row"><h2>CPI (Maoist) Leadership Attrition</h2><span class="arrow" aria-hidden="true">↗</span></div><p class="summary">Trace changes in the organisation’s senior leadership through a chronological, interactive record.</p><span class="view">Explore timeline <span aria-hidden="true">→</span></span></div>
+        </a>
+        <a class="feature-card incidents" href={url('/data-visuals/incident-timeline/')}>
+          <div class="card-visual visual-incidents" aria-hidden="true">
+            <div class="visual-top"><span>INCIDENT CHRONOLOGY</span><span>2004–2026</span></div>
+            <div class="timeline"><span></span><span></span><span></span><span></span><span></span></div>
+            <div class="visual-bottom"><strong>151</strong><span>documented incidents</span></div>
           </div>
-
-        </div>
-
-        <div class="entry-copy">
-
-          <span class="entry-kicker">
-            Infrastructure · 2021–2025
-          </span>
-
-          <h2>
-            Infrastructure Targeting
-            by LWE Outfits
-          </h2>
-
-          <p>
-            Explore recorded targeting of roads, telecom towers,
-            railways and other infrastructure by year and state.
-          </p>
-
-          <strong class="explore-link">
-            Explore data →
-          </strong>
-
-        </div>
-
-      </a>
-
-
-      <!-- DATASET 03 -->
-
-      <a
-        class="entry-card"
-        href={pageUrl('data-visuals/lwe-surrenders/')}
-      >
-
-        <div class="visual-preview surrender-preview">
-
-          <span>Annual surrender trend</span>
-
-          <div class="trend-line">
-            <i></i>
-            <i></i>
-            <i></i>
-            <i></i>
-            <i></i>
-            <i></i>
-          </div>
-
-          <strong>2004 → 2026</strong>
-
-        </div>
-
-        <div class="entry-copy">
-
-          <span class="entry-kicker">
-            Surrenders · 2004–2026
-          </span>
-
-          <h2>
-            LWE Surrenders
-            Since 2004
-          </h2>
-
-          <p>
-            Explore year-wise and state-wise surrender records
-            across more than two decades.
-          </p>
-
-          <strong class="explore-link">
-            Explore data →
-          </strong>
-
-        </div>
-
-      </a>
-
-    </section>
-
+          <div class="card-content"><p class="category">MAJOR INCIDENTS · HISTORICAL REGISTER</p><div class="card-title-row"><h2>LWE Incident Timeline</h2><span class="arrow" aria-hidden="true">↗</span></div><p class="summary">Browse major incidents by date and location, with detailed accounts in a searchable historical register.</p><span class="view">Explore incidents <span aria-hidden="true">→</span></span></div>
+        </a>
+      </section>
+      <section class="secondary" aria-labelledby="human-cost-title">
+        <div class="secondary-icon" aria-hidden="true"><svg viewBox="0 0 100 80" fill="none"><path d="M10 65V41M30 65V23M50 65V35M70 65V13M90 65V27" stroke="currentColor" stroke-width="8" stroke-linecap="round"/><path d="M5 73H95" stroke="currentColor" stroke-width="2" opacity=".4"/></svg></div>
+        <div class="secondary-copy"><p class="category">HUMAN COST · DATA</p><h2 id="human-cost-title">Civilian Deaths</h2><p>Explore the human cost of the conflict through a dedicated data visualisation.</p></div>
+        <a class="secondary-link" href={url('/data-visuals/civilian-deaths/')}>View data <span aria-hidden="true">↗</span></a>
+      </section>
+    </div>
   </main>
-
   <Footer />
 </BaseLayout>
-
-
 <style>
-
-  .dv-index {
-    padding-top: 54px;
-    padding-bottom: 80px;
-  }
-
-
-  /* INTRO */
-
-  .intro {
-    max-width: 780px;
-    margin-bottom: 42px;
-  }
-
-  .eyebrow {
-    display: block;
-
-    font-family: system-ui, sans-serif;
-    font-size: 10px;
-    font-weight: 800;
-
-    letter-spacing: .12em;
-    text-transform: uppercase;
-
-    color: #9c4f37;
-  }
-
-  .intro h1 {
-    margin: 9px 0 18px;
-
-    font-family: Georgia, serif;
-    font-size: clamp(42px, 6vw, 70px);
-    font-weight: 700;
-    line-height: .98;
-
-    letter-spacing: -.035em;
-
-    color: #111b20;
-  }
-
-  .intro p {
-    margin: 0;
-
-    font-family: Georgia, serif;
-    font-size: 18px;
-    line-height: 1.55;
-
-    color: #596268;
-  }
-
-
-  /* DATASET GRID */
-
-  .entry-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-
-    gap: 22px;
-  }
-
-
-  /* CARD */
-
-  .entry-card {
-    min-width: 0;
-
-    display: flex;
-    flex-direction: column;
-
-    overflow: hidden;
-
-    background: #fffdf8;
-
-    border: 1px solid #d8d0c3;
-
-    color: #111b20;
-    text-decoration: none;
-
-    transition:
-      transform .2s ease,
-      border-color .2s ease;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-
-    .entry-card:hover {
-      transform: translateY(-3px);
-      border-color: #9c765e;
-    }
-
-  }
-
-
-  /* LEADERSHIP IMAGE */
-
-  .entry-image {
-    width: 100%;
-    height: 330px;
-
-    overflow: hidden;
-
-    background: #172127;
-  }
-
-  .entry-image img {
-    width: 100%;
-    height: 100%;
-
-    display: block;
-
-    object-fit: contain;
-    object-position: center;
-
-    filter: grayscale(100%);
-  }
-
-
-  /* CONTENT */
-
-  .entry-copy {
-    flex: 1;
-
-    display: flex;
-    flex-direction: column;
-
-    padding: 34px 34px 30px;
-  }
-
-  .entry-kicker {
-    margin-bottom: 18px;
-
-    font-family: system-ui, sans-serif;
-    font-size: 10px;
-    font-weight: 800;
-
-    letter-spacing: .11em;
-    text-transform: uppercase;
-
-    color: #9c4f37;
-  }
-
-  .entry-copy h2 {
-    margin: 0 0 18px;
-
-    font-family: Georgia, serif;
-    font-size: clamp(28px, 3vw, 39px);
-    font-weight: 700;
-    line-height: 1.04;
-
-    letter-spacing: -.025em;
-
-    color: #111b20;
-  }
-
-  .entry-copy p {
-    margin: 0 0 30px;
-
-    font-family: Georgia, serif;
-    font-size: 17px;
-    line-height: 1.55;
-
-    color: #65645f;
-  }
-
-  .explore-link {
-    margin-top: auto;
-
-    font-family: Georgia, serif;
-    font-size: 18px;
-
-    color: #111b20;
-  }
-
-
-  /* VISUAL PREVIEWS */
-
-  .visual-preview {
-    height: 330px;
-
-    padding: 32px;
-
-    display: flex;
-    flex-direction: column;
-
-    background: #ebe5d9;
-
-    border-bottom: 1px solid #d8d0c3;
-  }
-
-  .visual-preview > span {
-    font-family: system-ui, sans-serif;
-    font-size: 10px;
-    font-weight: 800;
-
-    letter-spacing: .12em;
-    text-transform: uppercase;
-
-    color: #8d4935;
-  }
-
-
-  /* INFRASTRUCTURE PREVIEW */
-
-  .preview-bars {
-    flex: 1;
-
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-around;
-
-    gap: 18px;
-
-    padding: 38px 12px 12px;
-  }
-
-  .preview-bars i {
-    width: 38px;
-
-    display: block;
-
-    background: #b78668;
-
-    border-radius: 2px 2px 0 0;
-  }
-
-  .preview-years {
-    display: flex;
-    justify-content: space-around;
-
-    padding: 0 8px;
-  }
-
-  .preview-years small {
-    font-family: system-ui, sans-serif;
-    font-size: 9px;
-    font-weight: 700;
-
-    color: #59544e;
-  }
-
-
-  /* SURRENDER PREVIEW */
-
-  .surrender-preview {
-    justify-content: space-between;
-
-    background: #182326;
-
-    color: #fffdf8;
-  }
-
-  .surrender-preview > span {
-    color: #d4a88a;
-  }
-
-  .surrender-preview > strong {
-    font-family: Georgia, serif;
-    font-size: 31px;
-    font-weight: 700;
-  }
-
-  .trend-line {
-    height: 120px;
-
-    display: flex;
-    align-items: flex-end;
-    gap: 9px;
-  }
-
-  .trend-line i {
-    flex: 1;
-
-    min-width: 8px;
-
-    background: #c4a284;
-  }
-
-  .trend-line i:nth-child(1) {
-    height: 26%;
-  }
-
-  .trend-line i:nth-child(2) {
-    height: 56%;
-  }
-
-  .trend-line i:nth-child(3) {
-    height: 39%;
-  }
-
-  .trend-line i:nth-child(4) {
-    height: 62%;
-  }
-
-  .trend-line i:nth-child(5) {
-    height: 100%;
-  }
-
-  .trend-line i:nth-child(6) {
-    height: 34%;
-  }
-
-
-  /*
-    TABLET / iPAD
-  */
-
-  @media (max-width: 900px) {
-
-    .entry-grid {
-      grid-template-columns: 1fr;
-    }
-
-    .entry-card {
-      max-width: 720px;
-    }
-
-  }
-
-
-  /*
-    iPHONE / SMALL MOBILE
-  */
-
-  @media (max-width: 600px) {
-
-    .dv-index {
-      padding-top: 30px;
-      padding-bottom: 55px;
-    }
-
-    .intro {
-      margin-bottom: 30px;
-    }
-
-    .intro h1 {
-      font-size: 45px;
-      line-height: .98;
-    }
-
-    .intro p {
-      font-size: 16px;
-      line-height: 1.5;
-    }
-
-
-    /*
-      Critical iOS fix:
-      do not let Safari stretch/crop portrait images.
-    */
-
-    .entry-image {
-      height: 245px;
-    }
-
-    .entry-image img {
-      width: 100%;
-      height: 100%;
-
-      object-fit: contain;
-      object-position: center;
-
-      display: block;
-    }
-
-
-    .visual-preview {
-      height: 245px;
-      padding: 24px;
-    }
-
-
-    .entry-copy {
-      padding: 26px 26px 28px;
-    }
-
-    .entry-copy h2 {
-      font-size: 32px;
-      line-height: 1.05;
-    }
-
-    .entry-copy p {
-      font-size: 16px;
-      line-height: 1.52;
-      margin-bottom: 25px;
-    }
-
-    .explore-link {
-      font-size: 17px;
-    }
-
-
-    .preview-bars {
-      gap: 8px;
-      padding-top: 28px;
-    }
-
-    .preview-bars i {
-      width: 26px;
-    }
-
-  }
-
-
-  /*
-    VERY SMALL iPHONES
-  */
-
-  @media (max-width: 390px) {
-
-    .intro h1 {
-      font-size: 40px;
-    }
-
-    .entry-copy h2 {
-      font-size: 29px;
-    }
-
-    .entry-image,
-    .visual-preview {
-      height: 220px;
-    }
-
-  }
-
+  .data-page{background:#f6f2e9;color:#17262b;min-height:70vh;padding:56px 0 88px}
+  .data-container{width:min(1100px,calc(100% - 48px));margin-inline:auto}
+  .intro{max-width:740px;margin-bottom:34px}
+  .eyebrow,.category{font:800 10px/1.5 system-ui,sans-serif;letter-spacing:.15em;text-transform:uppercase;color:#955440}
+  .eyebrow{margin:0 0 12px}.eyebrow span{padding:0 7px;color:#b7a99a}
+  h1,h2,p{margin-top:0}h1{font:700 clamp(42px,5vw,65px)/1.04 Georgia,serif;letter-spacing:-.045em;margin-bottom:14px}
+  .lead{font:17px/1.65 Georgia,serif;color:#5c625e;margin:0;max-width:680px}
+  .featured{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+  .feature-card{display:block;text-decoration:none;color:inherit;background:#fffdf8;border:1px solid #dfd8cd;border-radius:12px;overflow:hidden;box-shadow:0 5px 16px rgba(35,40,34,.035);transition:transform .2s,box-shadow .2s,border-color .2s}
+  .feature-card:hover,.feature-card:focus-visible{transform:translateY(-3px);box-shadow:0 12px 30px rgba(35,40,34,.1);border-color:#c5a88c}
+  .card-visual{height:184px;position:relative;padding:22px 26px;box-sizing:border-box;overflow:hidden}
+  .visual-leadership{background:#1c3444;color:#e5c18b}.visual-incidents{background:linear-gradient(115deg,#183839,#315457);color:#f0d5a5}
+  .visual-top{display:flex;justify-content:space-between;gap:10px;font:700 10px/1.3 system-ui,sans-serif;letter-spacing:.12em}
+  .bars{position:absolute;inset:64px 28px 30px;display:flex;align-items:end;gap:18px;justify-content:space-around}.bars i{height:var(--h);flex:1;max-width:40px;background:linear-gradient(#dfb978,#987449);border-radius:2px 2px 0 0}
+  .bar-line{position:absolute;bottom:29px;left:26px;right:26px;border-bottom:1px solid #b5a58c}
+  .timeline{position:absolute;left:35px;right:35px;top:90px;border-top:2px solid #d7b784;display:flex;justify-content:space-between}.timeline span{width:12px;height:12px;margin-top:-7px;border:2px solid #f8edda;background:#bb875b;border-radius:50%}
+  .visual-bottom{position:absolute;bottom:17px;left:27px;display:flex;align-items:baseline;gap:10px}.visual-bottom strong{font:700 29px/1 Georgia,serif;color:#fffaf0}.visual-bottom span{font:12px system-ui,sans-serif;color:#e1e6dc}
+  .card-content{padding:24px 26px 25px}.category{margin-bottom:10px;font-size:9px}.card-title-row{display:flex;align-items:start;gap:10px;justify-content:space-between}
+  .card-title-row h2{font:700 clamp(25px,2.8vw,32px)/1.15 Georgia,serif;letter-spacing:-.025em;margin:0;max-width:410px}.arrow{font:25px/1 system-ui,sans-serif;color:#9b644b}
+  .summary{font:15px/1.65 Georgia,serif;color:#63665f;margin:14px 0 21px;min-height:50px}.view{font:700 12px system-ui,sans-serif;color:#955440}.view span{margin-left:5px}
+  .secondary{display:flex;align-items:center;gap:25px;padding:26px 29px;margin-top:25px;border:1px solid #dfd8cd;border-radius:12px;background:#eee8dc}
+  .secondary-icon{width:80px;height:72px;flex:0 0 80px;display:grid;place-items:center;color:#8e654e}.secondary-icon svg{width:65px;height:55px}
+  .secondary-copy{flex:1}.secondary-copy .category{margin:0 0 6px}.secondary-copy h2{font:700 26px/1.2 Georgia,serif;margin:0 0 5px}.secondary-copy p:last-child{font:14px/1.6 Georgia,serif;color:#63665f;margin:0}
+  .secondary-link{white-space:nowrap;color:#8b503c;text-decoration:none;font:700 13px system-ui,sans-serif;border:1px solid #bca89a;border-radius:7px;padding:12px 15px}.secondary-link:hover{background:#fff9f0}
+  @media(max-width:720px){.data-page{padding:34px 0 55px}.data-container{width:calc(100% - 28px)}.intro{margin-bottom:25px}.featured{grid-template-columns:1fr;gap:16px}.card-visual{height:170px}.summary{min-height:0}.secondary{align-items:flex-start;flex-wrap:wrap;gap:12px;padding:21px}.secondary-icon{width:44px;flex-basis:44px;height:50px}.secondary-icon svg{width:42px}.secondary-copy{flex-basis:calc(100% - 60px)}.secondary-link{margin-left:56px}}
+  @media(prefers-reduced-motion:reduce){.feature-card{transition:none}}
 </style>

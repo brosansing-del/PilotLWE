@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 const BASE = import.meta.env.BASE_URL.replace(/\/+$/, '');
+const fatalities = [82,147,128,234,215,319,267,137,96,103,98,56,62,62,51,36,44,45,4,20,18,33,4].map((deaths, i) => ({year: 2004 + i, deaths}));
 ---
 <BaseLayout title="Security Personnel Deaths — The Naxal Archive" description="Annual record of security personnel deaths in Left-Wing Extremism-related violence, 2004–2026.">
   <Header />
@@ -15,9 +16,33 @@ const BASE = import.meta.env.BASE_URL.replace(/\/+$/, '');
         <div class="context-icon" aria-hidden="true">✦</div>
         <div><h2>The human cost of insurgency</h2><p>Security personnel have lost their lives in ambushes, improvised explosive device (IED) attacks and armed encounters during the conflict. This visualisation presents the annual record and helps place these losses within the wider history of Left-Wing Extremism.</p></div>
       </section>
-      <section class="chart-shell" aria-label="Annual fatalities visualisation">
-        <div class="chart-top"><span>2004–2026 · Year-wise fatalities</span><a href={`${BASE}/visuals/security-personnel-deaths.html`} target="_blank" rel="noopener noreferrer">Full-screen chart ↗</a></div>
-        <iframe src={`${BASE}/visuals/security-personnel-deaths.html`} title="Security Personnel Deaths animated visualisation" loading="eager" scrolling="no"></iframe>
+      <section class="stats" aria-label="Key security personnel fatality figures">
+        <div class="stat"><span>Total deaths · 2004–2026</span><strong>2,261</strong><small>Includes provisional 2026 count</small></div>
+        <div class="stat"><span>Peak year · 2009</span><strong>319</strong><small>Highest annual figure</small></div>
+        <div class="stat"><span>2025</span><strong>33</strong><small>Last completed year</small></div>
+        <div class="stat"><span>2026 · Provisional</span><strong>4</strong><small>Incomplete reporting year</small></div>
+      </section>
+      <section class="chart-shell" aria-labelledby="chart-title">
+        <div class="chart-head"><div><p class="eyebrow">YEAR-WISE FATALITIES</p><h2 id="chart-title">Security personnel deaths, 2004–2026</h2></div><span class="chart-legend"><i></i> Annual fatalities</span></div>
+        <div class="chart-scroll" role="region" aria-label="Scrollable annual fatalities chart" tabindex="0">
+          <svg class="fatalities-chart" viewBox="0 0 1100 430" role="img" aria-label="Bar chart of security personnel deaths from 2004 to 2026, with a peak of 319 in 2009">
+            {Array.from({length: 8}, (_, i) => i * 50).map(tick => (
+              <g><line x1="53" y1={355 - tick / 350 * 310} x2="1082" y2={355 - tick / 350 * 310} stroke="#dce2db" stroke-width="1"/><text x="43" y={359 - tick / 350 * 310} text-anchor="end" class="axis-label">{tick}</text></g>
+            ))}
+            {fatalities.map((record, i) => {
+              const x = 64 + i * 44;
+              const h = record.deaths / 350 * 310;
+              return <g>
+                <title>{record.year}: {record.deaths} security personnel deaths</title>
+                <rect x={x} y={355-h} width="30" height={h} rx="2" fill={record.year === 2009 ? '#aa6246' : '#35594d'} />
+                <text x={x+15} y={Math.max(34, 349-h)} text-anchor="middle" class="value-label">{record.deaths}</text>
+                <text x={x+15} y="379" text-anchor="middle" class="year-label">{record.year}</text>
+              </g>;
+            })}
+          </svg>
+        </div>
+        <div class="chart-note"><span>Includes police personnel, CAPFs, Army personnel, Home Guards and Special Police Officers (SPOs).</span><span>2026 figures are provisional.</span></div>
+        <p class="chart-source">Source: NCRB data and SATP.</p>
       </section>
       <section class="interpretation">
         <p class="eyebrow">Understanding the data</p>
@@ -28,8 +53,8 @@ const BASE = import.meta.env.BASE_URL.replace(/\/+$/, '');
       <section class="sources">
         <p class="eyebrow">Data transparency</p><h2>Sources &amp; methodology</h2>
         <p class="sources-copy">Annual fatality counts are compiled from reported incidents. The South Asia Terrorism Portal (SATP) provides year-wise figures for the Maoist insurgency. Counts may be revised as additional reports become available. Different sources may use different definitions or reporting methods.</p>
-        <div class="source-links"><a href="https://www.satp.org/datasheet-terrorist-attack/fatalities/india-maoistinsurgency" target="_blank" rel="noopener noreferrer">Primary source<span>SATP yearly fatalities ↗</span></a><a href="https://www.ncrb.gov.in/" target="_blank" rel="noopener noreferrer">NCRB<span>Additional official reference ↗</span></a><a href={`${BASE}/visuals/security-personnel-deaths.html`} target="_blank" rel="noopener noreferrer">View visualisation<span>Open the original chart ↗</span></a></div>
-        <p class="caveat">Figures should be interpreted using the source definitions and reporting period shown in the visualisation. The 2026 year is not yet complete.</p>
+        <div class="source-links"><a href="https://www.satp.org/datasheet-terrorist-attack/fatalities/india-maoistinsurgency" target="_blank" rel="noopener noreferrer">Primary source<span>SATP yearly fatalities ↗</span></a><a href="https://www.ncrb.gov.in/" target="_blank" rel="noopener noreferrer">NCRB<span>Additional official reference ↗</span></a><a href="https://www.satp.org/" target="_blank" rel="noopener noreferrer">SATP<span>Source website ↗</span></a></div>
+        <p class="caveat">Figures should be interpreted using the source definitions and reporting period shown in the visualisation. The 2026 figure is provisional.</p>
       </section>
     </div>
   </main>
@@ -45,11 +70,23 @@ const BASE = import.meta.env.BASE_URL.replace(/\/+$/, '');
   .fatalities-page .context-icon{flex:none;width:42px;height:42px;border-radius:9px;display:grid;place-items:center;background:#dcd4c6;color:#875b49;font:26px Georgia,serif}
   .fatalities-page h2{font:700 23px/1.2 Georgia,serif;margin:0 0 8px;color:#20312b}
   .fatalities-page p{margin:0}.fatalities-page .context p,.fatalities-page .interpretation p,.fatalities-page .sources-copy{font:14px/1.75 Arial,sans-serif;color:#53574f}
-  .fatalities-page .chart-shell{background:#14100e;border-radius:12px;overflow:hidden;box-shadow:0 8px 28px rgba(32,25,23,.12)}
-  .fatalities-page .chart-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 22px 0;color:#e8b3a3}
-  .fatalities-page .chart-top span{font:700 10px/1.5 Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase}
-  .fatalities-page .chart-top a{font:700 12px Arial,sans-serif;color:#f0c4b7;text-decoration:none}
-  .fatalities-page iframe{display:block;width:100%;aspect-ratio:1646 / 928;border:0;background:#14100e}
+  .fatalities-page .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 20px}
+  .fatalities-page .stat{background:#fffdf7;border:1px solid #ded8cb;border-radius:10px;padding:18px;min-width:0}
+  .fatalities-page .stat span{display:block;color:#775a4e;font:800 10px/1.5 Arial,sans-serif;letter-spacing:.09em;text-transform:uppercase}
+  .fatalities-page .stat strong{display:block;color:#223b32;font:700 37px/1.2 Georgia,serif;margin:7px 0 4px}
+  .fatalities-page .stat small{display:block;color:#667069;font:12px/1.5 Arial,sans-serif}
+  .fatalities-page .chart-shell{background:#fffdf8;border:1px solid #ded8cb;border-radius:12px;padding:24px 22px 18px;overflow:hidden}
+  .fatalities-page .chart-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}
+  .fatalities-page .chart-head h2{font-size:25px;margin:0}
+  .fatalities-page .chart-head .eyebrow{margin-bottom:7px}
+  .fatalities-page .chart-legend{display:flex;align-items:center;gap:7px;font:12px Arial,sans-serif;color:#69756e;white-space:nowrap}
+  .fatalities-page .chart-legend i{width:11px;height:11px;background:#35594d;display:inline-block;border-radius:2px}
+  .fatalities-page .chart-scroll{overflow-x:auto;max-width:100%;scrollbar-color:#a5b3a7 #f3f1eb}
+  .fatalities-page .fatalities-chart{display:block;width:100%;min-width:900px;height:auto}
+  .fatalities-page .axis-label,.fatalities-page .year-label{font:12px Arial,sans-serif;fill:#64716c}
+  .fatalities-page .value-label{font:700 12px Arial,sans-serif;fill:#24372f}
+  .fatalities-page .chart-note{border-top:1px solid #e1e5de;display:flex;justify-content:space-between;gap:15px;padding-top:14px;color:#69716b;font:12px/1.6 Arial,sans-serif}
+  .fatalities-page .chart-source{color:#69716b;font:700 12px/1.5 Arial,sans-serif;margin-top:8px}
   .fatalities-page .interpretation{padding:32px 0 28px;border-bottom:1px solid #d9d2c5}
   .fatalities-page .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
   .fatalities-page .info-card{background:#eae4d8;padding:18px;border-radius:9px}
@@ -60,5 +97,5 @@ const BASE = import.meta.env.BASE_URL.replace(/\/+$/, '');
   .fatalities-page .source-links a{display:block;background:#eae4d8;padding:16px;border-radius:9px;color:#26312b;text-decoration:none;font:700 13px/1.5 Arial,sans-serif}
   .fatalities-page .source-links a span{display:block;font:12px/1.5 Arial,sans-serif;color:#875b49;margin-top:5px}
   .fatalities-page .caveat{font:12px/1.6 Arial,sans-serif;color:#797267;margin-top:17px}
-  @media(max-width:650px){.fatalities-page{padding:24px 14px 48px}.fatalities-page h1{font-size:36px}.fatalities-page .context{padding:15px;gap:10px}.fatalities-page .chart-top{padding:12px 12px 0}.fatalities-page .info-grid{grid-template-columns:1fr}.fatalities-page .source-links{grid-template-columns:1fr}.fatalities-page .interpretation{padding-top:24px}}
+  @media(max-width:650px){.fatalities-page{padding:24px 14px 48px}.fatalities-page h1{font-size:36px}.fatalities-page .context{padding:15px;gap:10px}.fatalities-page .chart-top{padding:12px 12px 0}.fatalities-page .info-grid{grid-template-columns:1fr}.fatalities-page .source-links{grid-template-columns:1fr}.fatalities-page .interpretation{padding-top:24px}.fatalities-page .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.fatalities-page .stat{padding:13px}.fatalities-page .stat strong{font-size:29px}.fatalities-page .chart-shell{padding:16px 12px}.fatalities-page .chart-head{align-items:flex-start;flex-direction:column}.fatalities-page .chart-note{flex-direction:column;gap:4px}}
 </style>

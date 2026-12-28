@@ -28,11 +28,21 @@ const visualUrl = `${BASE}/visuals/lwe-incident-timeline.html`;
       </div>
     </div>
     <section class="incident-visual shell" aria-label="Interactive LWE incident timeline">
-      <iframe src={visualUrl} title="Interactive major LWE incident chronology from 2004 to 2026" loading="eager"></iframe>
+      <iframe id="incident-frame" src={visualUrl} title="Interactive major LWE incident chronology from 2004 to 2026" loading="eager" scrolling="no"></iframe>
     </section>
   </main>
   <Footer />
 </BaseLayout>
+<script>
+  const incidentFrame = document.getElementById("incident-frame");
+  window.addEventListener("message", (event) => {
+    if (event.origin !== window.location.origin) return;
+    if (!(incidentFrame instanceof HTMLIFrameElement) || event.source !== incidentFrame.contentWindow) return;
+    if (event.data?.type !== "the-naxal-archive-incident-height") return;
+    const height = Number(event.data.height);
+    if (Number.isFinite(height) && height > 0) incidentFrame.style.height = `${Math.min(Math.ceil(height) + 4, 100000)}px`;
+  });
+</script>
 <style>
   .incident-page{background:#f5f0e6;color:#1d3538;padding:0 0 35px}
   .incident-intro{padding:24px 0 24px}
@@ -45,6 +55,6 @@ const visualUrl = `${BASE}/visuals/lwe-incident-timeline.html`;
   .expand{color:#793f29;text-decoration:none;border:1px solid #bba99a;background:#fffdf7;padding:12px 14px;white-space:nowrap;font:700 12px/1.4 system-ui,sans-serif}
   .expand:hover{background:#eee4d7}
   .incident-visual{background:#f6f3eb;overflow:hidden;border:1px solid #d9d0c0;border-radius:12px;padding:0}
-  iframe{display:block;width:100%;height:850px;border:0;background:#f6f3eb}
-  @media(max-width:750px){.intro-line{align-items:start;flex-direction:column}.incident-intro{padding:18px 0 20px}.crumb{margin-bottom:15px}.incident-visual{border-radius:7px}iframe{height:850px}}
+  iframe{display:block;width:100%;height:1400px;border:0;background:#f6f3eb}
+  @media(max-width:750px){.intro-line{align-items:start;flex-direction:column}.incident-intro{padding:18px 0 20px}.crumb{margin-bottom:15px}.incident-visual{border-radius:7px}iframe{height:1400px}}
 </style>

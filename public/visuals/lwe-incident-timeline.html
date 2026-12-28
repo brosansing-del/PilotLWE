@@ -132,4 +132,18 @@ function render(){const q=$('reg-search').value.toLowerCase().trim(),s=$('reg-st
 for(const id of ['reg-search','reg-state','reg-year'])$(id).addEventListener('input',render);
 $('reg-clear').addEventListener('click',()=>{$('reg-search').value='';$('reg-state').value='';$('reg-year').value='';render()});render();
 })();
+</script><script>
+(() => {
+  const reportHeight = () => {
+    const height = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+    window.parent.postMessage({ type: 'the-naxal-archive-incident-height', height }, window.location.origin);
+  };
+  window.addEventListener('load', reportHeight);
+  window.addEventListener('resize', reportHeight);
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(reportHeight).observe(document.body);
+  }
+  document.addEventListener('toggle', reportHeight, true);
+  reportHeight();
+})();
 </script></body></html>

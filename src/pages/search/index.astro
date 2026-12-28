@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+const BASE = import.meta.env.BASE_URL;
+---
+<BaseLayout title="Search the Archive | The Naxal Archive" description="Search articles, history, incidents and developments across The Naxal Archive.">
+ <Header />
+ <main class="search-page" id="main-content">
+  <nav class="crumb"><a href={BASE}>Home</a><span>/</span>Search</nav>
+  <p class="eyebrow">THE NAXAL ARCHIVE</p>
+  <h1>Search the archive</h1>
+  <p class="intro">Explore articles, historical records, incidents and recent developments.</p>
+  <form id="full-search-form" class="search-form" action={`${BASE}search/`} method="get">
+   <label for="full-search-input" class="sr-only">Search the archive</label>
+   <input id="full-search-input" type="search" name="q" placeholder="Search the archive..." autocomplete="off" required />
+   <button type="submit">Search</button>
+  </form>
+  <p id="full-search-status" class="search-status" role="status" aria-live="polite">Enter a keyword to search the archive.</p>
+  <div id="full-search-results" class="search-results"></div>
+ </main>
+ <Footer />
+</BaseLayout>
+<script define:vars={{ base: BASE }} is:inline>
+(async()=>{
+ const input=document.getElementById('full-search-input');const results=document.getElementById('full-search-results');const status=document.getElementById('full-search-status');
+ const q=(new URLSearchParams(window.location.search).get('q')||'').trim();input.value=q;
+ if(!q)return;
+ status.textContent=`Searching for “${q}”…`;
+ try{
+  const pagefind=await import(/* @vite-ignore */ `${base.replace(/\/$/,'')}/pagefind/pagefind.js`);
+  const response=await pagefind.search(q);
+  const unique=new Map();
+  for(const match of response.results){
+   const item=await match.data();
+   const normalized=new URL(item.url,window.location.origin);
+   normalized.hash='';normalized.search='';
+   const key=normalized.pathname.replace(/\/index\.html$/,'/').replace(/\/$/,'')||'/';
+   if(!unique.has(key))unique.set(key,item);
+  }
+  const items=[...unique.values()];
+  status.textContent=`${items.length} matching page${items.length===1?'':'s'} for “${q}”`;
+  if(!items.length){const p=document.createElement('p');p.textContent='No matching pages found. Try another keyword.';results.append(p);return;}
+  for(const item of items){
+   const article=document.createElement('article');article.className='search-hit';
+   const heading=document.createElement('h2');const link=document.createElement('a');link.href=item.url;link.textContent=item.meta?.title||item.url;heading.append(link);
+   const excerpt=document.createElement('p');excerpt.className='search-excerpt';excerpt.innerHTML=item.excerpt||'';
+   const url=document.createElement('p');url.className='search-url';url.textContent=new URL(item.url,window.location.origin).pathname;
+   article.append(heading,excerpt,url);results.append(article);
+  }
+ }catch(error){console.warn('Archive search:',error);status.textContent='Search is temporarily unavailable. Rebuild the Pagefind index and use the production preview, or refresh the development index.';}
+})();
+</script>
+<style>
+.search-page{width:min(900px,calc(100% - 36px));margin:35px auto 90px;color:#243b38;min-height:55vh}
+.crumb{display:flex;gap:12px;font:12px system-ui,sans-serif;color:#777268;margin-bottom:44px}.crumb a{color:#26554b}
+.eyebrow{font:700 11px system-ui,sans-serif;letter-spacing:.16em;color:#995c43;margin:0 0 10px}
+h1{font:normal clamp(36px,5vw,55px)/1.13 Georgia,serif;margin:0 0 13px}
+.intro{font:17px/1.6 Georgia,serif;color:#66716a;margin:0 0 28px}
+.search-form{display:flex;gap:10px;padding:7px;border:1px solid #cfc9be;border-radius:9px;background:#fffdf9;box-shadow:0 5px 22px #20372b0b}
+.search-form input{flex:1;min-width:0;padding:12px 14px;border:0;outline:0;background:transparent;color:#243b38;font:16px system-ui,sans-serif}
+.search-form button{background:#244b40;color:#fff;border:0;border-radius:6px;padding:12px 24px;font:600 14px system-ui,sans-serif;cursor:pointer}
+.search-status{font:13px system-ui,sans-serif;color:#6a736d;margin:25px 0 14px}
+.search-results{border-top:1px solid #ded8cd}.search-hit{padding:24px 0;border-bottom:1px solid #ded8cd}
+.search-hit h2{font:700 22px/1.3 Georgia,serif;margin:0 0 9px}.search-hit h2 a{color:#23493d;text-decoration:none}.search-hit h2 a:hover{text-decoration:underline}
+.search-excerpt{font:16px/1.7 Georgia,serif;color:#4c5c52;margin:0 0 10px}.search-excerpt :global(mark){background:#f1dda9;color:#263b30;padding:0 2px}
+.search-url{font:12px/1.4 system-ui,sans-serif;color:#7a7c73;margin:0;overflow-wrap:anywhere}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:600px){.search-page{margin-top:22px}.crumb{margin-bottom:25px}.search-form button{padding:10px 13px}.search-hit h2{font-size:19px}}
+</style>

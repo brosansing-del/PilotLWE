@@ -2,7 +2,16 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
-const BASE = import.meta.env.BASE_URL.replace(/\/+$/, '');
+const deaths = [89,259,249,218,184,368,630,259,156,164,127,90,122,76,94,54,61,53,66,48,77,54,4];
+const years = deaths.map((count,i)=>({year:2004+i,count}));
+const max = 700;
+const left = 50, top = 48, chartWidth = 1122, chartHeight = 300;
+const baseY = top + chartHeight;
+const step = chartWidth / years.length;
+const barWidth = Math.min(29,step*.66);
+const x = (i:number) => left + i*step + step/2;
+const y = (v:number) => top + (max-v)/max*chartHeight;
+const line = years.map((d,i)=>`${i===0?'M':'L'} ${x(i)} ${y(d.count)}`).join(' ');
 ---
 <BaseLayout title="Civilian Deaths — The Naxal Archive" description="Annual record of civilian deaths in Left-Wing Extremism-related violence, 2004–2026.">
   <Header />
@@ -15,20 +24,28 @@ const BASE = import.meta.env.BASE_URL.replace(/\/+$/, '');
         <div class="context-icon" aria-hidden="true">◇</div>
         <div><h2>The human cost of insurgency</h2><p>Civilians have borne a substantial human cost through killings, intimidation and disruption of everyday life in conflict-affected communities. This visualisation presents the annual record of civilian fatalities in Left-Wing Extremism-related violence.</p></div>
       </section>
-      <section class="chart-shell" aria-label="Annual fatalities visualisation">
-        <div class="chart-top"><span>2004–2026 · Year-wise fatalities</span><a href={`${BASE}/visuals/civilian-deaths.html`} target="_blank" rel="noopener noreferrer">Full-screen chart ↗</a></div>
-        <iframe src={`${BASE}/visuals/civilian-deaths.html`} title="Civilian Deaths animated visualisation" loading="eager" scrolling="no"></iframe>
+      <section class="viz" aria-labelledby="viz-heading">
+        <div class="viz-intro"><div><p class="eyebrow">Annual fatalities · 2004–2026</p><h2 id="viz-heading">Civilian fatalities over time</h2><p>Year-wise civilian deaths attributed to LWE-related violence.</p></div><span class="viz-key"><i></i> Annual deaths</span></div>
+        <div class="viz-stats"><div><span>Highest recorded year</span><strong>630</strong><small>2010 · peak fatalities</small></div><div><span>Total civilian deaths</span><strong>3,502</strong><small>2004–2026 · includes provisional 2026</small></div><div><span>2019–2025</span><strong>413</strong><small>Deaths across seven years</small></div><div><span>2026 (provisional)</span><strong>4</strong><small>Not a complete-year figure</small></div></div>
+        <div class="viz-plot" role="region" tabindex="0" aria-label="Scroll horizontally to view all annual fatalities">
+          <svg viewBox="0 0 1190 410" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="graph-title graph-desc">
+            <title id="graph-title">Civilian deaths, 2004 to 2026</title><desc id="graph-desc">Yearly bar chart, with a peak of 630 deaths in 2010 and a provisional count of 4 in 2026.</desc>
+            {Array.from({length:5},(_,i)=>i*175).map(tick=>(<g><line x1="50" x2="1172" y1={y(tick)} y2={y(tick)} stroke="#e2e5e0" stroke-width="1"/><text x="37" y={y(tick)+4} text-anchor="end" class="grid-label">{tick}</text></g>))}
+            {years.map((d,i)=>(<g class="bar-group"><rect x={x(i)-17} y={y(d.count)} width="34" height={Math.max(2,baseY-y(d.count))} rx="3" fill={d.year===2010?'#a45c42':d.year===2026?'#c5a88d':'#355e57'}><title>{d.year}: {d.count} civilian deaths{d.year===2026?' (provisional)':''}</title></rect><text x={x(i)} y={Math.max(16,y(d.count)-9)} text-anchor="middle" class="bar-number">{d.count}</text><text x={x(i)} y={baseY+25} text-anchor="middle" class="bar-year">{d.year}</text></g>))}
+            <line x1="50" x2="1172" y1={baseY} y2={baseY} stroke="#9da9a1" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div class="viz-bottom"><span>Source: NCRB data and SATP.org</span><span>2026 data provisional · through 29 November 2026</span></div>
       </section>
       <section class="interpretation">
-        <p class="eyebrow">Understanding the data</p>
-        <h2>What the data shows</h2>
+        <p class="eyebrow">Understanding the data</p><h2>What the data shows</h2>
         <p>Annual figures help trace the changing human impact of the conflict. They do not capture every consequence for affected communities, including displacement, interrupted education and loss of livelihoods.</p>
         <div class="info-grid"><div class="info-card"><strong>Year-wise comparison</strong><p>Explore how the annual fatality record changed between 2004 and 2026.</p></div><div class="info-card"><strong>Partial-year caution</strong><p>2026 figures are provisional and should not be compared directly with completed years.</p></div></div>
       </section>
       <section class="sources">
         <p class="eyebrow">Data transparency</p><h2>Sources &amp; methodology</h2>
         <p class="sources-copy">Annual fatality counts are compiled from reported incidents. The South Asia Terrorism Portal (SATP) provides year-wise figures for the Maoist insurgency. Counts may be revised as additional reports become available. Different sources may use different definitions or reporting methods.</p>
-        <div class="source-links"><a href="https://www.satp.org/datasheet-terrorist-attack/fatalities/india-maoistinsurgency" target="_blank" rel="noopener noreferrer">Primary source<span>SATP yearly fatalities ↗</span></a><a href={`${BASE}/data/civilian-deaths-satp.csv`} download>Download chart data<span>Year-wise CSV dataset ↓</span></a><a href={`${BASE}/visuals/civilian-deaths.html`} target="_blank" rel="noopener noreferrer">View visualisation<span>Open the original chart ↗</span></a></div>
+        <div class="source-links"><a href="https://www.satp.org/datasheet-terrorist-attack/fatalities/india-maoistinsurgency" target="_blank" rel="noopener noreferrer">Primary source<span>SATP yearly fatalities ↗</span></a><a href={`${import.meta.env.BASE_URL}data/civilian-deaths-satp.csv`} download>Download chart data<span>Year-wise CSV dataset ↓</span></a></div>
         <p class="caveat">SATP figures are provisional and compiled from reported incidents. The 2026 civilian total covers data through 29 November 2026 and is not a completed-year figure.</p>
       </section>
     </div>
@@ -45,20 +62,42 @@ const BASE = import.meta.env.BASE_URL.replace(/\/+$/, '');
   .fatalities-page .context-icon{flex:none;width:42px;height:42px;border-radius:9px;display:grid;place-items:center;background:#dcd4c6;color:#875b49;font:26px Georgia,serif}
   .fatalities-page h2{font:700 23px/1.2 Georgia,serif;margin:0 0 8px;color:#20312b}
   .fatalities-page p{margin:0}.fatalities-page .context p,.fatalities-page .interpretation p,.fatalities-page .sources-copy{font:14px/1.75 Arial,sans-serif;color:#53574f}
-  .fatalities-page .chart-shell{background:#14100e;border-radius:12px;overflow:hidden;box-shadow:0 8px 28px rgba(32,25,23,.12)}
-  .fatalities-page .chart-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 22px 0;color:#e8b3a3}
-  .fatalities-page .chart-top span{font:700 10px/1.5 Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase}
-  .fatalities-page .chart-top a{font:700 12px Arial,sans-serif;color:#f0c4b7;text-decoration:none}
-  .fatalities-page iframe{display:block;width:100%;aspect-ratio:1648 / 928;border:0;background:#14100e}
+  .fatalities-page .chart-shell{background:#faf9f6;border:1px solid #d8d5ce;border-radius:12px;overflow:hidden;box-shadow:0 6px 20px rgba(32,25,23,.05);margin:28px 0 0;padding:25px 25px 15px}
+  .fatalities-page .chart-head{border-bottom:1px solid #c8ccc8;padding-bottom:18px}
+  .fatalities-page .chart-head .eyebrow{color:#6c7478;margin-bottom:9px}
+  .fatalities-page .chart-head h2{font:700 clamp(29px,3vw,40px)/1.12 Arial,sans-serif;color:#233648;margin:0 0 6px}
+  .fatalities-page .chart-head>p:last-child{font:17px/1.5 Arial,sans-serif;color:#687178}
+  .fatalities-page .chart-scroll{width:100%;overflow-x:auto;scrollbar-width:thin}
+  .fatalities-page .chart-scroll svg{display:block;width:100%;min-width:850px;height:auto;margin:12px auto 0}
+  .fatalities-page .chart-scroll :global(.axis-text){font:14px Arial,sans-serif;fill:#667079}
+  .fatalities-page .chart-scroll :global(.value-text){font:700 15px Arial,sans-serif;fill:#233648}
+  .fatalities-page .chart-scroll :global(.year-text){font:13px Arial,sans-serif;fill:#34434f}
+  .fatalities-page .chart-foot{border-top:1px solid #c8ccc8;padding:18px 0 0;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;color:#687178;font:600 12px/1.5 Arial,sans-serif}
   .fatalities-page .interpretation{padding:32px 0 28px;border-bottom:1px solid #d9d2c5}
   .fatalities-page .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
   .fatalities-page .info-card{background:#eae4d8;padding:18px;border-radius:9px}
   .fatalities-page .info-card strong{display:block;font:700 14px/1.4 Arial,sans-serif;color:#26312b;margin-bottom:6px}
   .fatalities-page .info-card p{font:13px/1.65 Arial,sans-serif;color:#63635b}
   .fatalities-page .sources{padding-top:30px}.fatalities-page .sources-copy{max-width:950px;margin-bottom:17px}
-  .fatalities-page .source-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .fatalities-page .source-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .fatalities-page .source-links a{display:block;background:#eae4d8;padding:16px;border-radius:9px;color:#26312b;text-decoration:none;font:700 13px/1.5 Arial,sans-serif}
   .fatalities-page .source-links a span{display:block;font:12px/1.5 Arial,sans-serif;color:#875b49;margin-top:5px}
   .fatalities-page .caveat{font:12px/1.6 Arial,sans-serif;color:#797267;margin-top:17px}
-  @media(max-width:650px){.fatalities-page{padding:24px 14px 48px}.fatalities-page h1{font-size:36px}.fatalities-page .context{padding:15px;gap:10px}.fatalities-page .chart-top{padding:12px 12px 0}.fatalities-page .info-grid{grid-template-columns:1fr}.fatalities-page .source-links{grid-template-columns:1fr}.fatalities-page .interpretation{padding-top:24px}}
+  @media(max-width:650px){.fatalities-page{padding:24px 14px 48px}.fatalities-page h1{font-size:36px}.fatalities-page .context{padding:15px;gap:10px}.fatalities-page .chart-shell{padding:16px 12px}.fatalities-page .info-grid,.fatalities-page .source-links{grid-template-columns:1fr}.fatalities-page .interpretation{padding-top:24px}}
+
+  .viz{background:#fffdf8;border:1px solid #dcd8ce;border-radius:14px;overflow:hidden;margin-top:25px;box-shadow:0 10px 26px rgba(31,46,37,.04)}
+  .viz-intro{padding:27px 30px 20px;display:flex;justify-content:space-between;gap:15px;align-items:end}
+  .viz-intro h2{font:600 clamp(23px,2.5vw,32px)/1.2 Georgia,serif;margin:0 0 7px}
+  .viz-intro p:not(.eyebrow){font:14px/1.6 Arial,sans-serif;color:#66746c}
+  .viz-key{display:flex;align-items:center;gap:8px;white-space:nowrap;font:700 11px Arial,sans-serif;color:#53665d}.viz-key i{width:11px;height:11px;border-radius:3px;background:#355e57}
+  .viz-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-block:1px solid #e3dfd5;background:#f8f5ed}
+  .viz-stats>div{padding:18px 20px;border-right:1px solid #e3dfd5;display:flex;flex-direction:column;gap:5px}.viz-stats>div:last-child{border-right:0}
+  .viz-stats span{font:700 10px/1.4 Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#68756d}
+  .viz-stats strong{font:600 32px/1.05 Georgia,serif;color:#233d35}.viz-stats>div:first-child strong{color:#a45c42}
+  .viz-stats small{font:12px/1.4 Arial,sans-serif;color:#68756d}
+  .viz-plot{overflow-x:auto;padding:18px 18px 2px;scrollbar-width:thin}.viz-plot svg{display:block;width:100%;min-width:900px;height:auto}
+  .viz-plot :global(.grid-label){font:12px Arial,sans-serif;fill:#85918a}.viz-plot :global(.bar-year){font:12px Arial,sans-serif;fill:#4e6057}.viz-plot :global(.bar-number){font:700 13px Arial,sans-serif;fill:#273e35}
+  .viz-plot :global(.bar-group rect){transition:opacity .2s}.viz-plot :global(.bar-group:hover rect){opacity:.72}
+  .viz-bottom{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid #e3dfd5;padding:15px 29px;color:#68756d;font:12px/1.5 Arial,sans-serif}
+  @media(max-width:750px){.viz-intro{padding:20px;align-items:start;flex-direction:column}.viz-stats{grid-template-columns:repeat(2,1fr)}.viz-stats>div:nth-child(2){border-right:0}.viz-stats>div:nth-child(-n+2){border-bottom:1px solid #e3dfd5}.viz-stats>div{padding:14px}.viz-stats strong{font-size:26px}.viz-plot{padding:10px 8px}.viz-bottom{padding:14px 18px}}
 </style>
