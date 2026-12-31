@@ -47,7 +47,8 @@ const chapters = [
 ];
 
 // Photographs are attached to the passage where the named person or event appears.
-const historyPhoto = (phase: number, file: string) => `${import.meta.env.BASE_URL}images/history/phase-${phase}/${file}.webp`;
+const HISTORY_BASE = import.meta.env.BASE_URL.replace(/\/+$/, '');
+const historyPhoto = (phase: number, file: string) => `${HISTORY_BASE}/images/history/phase-${phase}/${file}.webp`;
 const historyImagesBySection: Record<string, Record<number, {file:string;label:string}[]>> = {
   naxalbari: {
     0:[{file:'tea-plantation-labourers',label:'Tea plantation labourers'}],
@@ -398,7 +399,7 @@ const chapterGroups = (chapter: (typeof phases)[number]) => {
         figure.className = 'mh-context-photo';
         figure.dataset.historyPhoto = item.file;
         const img = document.createElement('img');
-        img.src = `${import.meta.env.BASE_URL}images/history/phase-${item.phase}/${item.file}.webp`;
+        img.src = `${import.meta.env.BASE_URL.replace(/\/+$/, '')}/images/history/phase-${item.phase}/${item.file}.webp`;
         img.alt = item.label;
         img.loading = 'lazy';
         img.decoding = 'async';
